@@ -62,7 +62,7 @@ a{text-decoration:none}
 <body>
 <div class="hero"><a class="back" href="index.html"><i class="fas fa-arrow-left"></i></a><small style="display:block;margin:14px 25px 0;font-weight:700">SHREE SHREE RADHA KRISHNA CHANDRA MANDIR</small><h1 data-i="title"></h1><p data-i="sub"></p></div>
 <div class="tabs" id="tabs"></div>
-<div class="list" id="list"></div>
+<p id="secureNotice" style="max-width:600px;margin:4px auto 10px;padding:0 15px;color:var(--m);font-size:.78rem" role="status"></p><div class="list" id="list"></div>
 <div class="sheet" id="sheet"><div class="box">
 <h3 id="sh"></h3><p data-i="fill"></p>
 <label for="nm" data-i="name"></label><input id="nm" maxlength="60" data-ph="name" autocomplete="name"><label for="age" data-i="age"></label><input id="age" type="number" min="1" max="120" inputmode="numeric"><label for="occ" data-i="occupation"></label><input id="occ" maxlength="80"><label for="mo" data-i="wa"></label><input id="mo" type="tel" inputmode="numeric" maxlength="10" data-ph="mobile" autocomplete="tel"><p data-i="waHint"></p><label for="address" data-i="address"></label><textarea id="address" maxlength="300" rows="2" autocomplete="street-address"></textarea><label for="ci" data-i="cityLabel"></label><input id="ci" maxlength="40" data-ph="city"><label><input type="checkbox" id="consent"><span data-i="consent"></span></label><p><a href="privacy-policy.html" data-i="privacy" target="_blank" rel="noopener"></a></p>
@@ -73,8 +73,9 @@ a{text-decoration:none}
 <div class="toast" id="ts"></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-import{getDatabase,ref,get,set,goOnline,goOffline}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
-const db=getDatabase(initializeApp({apiKey:"AIzaSyBfbNzASqzPt4kMP-LlpJasIras7ifTch4",authDomain:"iskcon-hadapsar.firebaseapp.com",databaseURL:"https://iskcon-hadapsar-default-rtdb.firebaseio.com",projectId:"iskcon-hadapsar",appId:"1:231589086724:web:64d8a5d7a136b39db39751"}));
+import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+import{getDatabase,ref,get,set,goOnline,goOffline,serverTimestamp}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+const app=initializeApp({apiKey:"AIzaSyBfbNzASqzPt4kMP-LlpJasIras7ifTch4",authDomain:"iskcon-hadapsar.firebaseapp.com",databaseURL:"https://iskcon-hadapsar-default-rtdb.firebaseio.com",projectId:"iskcon-hadapsar",appId:"1:231589086724:web:64d8a5d7a136b39db39751"});const db=getDatabase(app),auth=getAuth(app);
 const NUM="919119436809";
 const COURSE_TTL=300000,POLL_BASE=75000,POLL_MAX=600000,IDLE_MS=20000,MAX_TRY=8;
 const TX={
@@ -92,7 +93,7 @@ const T=TX[lang],$=i=>document.getElementById(i);
 document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T[e.dataset.i]);
 document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=T[e.dataset.ph]);
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let DATA=DEF,tab="course",cur=null,MY={},ST={},DETAIL={},pendingKey=null;
+let DATA=DEF,tab="course",cur=null,MY={},ST={},DETAIL={},pendingKey=null,UID="",secureReady=false;
 try{const c=JSON.parse(localStorage.getItem("cc_cache")||"null");if(c&&c.length)DATA=c}catch(e){}
 try{MY=JSON.parse(localStorage.getItem("cc_my")||"{}")||{}}catch(e){}
 try{Object.keys(MY).forEach(k=>{if(MY[k]&&MY[k].seen)ST[k]=MY[k].seen})}catch(e){}
@@ -111,11 +112,11 @@ function put(k,r){return net(()=>set(ref(db,"registrations/"+k),r))}
 function level(c){return Number(c.level)||Number((String(c.title).match(/(?:level|स्तर)\s*[-–:]?\s*(\d+)/i)||[])[1])||0}
 function courseTitle(c){return level(c)&&/gita|गीता/i.test(c.title)?"Bhagavad Gita - Level "+level(c):c.title}
 function prerequisite(c){if(c.prerequisiteCourseId)return c.prerequisiteCourseId;const n=level(c);if(n<2||!/gita|गीता/i.test(c.title))return "";return DATA.find(x=>level(x)===n-1&&/gita|गीता/i.test(x.title))?.id||"__missing__"}
-function unlocked(c){const p=prerequisite(c);return !p||ST[p]==="completed"}
+function unlocked(c){const p=prerequisite(c);return !p||!!UID&&DETAIL[p]?.ownerUid===UID&&DETAIL[p]?.status==="completed"}
 function poster(c){if(!c.posterUrl){return /gita|गीता/i.test(c.title)?'<div class="poster-fallback"><small>SPIRITUAL EDUCATION</small><h3>'+esc(courseTitle(c))+'</h3><p>Shree Shree Radha Krishna Chandra Mandir</p></div>':""}try{const u=new URL(c.posterUrl,location.href);return u.protocol==="https:"?'<img class="poster" src="'+esc(u.href)+'" alt="'+esc(courseTitle(c))+'" loading="lazy" onerror="this.hidden=true">':""}catch{return ""}}
 function wa(r,k){const msg=["Hare Krishna Prabhuji! 🙏","Shree Shree Radha Krishna Chandra Mandir","Registration: "+r.courseTitle,"Registration ID: "+k,"Name: "+r.name,"Age: "+(r.age||""),"Occupation: "+(r.occupation||""),"WhatsApp: "+r.mobile,"Address: "+(r.address||""),"City: "+(r.city||"")].join("\n");return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg)}
 let flushing=false;
-function flushQ(){if(flushing)return;flushing=true;try{const q=(JSON.parse(localStorage.getItem("cc_q")||"[]")).filter(x=>x&&x.k);localStorage.removeItem("cc_q");
+function flushQ(){return;/* Legacy offline submissions are intentionally not replayed into authenticated records. */ if(flushing)return;flushing=true;try{const q=(JSON.parse(localStorage.getItem("cc_q")||"[]")).filter(x=>x&&x.k);localStorage.removeItem("cc_q");
 if(!q.length){flushing=false;return}
 Promise.all(q.map(x=>put(x.k,x.r).catch(e=>{if(e&&e.code==="PERMISSION_DENIED")return;if((x.n||0)+1<MAX_TRY)queue(x.k,x.r,(x.n||0)+1)}))).then(()=>{flushing=false},()=>{flushing=false})}catch(e){flushing=false}}
 /* ---- status tracking: one-time reads with jittered, backed-off polling (no live listeners) ---- */
@@ -147,30 +148,34 @@ return'<div class="card" style="animation-delay:'+Math.min(i,8)*.07+'s">'+poster
 +(subs.length?'<div class="chips">'+subs.map(s=>'<span class="chip">'+esc(s)+'</span>').join("")+'</div>':'')
 +'<div class="meta"><div class="mb"><small>'+T.day+'</small><b>'+esc(c.days||T.tbd)+'</b></div><div class="mb"><small>'+T.time+'</small><b>'+esc(c.time||T.tbd)+'</b></div><div class="mb"><small>'+T.fee+'</small><b>'+(free?T.free:"₹"+esc(String(c.fee).replace(/^₹/,"")))+'</b></div></div>'
 +(c.startDate?'<div class="note">'+T.date+': '+esc(c.startDate)+'</div>':'')+(level(c)===1&&/gita|गीता/i.test(c.title)?'<div class="note">'+T.batch+'</div>':'')+(c.note?'<div class="note">'+esc(c.note)+'</div>':'')
-+(my?'<div class="my '+sx+'"><b>'+T.regd+' • '+T["s_"+sx]+'</b>'+T["m_"+sx]+'<small>'+T.as+' '+esc(my.name)+' • '+esc(my.mobile)+'</small><small>'+T.regid+': '+esc(my.key)+'</small>'+(sx==='confirmed'&&d.passCode&&d.batchId?'<div class="pass">'+T.pass+'<b>'+esc(d.passCode)+'</b>'+esc(d.batchId)+' • '+esc(d.batchDate||'')+' '+esc(d.batchTime||'')+'</div>':'')+(sx==='new'&&d.courseTitle?'<a class="notify" href="'+esc(wa(d,my.key))+'">'+T.notify+'</a>':'')+'</div>'
-:'<button class="reg" data-id="'+esc(c.id)+'"'+(st==="open"&&!lock?'':' disabled')+'>'+(lock?T.locked:st==="open"?T.reg:st==="full"?T.fullBtn:T.soonBtn)+'</button>')
++(my?'<div class="my '+sx+'"><b>'+T.regd+' • '+T["s_"+sx]+'</b>'+T["m_"+sx]+'<small>'+T.as+' '+esc(d.name||my.name||'')+' • '+esc(d.mobile||my.mobile||'')+'</small><small>'+T.regid+': '+esc(my.key)+'</small>'+(sx==='confirmed'&&d.passCode&&d.batchId?'<div class="pass">'+T.pass+'<b>'+esc(d.passCode)+'</b>'+esc(d.batchId)+' • '+esc(d.batchDate||'')+' '+esc(d.batchTime||'')+'</div>':'')+(sx==='new'&&d.courseTitle?'<a class="notify" href="'+esc(wa(d,my.key))+'">'+T.notify+'</a>':'')+'</div>'
+:'<button class="reg" data-id="'+esc(c.id)+'"'+(secureReady&&UID&&st==="open"&&!lock?'':' disabled')+'>'+(lock?T.locked:st==="open"?T.reg:st==="full"?T.fullBtn:T.soonBtn)+'</button>')
 +'</div>'}).join(""):'<div class="empty">'+(tab==="mine"?T.emptyMine:T.empty)+'</div>'}
 $("tabs").onclick=e=>{const b=e.target.closest(".tab");if(b){tab=b.dataset.k;drawTabs();draw()}};
-$("list").onclick=e=>{const b=e.target.closest(".reg");if(!b||b.disabled)return;if(MY[b.dataset.id])return;cur=DATA.find(c=>c.id===b.dataset.id);if(cur&&unlocked(cur)){pendingKey=null;$("sh").textContent=courseTitle(cur);$("err").textContent="";$("sheet").classList.add("on")}};
+$("list").onclick=e=>{const b=e.target.closest(".reg");if(!b||b.disabled)return;if(MY[b.dataset.id])return;cur=DATA.find(c=>c.id===b.dataset.id);if(cur&&secureReady&&UID&&unlocked(cur)){pendingKey=null;$("sh").textContent=courseTitle(cur);$("err").textContent="";$("sheet").classList.add("on")}};
 $("cl").onclick=()=>$("sheet").classList.remove("on");
 $("sheet").onclick=e=>{if(e.target.id==="sheet")$("cl").onclick()};
 $("go").onclick=async()=>{
-if(!cur||!unlocked(cur)||MY[cur.id])return;
+if(!secureReady||!UID||!cur||cur.status!=="open"||!unlocked(cur)||MY[cur.id])return;
 const n=$("nm").value.trim(),m=$("mo").value.replace(/\D/g,""),c=$("ci").value.trim(),age=Number($("age").value),occupation=$("occ").value.trim(),address=$("address").value.trim();
 if(n.length<2||!/^[6-9][0-9]{9}$/.test(m)||!Number.isInteger(age)||age<1||age>120||!occupation||!address||!c||!$("consent").checked){$("err").textContent=T.bad;return}
-const b=$("go"),c0=cur,key=pendingKey||(pendingKey=rid());b.disabled=true;b.textContent="⏳";
-const rec={courseId:c0.id,courseTitle:courseTitle(c0),name:n,mobile:m,city:c,age,occupation,address,consent:true,lang,ts:Date.now()};
-try{const existing=await net(()=>get(ref(db,"registrations/"+key)));let saved=existing.val();if(!saved){await Promise.race([put(key,rec),new Promise((_,reject)=>setTimeout(()=>reject(Error("timeout")),12000))]);const snap=await net(()=>get(ref(db,"registrations/"+key)));saved=snap.val();if(!saved)throw Error("unverified")}MY[c0.id]={key,name:saved.name,mobile:saved.mobile,ts:saved.ts,title:saved.courseTitle};DETAIL[c0.id]=saved;ST[c0.id]=saved.status||"new";saveMY();$("sheet").classList.remove("on");tab="mine";draw();location.href=wa(saved,key)}catch(e){$("err").textContent=T.failed}finally{b.disabled=false;b.textContent=T.submit}};
+const b=$("go"),c0=cur,key=UID+"_"+c0.id;b.disabled=true;b.textContent="⏳";
+const rec={ownerUid:UID,courseId:c0.id,courseTitle:courseTitle(c0),name:n,mobile:m,city:c,age,occupation,address,consent:true,lang,status:"new",ts:serverTimestamp()};
+try{const existing=await net(()=>get(ref(db,"registrations/"+key)));let saved=existing.val();if(!saved){await Promise.race([put(key,rec),new Promise((_,reject)=>setTimeout(()=>reject(Error("timeout")),12000))]);const snap=await net(()=>get(ref(db,"registrations/"+key)));saved=snap.val();if(!saved)throw Error("unverified")}MY[c0.id]={key,ts:saved.ts,title:saved.courseTitle};DETAIL[c0.id]=saved;ST[c0.id]=saved.status||"new";saveMY();$("sheet").classList.remove("on");tab="mine";draw();location.href=wa(saved,key)}catch(e){$("err").textContent=T.failed}finally{b.disabled=false;b.textContent=T.submit}};
 /* ---- courses: cached (stale-while-revalidate), one-time fetch, refreshed only when stale ---- */
 let courseBusy=false;
 function applyCourses(v){if(v){DATA=Object.entries(v).map(([id,c])=>({...c,id})).filter(c=>c.active!==false).sort((a,b)=>(a.order||99)-(b.order||99));try{localStorage.setItem("cc_cache",JSON.stringify(DATA))}catch(e){}}}
 function stale(){try{return Date.now()-(+localStorage.getItem("cc_ts")||0)>COURSE_TTL}catch(e){return true}}
 async function loadCourses(force){if(courseBusy||(!force&&!stale()))return;courseBusy=true;
 try{const s=await net(()=>get(ref(db,"courses")));applyCourses(s.val());try{localStorage.setItem("cc_ts",String(Date.now()))}catch(e){}}catch(e){}
-courseBusy=false;draw()}
+courseBusy=false;if(UID)await restoreRecords();draw()}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadCourses();flushQ();Promise.all(Object.keys(MY).map(pull))}});
 window.addEventListener("online",()=>{flushQ();loadCourses(true)});
 window.addEventListener("storage",e=>{if(e.key==="cc_my"){try{MY=JSON.parse(e.newValue||"{}")||{}}catch(x){}sched()}});
+async function restoreRecords(){if(!UID)return;await Promise.all(DATA.map(async c=>{const key=UID+"_"+c.id;try{const snap=await net(()=>get(ref(db,"registrations/"+key)));const v=snap.val();if(v&&v.ownerUid===UID){MY[c.id]={key,ts:v.ts,title:v.courseTitle};ST[c.id]=v.status||"new";DETAIL[c.id]=v;}}catch{}}));saveMY();draw()}
+async function checkRegistration(){try{const s=await net(()=>get(ref(db,"educationSettings/secureRegistrationEnabled")));secureReady=s.val()===true}catch{secureReady=false}$("secureNotice").textContent=secureReady&&UID?({en:"Course records are linked to this app/browser account. Keep your app data.",hi:"कोर्स रिकॉर्ड इस ऐप खाते से जुड़े हैं। ऐप डेटा न हटाएँ।",mr:"कोर्स रेकॉर्ड या ॲप खात्याशी जोडले आहेत. ॲप डेटा हटवू नका."}[lang]):({en:"Registration service is being configured. Please check again later.",hi:"पंजीकरण सेवा तैयार की जा रही है। कृपया बाद में देखें।",mr:"नोंदणी सेवा तयार केली जात आहे. कृपया पुन्हा पहा."}[lang]);draw()}
+onAuthStateChanged(auth,u=>{if(u){UID=u.uid;checkRegistration();restoreRecords()}else{UID="";secureReady=false;signInAnonymously(auth).catch(()=>checkRegistration())}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&UID)checkRegistration()});window.addEventListener("online",()=>{if(UID)checkRegistration()});
 drawTabs();draw();
 const hasCache=!stale();
 setTimeout(()=>{loadCourses(false);flushQ();Object.keys(MY).forEach(pull);pollLoop()},hasCache?Math.floor(Math.random()*2500):0);
