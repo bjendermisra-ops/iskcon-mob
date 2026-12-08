@@ -1415,11 +1415,11 @@ function startCountdown(beforeFireMs,alarmVolZero){
   const elapsedSec=Math.floor((Date.now()-startedAt)/1000);
   const rem=Math.max(0,totalSec-elapsedSec);
   const cur=check();
-  if(cur && Number(cur.lastFiredMs||0)>beforeFireMs){
+  if(cur && Number(cur.lastFiredMs||0)>beforeFireMs && Number(cur.lastFiredId)===9001 && cur.lastFiredWasTest===true){
     stopCountdown();
     const okMsg=l==='hi'
-      ?'✅ Test Pass! Real Alarm system ने ठीक 10s में अलार्म बजा दिया — सुबह का रिमाइंडर भी काम करेगा!'
-      :(l==='mr'?'✅ Test Pass! Real Alarm system ने बरोबर 10s मध्ये अलार्म वाजवला!':'✅ Test Pass! Real Alarm fired on time — morning Japa reminder is ready!');
+      ?'TEST: Android ने अलार्म ट्रिगर किया। आवाज़ खुद सुनकर पुष्टि करें।'
+      :(l==='mr'?'TEST: Android ने अलार्म ट्रिगर केला. आवाज ऐकून खात्री करा.':'TEST: Android receiver triggered. Confirm that you heard the sound; future delivery is not guaranteed.');
     status(okMsg,'#1b5e20');
     render();
     return;
@@ -1461,15 +1461,7 @@ el('japa-r-test').addEventListener('click',()=>{
  // 1) Permission check: agar missing hai to seedha permission maange!
  if(requestMissingPermission(b,h)) return;
 
- // 2) Agar user ne abhi Save nahi kiya ya disabled hai, to automatic Save karein!
- if(!h||!h.enabled){
-  if(!el('japa-r-early').checked && !el('japa-r-start').checked){
-    el('japa-r-early').checked=true;
-    el('japa-r-start').checked=true;
-  }
-  if(!save()) return;
-  h=check();
- }
+ if(!h||!h.enabled){status('Enable and save your daily Japa reminder before testing.','#b71c1c');return;}
 
  const beforeFireMs=h?Number(h.lastFiredMs||0):0;
  const alarmVolZero=h&&h.alarmVolume===0;
