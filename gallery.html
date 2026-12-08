@@ -127,6 +127,19 @@
 
         let lightbox = new PhotoSwipeLightbox({ gallery: '#my-gallery', children: 'a:not(.hidden-data)', pswpModule: PhotoSwipe, bgOpacity: 0.95 });
         let customCaptionEl;
+        function fileAction(op,url,title){
+          const u=new URL(url,location.href);if(u.protocol!=='https:')return;
+          if(/RadhaKrishnaMedia\/1\b/.test(navigator.userAgent)){
+            location.assign('/iskcon-mob/__native_action__/'+op+'?'+new URLSearchParams({url:u.href,title}));return;
+          }
+          alert('Open this image in the Android app to '+(op==='wallpaper'?'set wallpaper':'save or share the actual file')+'.');
+        }
+        function caption(slide){const el=slide?.data?.element;if(!el||!customCaptionEl)return;customCaptionEl.replaceChildren();
+          const panel=document.createElement('div');panel.style.cssText='width:100%;max-width:560px;background:#191512;border:1px solid #8a633b;border-radius:20px;padding:14px;pointer-events:auto;box-shadow:0 12px 40px #0009';
+          const label=document.createElement('strong');label.textContent=el.dataset.title||'Darshan';label.style.cssText='display:block;color:#ffdf9c;font-size:18px;margin-bottom:12px';panel.append(label);
+          const actions=document.createElement('div');actions.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px';
+          for(const [op,name] of [['save-image','↓ Save image'],['wallpaper','Set wallpaper'],['share-image','Share file']]){const b=document.createElement('button');b.type='button';b.textContent=name;b.style.cssText='background:#f6d9a0;color:#342319;border:0;border-radius:12px;min-height:48px;padding:8px;font-weight:700';b.onclick=e=>{e.stopPropagation();fileAction(op,el.href,label.textContent)};actions.append(b);}panel.append(actions);customCaptionEl.append(panel);
+        }
         
         lightbox.on('beforeOpen', () => {
             if(!document.getElementById('custom-cap')) {
@@ -137,7 +150,7 @@
         });
         lightbox.on('change', () => {
             if (lightbox.pswp.currSlide && lightbox.pswp.currSlide.data.element) {
-                customCaptionEl.innerHTML = lightbox.pswp.currSlide.data.element.getAttribute('data-caption') || '';
+                caption(lightbox.pswp.currSlide);
             }
         });
         lightbox.on('close', () => { if(customCaptionEl) { customCaptionEl.remove(); customCaptionEl = null; } });
@@ -149,6 +162,7 @@
 
         // Caching Logic: Load instantly from Local Storage if available
         const cachedData = localStorage.getItem('iskcon_darshan_cache_v2');
+        allDarshanData=staticImages.slice();
         if (cachedData) {
             try {
                 allDarshanData = JSON.parse(cachedData);
@@ -156,6 +170,7 @@
             } catch(e) { console.error("Cache parsing error", e); }
         }
 
+        if(!cachedData)buildAndRenderList(true);
         // Fetch API Data
         const q = query(collection(db, "iskcon_images"), orderBy("timestamp", "desc"));
         onSnapshot(q, (snapshot) => {
@@ -166,7 +181,7 @@
             localStorage.setItem('iskcon_darshan_cache_v2', JSON.stringify(allDarshanData));
             
             buildAndRenderList(true); // Re-render with fresh data
-        });
+        },()=>{if(!allDarshanData.length)allDarshanData=staticImages.slice();buildAndRenderList(true);});
 
         // Step 1: Filter & Group Data
         function buildAndRenderList(reset = false) {
@@ -191,7 +206,7 @@
             }
             emptyState.style.display = 'none';
 
-            let groupedData = {};
+            let groupedData = Object.create(null);
             filtered.forEach(item => {
                 let dateKey = item.darshan_date || 'Unknown Date';
                 if(!groupedData[dateKey]) groupedData[dateKey] = [];
@@ -229,30 +244,19 @@
                     fragment.appendChild(temp.firstElementChild);
                 } else {
                     const data = item.data;
+                    try{if(new URL(data.imageUrl).protocol!=='https:')return;}catch(_){return;}
                     const title = lang === 'hi' ? (data.title_hi || data.title_en) : (lang === 'mr' ? (data.title_mr || data.title_en) : data.title_en);
-                    
-                    const captionHtml = `
-                        <div style="background:rgba(10,10,10,0.9); padding:16px; border-radius:18px; border:1px solid rgba(255,153,51,0.4); display:inline-block; pointer-events:auto; box-shadow: 0 10px 25px rgba(0,0,0,0.9); width: 100%; max-width: 90vw; box-sizing: border-box;">
-                            <strong style="color:#FFD700; font-size:1.1rem; display:block; margin-bottom:12px; white-space: normal; word-wrap: break-word; line-height: 1.3;">${title}</strong>
-                            <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                                <button onclick="shareToWhatsApp('${title}', '${data.imageUrl}')" style="background:#25D366; color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:600; font-size: 0.9rem;"><i class="fab fa-whatsapp"></i> Share</button>
-                                <button onclick="shareToStatus('${title}', '${data.imageUrl}')" style="background:#128C7E; color:#fff; border:none; padding:8px 16px; border-radius:20px; font-weight:600; font-size: 0.9rem;"><i class="fas fa-circle-notch"></i> Status</button>
-                                <a href="${data.imageUrl}" download target="_blank" style="background:transparent; border:1px solid #FF9933; color:#fff; padding:8px 16px; border-radius:20px; text-decoration:none;"><i class="fas fa-download"></i></a>
-                            </div>
-                        </div>`;
                     
                     const a = document.createElement('a');
                     a.className = 'gallery-item';
                     a.href = data.imageUrl;
                     a.setAttribute('data-pswp-width', data.width || 800);
                     a.setAttribute('data-pswp-height', data.height || 1000);
-                    a.setAttribute('data-caption', captionHtml);
+                    a.dataset.title=title||'Darshan';
                     
-                    a.innerHTML = `
-                        <div class="watermark-overlay">ISKCON HADAPSAR</div>
-                        <img src="${data.imageUrl}" alt="Darshan" loading="${isInitialLoad ? 'eager' : 'lazy'}">
-                        <div class="caption-overlay"><span class="cap-title">${title || 'Darshan'}</span></div>
-                    `;
+                    const mark=document.createElement('div');mark.className='watermark-overlay';mark.textContent='RADHA KRISHNA CHANDRA MANDIR';
+                    const img=document.createElement('img');img.src=a.href;img.alt=title||'Darshan';img.loading=isInitialLoad?'eager':'lazy';
+                    const overlay=document.createElement('div');overlay.className='caption-overlay';const span=document.createElement('span');span.className='cap-title';span.textContent=title||'Darshan';overlay.append(span);a.append(mark,img,overlay);
                     fragment.appendChild(a);
 
                     const imgEl = a.querySelector('img');
