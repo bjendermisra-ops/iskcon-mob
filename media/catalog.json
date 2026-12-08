@@ -1,0 +1,167 @@
+[
+  {
+    "kind": "audio",
+    "title": "Morning bells",
+    "description": "A gentle, eight-note temple chime",
+    "url": "/media/morning-bells.mp3",
+    "thumbnail": "/media/bells-cover.webp"
+  },
+  {
+    "kind": "audio",
+    "title": "Evening flute",
+    "description": "A short, soft flute melody",
+    "url": "/media/evening-flute.mp3",
+    "thumbnail": "/media/flute-cover.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Midnight lotus",
+    "description": "Radha Krishna Chandra Mandir • Dark wallpaper",
+    "url": "/media/midnight-lotus.webp",
+    "thumbnail": "/media/midnight-lotus-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Little Krishna",
+    "description": "A colourful portrait for your phone",
+    "url": "/krishna.webp",
+    "thumbnail": "/media/little-krishna-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Divine Flute of Krishna",
+    "description": "Royal blue attire • Aarti darshan",
+    "url": "/media/krishna-divine-flute.webp",
+    "thumbnail": "/media/krishna-divine-flute-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Radha Krishna Aarti",
+    "description": "Golden altar • Divine darshan",
+    "url": "/media/radha-krishna-aarti.webp",
+    "thumbnail": "/media/radha-krishna-aarti-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Sacred Tulasi Morning",
+    "description": "Peaceful sunrise • Temple courtyard",
+    "url": "/media/tulasi-morning.webp",
+    "thumbnail": "/media/tulasi-morning-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Shyamasundara Darshan",
+    "description": "Dark devotional portrait • Floral decoration",
+    "url": "/media/shyamasundara-darshan.webp",
+    "thumbnail": "/media/shyamasundara-darshan-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Divine Radha Krishna",
+    "description": "Devotional artwork • Lotus and peacock feathers",
+    "url": "/media/radha-krishna-divine-art.webp",
+    "thumbnail": "/media/radha-krishna-divine-art-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Sri Gaura Nitai",
+    "description": "Sankirtan • Chant and be happy",
+    "url": "/media/gaura-nitai-sankirtan.webp",
+    "thumbnail": "/media/gaura-nitai-sankirtan-thumb.webp"
+  },
+  {
+    "kind": "image",
+    "title": "Gaura Nitai in the Garden",
+    "description": "Joyful devotion • Love and happiness",
+    "url": "/media/gaura-nitai-swing.webp",
+    "thumbnail": "/media/gaura-nitai-swing-thumb.webp"
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Rama Krishna — Meditation",
+    "description": "Hare Rama Krishna mantra • Meditation edition",
+    "url": "/media/hare-rama-krishna-meditation.mp3",
+    "thumbnail": "/media/hare-rama-krishna-meditation-cover.webp",
+    "durationSeconds": 21
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Rama Hare Krishna — Lo-fi",
+    "description": "Hare Rama Hare Krishna mantra • Lo-fi edition",
+    "url": "/media/hare-krishna-lofi.mp3",
+    "thumbnail": "/media/hare-krishna-lofi-cover.webp",
+    "durationSeconds": 31
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Krishna — Bhajan",
+    "description": "Hare Krishna mantra • Bhajan edition",
+    "url": "/media/hare-krishna-bhajan.mp3",
+    "thumbnail": "/media/hare-krishna-bhajan-cover.webp",
+    "durationSeconds": 16
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Krishna Hare Rama",
+    "description": "Maha mantra • 30-second ringtone",
+    "url": "/media/hare-krishna-hare-rama.mp3",
+    "thumbnail": "/media/hare-krishna-hare-rama-cover.webp",
+    "durationSeconds": 30
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Krishna — Bhakti",
+    "description": "Hare Krishna mantra • Bhakti edition",
+    "url": "/media/hare-krishna-bhakti.mp3",
+    "thumbnail": "/media/hare-krishna-bhakti-cover.webp",
+    "durationSeconds": 13
+  },
+  {
+    "kind": "audio",
+    "title": "Hare Krishna — 19-second Edition",
+    "description": "Hare Krishna mantra • Short ringtone",
+    "url": "/media/hare-krishna-ringtone.mp3",
+    "thumbnail": "/media/hare-krishna-ringtone-cover.webp",
+    "durationSeconds": 19
+  },
+  {
+    "kind": "audio",
+    "title": "Nitai Hai Dhun",
+    "description": "Jai Nityanand • Nityananda Trayodashi",
+    "url": "/media/nitai-hai-dhun.mp3",
+    "thumbnail": "/media/nitai-hai-dhun-cover.webp",
+    "durationSeconds": 8
+  },
+  {
+    "kind": "audio",
+    "title": "Shiv Parvati Bhakti",
+    "description": "Parvati and Shiv • Devotional ringtone",
+    "url": "/media/shiv-parvati-bhakti.mp3",
+    "thumbnail": "/media/shiv-parvati-bhakti-cover.webp",
+    "durationSeconds": 15
+  },
+  {
+    "kind": "audio",
+    "title": "Ram Siya Ram",
+    "description": "Sri Rama and Sita • Devotional mantra",
+    "url": "/media/ram-siya-ram.mp3",
+    "thumbnail": "/media/ram-siya-ram-cover.webp",
+    "durationSeconds": 7
+  },
+  {
+    "kind": "audio",
+    "title": "Shambhu Stuti",
+    "description": "Namami Devam • Mahadev ringtone",
+    "url": "/media/shambhu-stuti.mp3",
+    "thumbnail": "/media/shambhu-stuti-cover.webp",
+    "durationSeconds": 13
+  },
+  {
+    "kind": "audio",
+    "title": "Shree Vishnu Dhyanam",
+    "description": "Sri Vishnu • Dhyanam mantra",
+    "url": "/media/shree-vishnu-dhyanam.mp3",
+    "thumbnail": "/media/shree-vishnu-dhyanam-cover.webp",
+    "durationSeconds": 30
+  }
+]
