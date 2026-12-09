@@ -125,7 +125,7 @@ body { background-color:var(--bg-dark); background-image:radial-gradient(circle 
           <a class="v-action" id="vWallpaper" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m5 15 5-5 4 4 5-5M10 19h4"/></svg><span id="vWallpaperLabel">Wallpaper</span></a>
           <a class="v-action" id="vShare" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span id="vShareLabel">Share file</span></a>
         </div>
-        <p class="v-feedback" id="vFeedback" role="status" aria-live="polite"></p>
+        <button type="button" class="v-action" id="vLink" disabled style="width:100%;min-height:40px;flex-direction:row;margin-top:8px">↗ Share darshan link</button><p class="v-feedback" id="vFeedback" role="status" aria-live="polite"></p>
     </div>
 </div>
 
@@ -184,11 +184,13 @@ try {
 const q = query(collection(db, "iskcon_images"), orderBy("timestamp", "desc"));
 onSnapshot(q, snapshot => {
   const fetched = [];
-  snapshot.forEach(doc => fetched.push(doc.data()));
+  snapshot.forEach(doc => fetched.push({...doc.data(),shareId:doc.id}));
   allDarshanData = fetched;
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(allDarshanData)); } catch(e) {}
   buildAndRenderList(true);
-}, err => { console.error('Gallery load error', err); checkAndHideLoader(true); });
+  openSharedDarshan(!snapshot.metadata.fromCache);
+  if(viewerOpen&&currentImage&&!currentImage.shareId){const matches=fetched.filter(x=>x.imageUrl===currentImage.url);if(matches.length===1){viewerItems[cur]={...viewerItems[cur],shareId:matches[0].shareId};updateActions(viewerItems[cur])}}
+}, err => { console.error('Gallery load error', err); checkAndHideLoader(true); if(!openSharedDarshan(false)&&sharedDarshanId&&!sharedDarshanConsumed)showSharedNotice("Unable to load this darshan. Check your connection."); });
 
 setTimeout(() => checkAndHideLoader(true), 8000);
 
@@ -323,7 +325,8 @@ const vSpin = document.getElementById('vSpin');
 let cur = 0, scale = 1, tx = 0, ty = 0, viewerOpen = false, currentImage=null, viewerItems=[];
 function actionText(msg){document.getElementById('vFeedback').textContent=msg}
 function updateActions(d){
-  const labels=ACTION_LABELS[getLang()];const u=safeImage(d.imageUrl);currentImage=u?{url:u.href,title:titleOf(d)}:null;
+  const labels=ACTION_LABELS[getLang()];const u=safeImage(d.imageUrl);currentImage=u?{url:u.href,title:titleOf(d),shareId:validDarshanId(d.shareId)?d.shareId:null}:null;
+  const linkBtn=document.getElementById("vLink");linkBtn.disabled=!currentImage?.shareId;linkBtn.style.opacity=linkBtn.disabled?".5":"1";linkBtn.textContent=({en:"↗ Share darshan link",hi:"↗ दर्शन लिंक शेयर करें",mr:"↗ दर्शन लिंक शेअर करा"})[getLang()]||"↗ Share darshan link";
   ['vSaveLabel','vWallpaperLabel','vShareLabel'].forEach((id,i)=>document.getElementById(id).textContent=labels[i]);
   const allowed=!!u&&MEDIA_HOSTS.has(u.hostname);
   [['vSave','save-image'],['vWallpaper','wallpaper'],['vShare','share-image']].forEach(([id,op])=>{
@@ -471,6 +474,34 @@ langSel.addEventListener('change', () => {
   if (viewerOpen) showImage(cur);
 });
 applyStaticLang();
+
+// Stable Firestore document IDs: independent of image order and daily updates.
+function validDarshanId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(id)}
+const sharedDarshanId=new URLSearchParams(location.search).get('id');
+let sharedDarshanConsumed=false;
+function showSharedNotice(text){
+  let el=document.getElementById('sharedDarshanNotice');
+  if(!el){el=document.createElement('p');el.id='sharedDarshanNotice';el.setAttribute('role','status');el.style.cssText='margin:12px;padding:12px;border:1px solid #a98651;border-radius:12px;background:#fff3df;color:#593c20';galleryContainer.before(el)}
+  el.textContent=text;
+}
+function openSharedDarshan(serverConfirmed){
+  if(sharedDarshanConsumed||!validDarshanId(sharedDarshanId))return false;
+  if(viewerOpen){sharedDarshanConsumed=true;return false}
+  const idx=viewList.findIndex(x=>x.shareId===sharedDarshanId);
+  if(idx>=0){sharedDarshanConsumed=true;try{history.replaceState(null,'',location.pathname)}catch(_){};openViewer(idx);return true}
+  if(serverConfirmed){sharedDarshanConsumed=true;showSharedNotice('This darshan is no longer available.')}
+  return false;
+}
+if(sharedDarshanId!==null&&!validDarshanId(sharedDarshanId)){sharedDarshanConsumed=true;showSharedNotice('Invalid darshan link.')}
+else openSharedDarshan(false);
+document.getElementById('vLink').onclick=async()=>{
+  const selected=currentImage;if(!selected||!validDarshanId(selected.shareId))return;
+  const url='https://www.srisriradhakrishnachandra.online/darshan/view?id='+encodeURIComponent(selected.shareId);
+  const text='Hare Krishna! 🙏\n'+selected.title+'\n'+url;
+  if(NATIVE_MEDIA){location.assign('/iskcon-mob/__native_action__/share-text?'+new URLSearchParams({text}));return}
+  try{if(navigator.share){await navigator.share({text});return}await navigator.clipboard.writeText(url);actionText('Darshan link copied.')}catch(e){if(e.name!=='AbortError'){actionText('Copy this link: '+url)}}
+};
+window.TempleDarshanBack=function(){if(viewerOpen){closeViewer(true);return true}return false};
 </script>
 </body>
 </html>
