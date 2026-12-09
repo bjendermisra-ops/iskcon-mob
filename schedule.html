@@ -1,7 +1,29 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}</style>
+<style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}/* Responsive alarm card: a child of the mobile column, never a flex sibling */
+        *,*::before,*::after{box-sizing:border-box}
+        body{width:100%;overflow-x:hidden;align-items:flex-start}
+        .mobile-container{min-width:0;flex:0 1 100%;max-width:540px}
+        .header{height:auto;min-height:66px;gap:8px;padding:10px 12px}
+        .header-title{min-width:0;flex:1;line-height:1.25;overflow-wrap:anywhere;font-size:clamp(16px,4.6vw,22px)}
+        .header-actions{flex-shrink:0;gap:5px}.btn-header-action{flex-shrink:0;width:36px;height:38px}
+        .hero-status{margin:14px 12px!important;padding:20px 12px!important}
+        .status-countdown{max-width:100%;white-space:normal;flex-wrap:wrap;justify-content:center;text-align:center;line-height:1.45}
+        .test-reminder-banner{margin:12px!important;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px!important}
+        .test-info{min-width:0}.btn-test-action{white-space:normal;max-width:120px;min-height:44px;flex-shrink:0}
+        .section-header-row{gap:8px}.section-title{min-width:0;overflow-wrap:anywhere}.btn-all-alarms{flex-shrink:0}
+        .event-card-content,.t-time-row{min-width:0}.t-time-row{flex-wrap:wrap}
+        #rkAlarmPanel{margin:14px 12px;padding:20px;border-radius:24px;background:linear-gradient(145deg,#2b2021,#3c2924);color:#fff4e2;border:1px solid #7d5a3a;box-shadow:0 8px 24px #2a180b26}
+        #rkAlarmPanel[hidden]{display:none}.rk-alarm-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+        .rk-alarm-top small{letter-spacing:.13em;font-size:10px;color:#e3bc86;font-weight:700}.rk-alarm-top h2{font-size:21px;line-height:1.3;margin:6px 0}
+        .rk-alarm-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;border:1px solid #8e6844;color:#ffd79c;font-size:30px}
+        .rk-alarm-state{font-size:13px;color:#d7c7b6;margin-top:12px;line-height:1.5}.rk-alarm-timer{font:700 clamp(30px,9vw,45px)/1.2 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.025em;color:#ffdc9d;margin:6px 0}
+        .rk-alarm-detail{font-size:12px;line-height:1.4;color:#e2c8ab;overflow-wrap:anywhere}
+        #rkNativeAlarmCenter{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;background:#f4d09b;color:#352315;text-decoration:none;padding:12px 14px;min-height:48px;border-radius:13px;font-weight:700;font-size:14px}
+        #rkNativeAlarmCenter span{font-size:22px}.alarm-live-badge{white-space:normal}
+        @media(max-width:350px){.test-reminder-banner{grid-template-columns:1fr}.btn-test-action{max-width:none}.header-actions{gap:2px}.btn-header-action{width:30px}}
+        </style>
 <script defer src="temple-runtime.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
@@ -530,7 +552,7 @@
     </style>
 </head>
 <body onload="bootLoader()">
-<a id="rkNativeAlarmCenter" href="/iskcon-mob/__native_action__/alarm-center" style="display:none;margin:14px auto;padding:14px;border-radius:14px;background:#7b3e20;color:white;text-align:center;text-decoration:none;font-weight:700;max-width:720px">⏰ Native daily alarm center · Offline</a><script>(function(){if(/RadhaKrishnaMedia\/1\b/.test(navigator.userAgent)){document.getElementById("rkNativeAlarmCenter").style.display="block"}})();</script>
+
 
 <div class="mobile-container">
     
@@ -557,6 +579,13 @@
         <div class="status-countdown" id="lbl_countdown" style="display: none;"></div>
     </div>
 
+    <section id="rkAlarmPanel" hidden aria-label="Offline alarm status">
+      <div class="rk-alarm-top"><div><small>DAILY · OFFLINE</small><h2 id="rkAlarmTitle">Daily alarms</h2></div><span class="rk-alarm-icon" aria-hidden="true">◷</span></div>
+      <div id="rkAlarmState" class="rk-alarm-state" role="status">Checking Android alarm settings…</div>
+      <div id="rkAlarmTimer" class="rk-alarm-timer" aria-label="Time until next registered alarm">— : — : —</div>
+      <div id="rkAlarmDetail" class="rk-alarm-detail">Native registration status</div>
+      <a id="rkNativeAlarmCenter" href="/iskcon-mob/__native_action__/alarm-center">Manage daily alarms <span aria-hidden="true">›</span></a>
+    </section>
     <!-- ⚡ 10-SECOND REAL ALARM TEST BANNER -->
     <div class="test-reminder-banner">
         <div class="test-info">
@@ -773,6 +802,42 @@
 
     let reminderStore = {};
 
+    let rkNativeSnapshot=null,rkSnapshotAt=0,rkTest=null;
+    const rkLabels={
+      en:['Daily alarms','Manage daily alarms','No daily alarm registered','Allow exact alarms and notifications','Next registered alarm','Saved preference · registration not verified','Alarm delivery not confirmed','Receiver triggered · confirm sound on your phone','Test scheduled · checking Android receiver','No test receiver observed','Alarm enabled · open native center for time'],
+      hi:['दैनिक अलार्म','दैनिक अलार्म सेट करें','कोई दैनिक अलार्म पंजीकृत नहीं','अलार्म और नोटिफिकेशन की अनुमति दें','अगला पंजीकृत अलार्म','पसंद सेव है · पंजीकरण सत्यापित नहीं','अलार्म डिलीवरी की पुष्टि नहीं','रिसीवर ट्रिगर हुआ · आवाज़ सुनकर पुष्टि करें','टेस्ट सेट है · Android रिसीवर की जाँच','टेस्ट रिसीवर का ट्रिगर नहीं मिला','अलार्म चालू · समय के लिए नेटिव सेंटर खोलें'],
+      mr:['दैनिक अलार्म','दैनिक अलार्म सेट करा','दैनिक अलार्म नोंदवलेला नाही','अलार्म आणि नोटिफिकेशनची परवानगी द्या','पुढील नोंदवलेला अलार्म','पसंती जतन · नोंदणी सत्यापित नाही','अलार्म डिलिव्हरीची खात्री नाही','रिसीव्हर ट्रिगर झाला · आवाज ऐकून खात्री करा','टेस्ट सेट · Android रिसीव्हर तपासत आहे','टेस्ट रिसीव्हरचा ट्रिगर मिळाला नाही','अलार्म सुरू · वेळेसाठी नेटिव्ह सेंटर उघडा']
+    };
+    const rkText=()=>rkLabels[appLang]||rkLabels.en;
+    function rkClock(ms){const n=Math.max(0,Math.ceil(ms/1000));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')}
+    function rkRead(force=false){
+      const b=window.AndroidBridge;if(!b)return null;const now=Date.now();if(!force&&now-rkSnapshotAt<3000)return rkNativeSnapshot;
+      rkSnapshotAt=now;
+      try{
+        if(typeof b.getTempleAlarmSnapshot==='function'){const d=JSON.parse(b.getTempleAlarmSnapshot());rkNativeSnapshot=Array.isArray(d.events)?d:null;}
+        else if(typeof b.getTempleReminderStatus==='function'){const h=JSON.parse(b.getTempleReminderStatus(false));rkNativeSnapshot={...h,legacy:true,events:EVENTS.map(e=>({id:e.id,enabled:!!b.isTempleDailyReminderEnabled?.(e.id),next:e.id===101?Number(h.nextEarly)||0:0,advance:e.id===101?Number(h.advanceMinutes)||0:undefined}))};}
+        else rkNativeSnapshot=null;
+      }catch(_){rkNativeSnapshot=null;}
+      return rkNativeSnapshot;
+    }
+    function rkRenderPanel(h,now){
+      const p=document.getElementById('rkAlarmPanel');if(!p)return;
+      p.hidden=!/RadhaKrishnaMedia\/1\b/.test(navigator.userAgent);if(p.hidden)return;
+      const t=rkText(),set=(id,v)=>document.getElementById(id).textContent=v;
+      set('rkAlarmTitle',t[0]);document.getElementById('rkNativeAlarmCenter').firstChild.nodeValue=t[1]+' ';
+      let next=null;
+      if(h&&Array.isArray(h.events))for(const e of h.events){if(e.enabled&&e.next>now&&(!next||e.next<next.next))next=e;}
+      const ready=h&&h.exact&&h.notifications&&h.channelEnabled;
+      let state=!h?t[5]:!ready?t[3]:next?t[4]:h.legacy&&h.events.some(e=>e.enabled)?t[10]:t[2];
+      let detail=next?(EVENTS.find(e=>e.id===next.id)?.[appLang]?.n||next.title||'Daily alarm')+' · '+new Date(next.next).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST':'';
+      let clock=ready&&next?rkClock(next.next-now):'— : — : —';
+      if(rkTest){
+        if(h&&h.lastFiredWasTest===true&&Number(h.lastFiredMs)>rkTest.before){state=t[7];clock='00:00:00';rkTest=null;}
+        else if(now-rkTest.started>25000){state=t[9];clock='— : — : —';rkTest=null;}
+        else{state=t[8];clock=rkClock(rkTest.started+10000-now);detail='TEST · '+t[6];}
+      }
+      set('rkAlarmState',state);set('rkAlarmTimer',clock);set('rkAlarmDetail',detail);
+    }
     function loadSavedReminders() {
         try {
             const raw = localStorage.getItem('schedule_reminders');
@@ -853,9 +918,10 @@
 
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                updateTime();
+                rkRead(true);updateTime();
             }
         });
+        window.addEventListener('focus',()=>{rkRead(true);updateTime()});
     }
 
     function goHome() {
@@ -941,6 +1007,7 @@
         try{any=EVENTS.some(e=>b.isTempleDailyReminderEnabled&&b.isTempleDailyReminderEnabled(e.id))}catch(_){}
         if(!any){show('First enable and save at least one daily reminder.');return}
         let ok=false;try{ok=b.testTempleReminder(10)===true}catch(_){}
+        if(ok){rkTest={started:Date.now(),before:Number(h.lastFiredMs)||0};rkRead(true);rkRenderPanel(rkNativeSnapshot,Date.now());}
         show(ok?'Real scheduled reminder test queued for 10 seconds. Verify sound on phone.':
            'Real alarm test failed to schedule. Check permissions.');
     }
@@ -1022,6 +1089,7 @@
         const event = EVENTS[activeSheetEventIndex];
         const reqCode = 3000 + activeSheetEventIndex;
 
+        if(!window.AndroidBridge || typeof AndroidBridge.setScheduleReminder!=="function"){showToast("Open in the Android app to set an actual alarm.");return;}
         if (window.AndroidBridge && window.AndroidBridge.hasExactAlarmPermission) {
             if (!window.AndroidBridge.hasExactAlarmPermission()) {
                 window.AndroidBridge.requestExactAlarmPermission();
@@ -1060,6 +1128,7 @@
         closeSheet();
 
         let dayText = calc.isTomorrow ? text.tomorrowAt : text.todayAt;
+        rkRead(true);updateTime();
         showToast(`⏰ अलार्म सेट: ${dayText} ${calc.formattedTime}`);
     }
 
@@ -1079,10 +1148,12 @@
         updateTime();
         closeSheet();
 
+        rkRead(true);updateTime();
         showToast(text.remindCancelSuccess);
     }
 
     function toggleAllDailyReminders() {
+        if(!window.AndroidBridge || typeof AndroidBridge.setScheduleReminder!=='function'){showToast('Open in the Android app to set actual alarms.');return;}
         const text = UI_TEXT[appLang];
         const hasAll = EVENTS.every((_, idx) => reminderStore[EVENTS[idx].id] !== undefined);
 
@@ -1099,7 +1170,8 @@
             updateTime();
             showToast(text.remindCancelSuccess);
         } else {
-            if (window.AndroidBridge && window.AndroidBridge.hasExactAlarmPermission) {
+            if(!window.AndroidBridge || typeof AndroidBridge.setScheduleReminder!=="function"){showToast("Open in the Android app to set an actual alarm.");return;}
+        if (window.AndroidBridge && window.AndroidBridge.hasExactAlarmPermission) {
                 if (!window.AndroidBridge.hasExactAlarmPermission()) {
                     window.AndroidBridge.requestExactAlarmPermission();
                     return;
@@ -1147,6 +1219,7 @@
 
     function updateTime() {
         const now = new Date();
+        const nativeStatus=rkRead();rkRenderPanel(nativeStatus,now.getTime());
         const nowIST = new Date(now.getTime() + 330 * 60000);
         const curH = nowIST.getUTCHours() + (nowIST.getUTCMinutes() / 60) + (nowIST.getUTCSeconds() / 3600);
         const text = UI_TEXT[appLang];
@@ -1181,7 +1254,7 @@
         let minDiffMs = Infinity;
 
         for (let i = 0; i < EVENTS.length; i++) {
-            const ev = EVENTS[i];
+            const ev = EVENTS[i];if(ev.active===false)continue;
             // The native alarm and countdown both use fixed Asia/Kolkata times.
             const diff = calculateExactAlarmTarget(ev.h, 0).timestamp - now.getTime();
             if (diff < minDiffMs) {
@@ -1233,42 +1306,16 @@
             const bellBtn = document.getElementById(`btn_bell_${index}`);
             if (!badgeEl || !bellBtn) return;
 
-            const reminder = reminderStore[item.id];
-            if (reminder) {
-                bellBtn.classList.add('scheduled');
-
-                let diffMs = reminder.timestamp - now.getTime();
-
-                // अगर अलार्म का समय बीत चुका है तो कल के लिए री-शेड्यूल करो
-                if (diffMs <= -60000) { 
-                    const nextCalc = calculateExactAlarmTarget(item.h, reminder.advanceMinutes);
-                    reminder.timestamp = nextCalc.timestamp;
-                    saveRemindersToStorage();
-                    diffMs = reminder.timestamp - now.getTime();
-                }
-
-                if (diffMs > 0) {
-                    let dTotalSecs = Math.floor(diffMs / 1000);
-                    let dH = Math.floor(dTotalSecs / 3600);
-                    let dM = Math.floor((dTotalSecs % 3600) / 60);
-                    let dS = Math.floor(dTotalSecs % 60);
-
-                    let timeString = '';
-                    if (dH > 0) {
-                        timeString = `${dH}h ${dM}m ${dS}s`;
-                    } else if (dM > 0) {
-                        timeString = `${dM}m ${dS}s`;
-                    } else {
-                        timeString = `${dS}s`;
-                    }
-
-                    badgeEl.innerHTML = `<span class="alarm-live-badge"><i class="fas fa-clock"></i> ${text.alarmIn} ${timeString}</span>`;
-                } else {
-                    badgeEl.innerHTML = `<span class="alarm-live-badge"><i class="fas fa-bell"></i> ${text.ringingNow}</span>`;
-                }
-            } else {
-                bellBtn.classList.remove('scheduled');
-                badgeEl.innerHTML = '';
+            const r=nativeStatus?.events?.find(e=>e.id===item.id);
+            if(r){
+                bellBtn.classList.toggle('scheduled',r.enabled===true);
+                const ready=nativeStatus.exact&&nativeStatus.notifications&&nativeStatus.channelEnabled;
+                badgeEl.textContent=r.enabled?(ready&&r.next>now.getTime()?text.alarmIn+' '+rkClock(r.next-now.getTime()):ready&&nativeStatus.legacy?rkText()[10]:rkText()[6]):'';
+                badgeEl.classList.toggle('alarm-live-badge',r.enabled===true);
+                if(r.enabled){reminderStore[item.id]={...(reminderStore[item.id]||{}),advanceMinutes:Number.isFinite(r.advance)?r.advance:(reminderStore[item.id]?.advanceMinutes??15),timestamp:r.next||0};}
+                else delete reminderStore[item.id];
+            }else{
+                const saved=reminderStore[item.id];bellBtn.classList.remove('scheduled');badgeEl.textContent=saved?rkText()[5]:'';badgeEl.classList.remove('alarm-live-badge');
             }
         });
 
