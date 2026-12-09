@@ -60,6 +60,18 @@ body { background-color:var(--bg-dark); background-image:radial-gradient(circle 
 .v-nav { position:absolute; top:50%; transform:translateY(-50%); z-index:3; width:38px; height:38px; border-radius:50%; border:none; background:rgba(255,255,255,.1); color:#fff; }
 .v-nav.prev { left:8px; } .v-nav.next { right:8px; }
 
+/* RK viewer v22 — full-height image + dedicated actions */
+#viewer{background:#0d0c0b;touch-action:auto;height:100%;height:100dvh;max-height:100%;box-sizing:border-box}
+#viewer .v-top{position:relative;flex:0 0 auto;background:#171412;padding:10px 14px;border-bottom:1px solid #40342b}
+#viewer .v-stage{min-height:0;flex:1 1 0;touch-action:none}
+#viewer .v-stage img{width:100%;height:100%;object-fit:contain}
+#viewer .v-bottom{flex:0 0 auto;max-height:45%;overflow-y:auto;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#191512;border-top:1px solid #4b3b2c}
+#viewer .v-title{color:#f9e7c2;font-size:clamp(15px,4vw,19px);margin:0 0 12px}
+.v-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v-action{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:64px;min-width:0;padding:8px 4px;border:1px solid #6d5439;border-radius:14px;background:#2a211a;color:#f8e5c4;text-decoration:none;text-align:center;font:600 12px/1.3 system-ui,sans-serif;overflow-wrap:anywhere;touch-action:manipulation}
+.v-action:active{background:#67431f}.v-action.primary{background:#efd098;color:#352416;border-color:#efd098}.v-action svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.v-action[aria-disabled=true]{opacity:.5;pointer-events:none}.v-feedback{font:12px/1.4 system-ui;color:#d7bda4;margin:8px 0 0;min-height:16px}
+@media(max-height:440px){#viewer .v-bottom{max-height:50%;padding:7px}.v-action{min-height:44px;flex-direction:row}.v-title{margin-bottom:4px!important}}
 </style>
 </head>
 <body>
@@ -108,7 +120,12 @@ body { background-color:var(--bg-dark); background-image:radial-gradient(circle 
     </div>
     <div class="v-bottom">
         <div class="v-title" id="vTitle"></div>
-
+        <div class="v-actions" aria-label="Image actions">
+          <a class="v-action primary" id="vSave" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span id="vSaveLabel">Download</span></a>
+          <a class="v-action" id="vWallpaper" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m5 15 5-5 4 4 5-5M10 19h4"/></svg><span id="vWallpaperLabel">Wallpaper</span></a>
+          <a class="v-action" id="vShare" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3m-6 7 6 3"/></svg><span id="vShareLabel">Share file</span></a>
+        </div>
+        <p class="v-feedback" id="vFeedback" role="status" aria-live="polite"></p>
     </div>
 </div>
 
@@ -131,6 +148,10 @@ const I18N = {
   mr: { hdr:'दिव्य गॅलरी', loading:'दर्शन लोड होत आहे...', fAll:'सर्व दर्शन', fDaily:'दैनिक दर्शन', fFest:'सण', fEvent:'कार्यक्रम', empty:'दर्शन सापडले नाही.', share:'शेअर', download:'डाउनलोड', darshan:'दर्शन', preparing:'फोटो तयार होत आहे...', sharedTxt:'शेअर उघडत आहे...', dlStart:'डाउनलोड होत आहे...', dlFail:'येथे डाउनलोड समर्थित नाही. फोटो उघडत आहे.', shareFallback:'ॲप लिंकसह मजकूर शेअर होत आहे' }
 };
 
+const NATIVE_MEDIA = /RadhaKrishnaMedia\/1\b/.test(navigator.userAgent);
+const MEDIA_HOSTS=new Set(['bjendermisra-ops.github.io','iskconhadapsar.vercel.app','www.srisriradhakrishnachandra.online','srisriradhakrishnachandra.online','www.iskconhadapsar.online','iskconhadapsar.online','iskconhadapsar.com','i.ytimg.com','img.youtube.com','i.ibb.co','firebasestorage.googleapis.com','blogger.googleusercontent.com','res.cloudinary.com','givehadapsar.iskconpunecamp.com','raw.githubusercontent.com','images.unsplash.com','lh3.googleusercontent.com']);
+function safeImage(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')?u:null}catch(_){return null}}
+const ACTION_LABELS={en:['Download','Wallpaper','Share file','Actual image file · Saved media works offline','Open in updated Android app for wallpaper','This image host is not supported for native actions.'],hi:['डाउनलोड','वॉलपेपर','फोटो शेयर','असली फोटो फाइल · सेव की गई फोटो ऑफलाइन उपलब्ध','वॉलपेपर के लिए Android ऐप खोलें','इस फोटो का होस्ट समर्थित नहीं है।'],mr:['डाउनलोड','वॉलपेपर','फोटो शेअर','प्रत्यक्ष फोटो फाइल · जतन केलेले फोटो ऑफलाइन उपलब्ध','वॉलपेपरसाठी Android ॲप उघडा','या फोटोचा होस्ट समर्थित नाही.']};
 const getLang = () => { const l = localStorage.getItem('lang'); return I18N[l] ? l : 'en'; };
 const T = k => I18N[getLang()][k] || I18N.en[k];
 const titleOf = d => { const l = getLang(); return (l==='hi' ? (d.title_hi||d.title_en) : l==='mr' ? (d.title_mr||d.title_en) : d.title_en) || T('darshan'); };
@@ -177,7 +198,8 @@ function buildAndRenderList(reset = false) {
     renderIndex = 0;
     document.querySelectorAll('.gallery-item, .date-header-row').forEach(el => el.remove());
   }
-  const filtered = allDarshanData.filter(item => {
+  const filtered = (Array.isArray(allDarshanData)?allDarshanData:[]).filter(item => {
+    if(!item||!safeImage(item.imageUrl))return false;
     const catMatch = currentFilter === 'all' || item.category === currentFilter;
     const dateMatch = currentDateFilter === '' || item.darshan_date === currentDateFilter;
     return catMatch && dateMatch;
@@ -191,7 +213,7 @@ function buildAndRenderList(reset = false) {
   }
   emptyState.style.display = 'none';
 
-  const grouped = {};
+  const grouped = Object.create(null);
   filtered.forEach(item => {
     const k = item.darshan_date || 'Unknown Date';
     (grouped[k] = grouped[k] || []).push(item);
@@ -298,7 +320,36 @@ const viewer = document.getElementById('viewer');
 const vStage = document.getElementById('vStage');
 const vImg = document.getElementById('vImg');
 const vSpin = document.getElementById('vSpin');
-let cur = 0, scale = 1, tx = 0, ty = 0, viewerOpen = false;
+let cur = 0, scale = 1, tx = 0, ty = 0, viewerOpen = false, currentImage=null, viewerItems=[];
+function actionText(msg){document.getElementById('vFeedback').textContent=msg}
+function updateActions(d){
+  const labels=ACTION_LABELS[getLang()];const u=safeImage(d.imageUrl);currentImage=u?{url:u.href,title:titleOf(d)}:null;
+  ['vSaveLabel','vWallpaperLabel','vShareLabel'].forEach((id,i)=>document.getElementById(id).textContent=labels[i]);
+  const allowed=!!u&&MEDIA_HOSTS.has(u.hostname);
+  [['vSave','save-image'],['vWallpaper','wallpaper'],['vShare','share-image']].forEach(([id,op])=>{
+    const a=document.getElementById(id);a.removeAttribute('href');a.setAttribute('aria-disabled',String(!u));
+    if(NATIVE_MEDIA&&allowed)a.href='/iskcon-mob/__native_action__/'+op+'?'+new URLSearchParams({url:u.href,title:titleOf(d)});
+  });
+  actionText(NATIVE_MEDIA?(allowed?labels[3]:labels[5]):labels[4]);
+}
+for(const [id,op] of [['vSave','save-image'],['vWallpaper','wallpaper'],['vShare','share-image']]){
+  document.getElementById(id).addEventListener('click',async e=>{
+    if(NATIVE_MEDIA&&e.currentTarget.hasAttribute('href'))return; // actual anchor preserves Android user gesture
+    e.preventDefault();
+    const selected=currentImage;if(!selected)return;
+    if(NATIVE_MEDIA){actionText(ACTION_LABELS[getLang()][5]);return}
+    if(op==='wallpaper'){actionText(ACTION_LABELS[getLang()][4]);return}
+    try{
+      actionText(T('preparing'));
+      const r=await fetch(selected.url,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error();
+      const blob=await r.blob();if(!/^image\/(jpeg|png|webp|gif|avif)$/.test(blob.type)||blob.size>20*1024*1024)throw Error();
+      const name=(selected.title.replace(/[^\p{L}\p{N}_ -]/gu,'').slice(0,70)||'Darshan')+'.'+blob.type.split('/')[1].replace('jpeg','jpg');
+      if(op==='share-image'){const file=new File([blob],name,{type:blob.type});if(!navigator.canShare?.({files:[file]}))throw Error();await navigator.share({files:[file]});}
+      else{const a=document.createElement('a');const object=URL.createObjectURL(blob);a.href=object;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(object),30000);}
+      actionText(op==='share-image'?'Share sheet opened':'Download requested');
+    }catch(err){actionText(err.name==='AbortError'?'Cancelled or timed out':'Unable to transfer the image file. Open in the Android app.')}
+  });
+}
 
 function applyTransform(anim) {
   vImg.style.transition = anim ? 'transform .25s ease' : 'none';
@@ -307,9 +358,9 @@ function applyTransform(anim) {
 function resetZoom(anim) { scale = 1; tx = 0; ty = 0; applyTransform(anim); }
 
 function showImage(i) {
-  if (!viewList.length) return;
-  cur = (i + viewList.length) % viewList.length;
-  const d = viewList[cur];
+  if (!viewerItems.length) return;
+  cur = (i + viewerItems.length) % viewerItems.length;
+  const d = viewerItems[cur];
   resetZoom(false);
   vSpin.style.display = 'block';
   vImg.style.opacity = '0';
@@ -317,10 +368,12 @@ function showImage(i) {
   vImg.onerror = () => { vSpin.style.display = 'none'; vImg.style.opacity = '1'; };
   vImg.src = d.imageUrl;
   document.getElementById('vTitle').textContent = titleOf(d);
-  document.getElementById('vCount').textContent = (cur + 1) + ' / ' + viewList.length;
+  document.getElementById('vCount').textContent = (cur + 1) + ' / ' + viewerItems.length;
+  updateActions(d);
 }
 
 function openViewer(i) {
+  viewerItems=viewList.slice();if(!viewerItems.length)return;
   viewer.classList.add('open');
   document.body.style.overflow = 'hidden';
   if (!viewerOpen) { try { history.pushState({ viewer:1 }, ''); } catch(e) {} }
@@ -329,7 +382,7 @@ function openViewer(i) {
 }
 function closeViewer(fromPop) {
   if (!viewerOpen) return;
-  viewerOpen = false;
+  viewerOpen = false;currentImage=null;viewerItems=[];
   viewer.classList.remove('open');
   document.body.style.overflow = '';
   vImg.removeAttribute('src');
