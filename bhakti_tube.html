@@ -1,7 +1,49 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+<script src="rk-media-share.js?v=1"></script>
+<script defer src="temple-runtime.js?v=20-offline"></script>
 <meta charset="UTF-8"/>
+<!-- Hadapsar app interaction policy v1: native-style non-editable surfaces -->
+<style id="hadapsar-app-interaction-style">
+html.hadapsar-app-interaction body,
+html.hadapsar-app-interaction body * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+html.hadapsar-app-interaction body :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[data-allow-selection]),
+html.hadapsar-app-interaction body :is([contenteditable]:not([contenteditable="false"]),[data-allow-selection]) * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+  -webkit-touch-callout: default !important;
+}
+html.hadapsar-app-interaction img,
+html.hadapsar-app-interaction a { -webkit-user-drag: none; }
+</style>
+<script id="hadapsar-app-interaction-script">
+(function(){
+  'use strict';
+  if(window.HadapsarAppInteraction) return;
+  var isApp=location.hostname==='iskconhadapsar.vercel.app' ||
+    /Hadapsar(?:Media|Offline|Lotus)\/\d+\b/i.test(navigator.userAgent) ||
+    !!(window.AndroidBridge || window.AndroidInterface);
+  if(!isApp) return;
+  window.HadapsarAppInteraction=true;
+  document.documentElement.classList.add('hadapsar-app-interaction');
+  function editable(target){
+    if(!target) return false;
+    var el=target.nodeType===1?target:target.parentElement;
+    return !!(el && (el.isContentEditable ||
+      (el.closest && el.closest('input,textarea,select,[data-allow-selection]'))));
+  }
+  function suppress(event){if(!editable(event.target)) event.preventDefault();}
+  document.addEventListener('contextmenu',suppress,true);
+  document.addEventListener('selectstart',suppress,true);
+  document.addEventListener('dragstart',suppress,true);
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
 <title>श्री श्री राधा कृष्ण चंद्र मंदिर</title>
 <style>
@@ -109,12 +151,12 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vbox iframe,#yti{
   position:absolute;
   left:0;
-  top:0;
+  top:calc(var(--ov)*-1);
   width:100%;
-  height:100%;
+  height:calc(100% + var(--ov)*2);
   border:0;
   display:block;
-  pointer-events:auto;
+  pointer-events:none;
 }
 .poster{position:absolute;inset:0;z-index:2;background:#000 center/cover no-repeat;transition:opacity .4s}
 .poster.off{opacity:0;pointer-events:none}
@@ -257,19 +299,6 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .share-icon-wrap{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.1);transition:transform .2s}
 .share-opt-btn:active .share-icon-wrap{transform:scale(.9)}
 @media(orientation:landscape){.top{padding:6px 12px 22px}.ctrl{padding-top:22px}.gt{bottom:70px}}
-/* Restore original design with an unobstructed official embedded player. */
-.stage{display:flex;flex-direction:column;justify-content:flex-start;overflow:auto;container-type:normal}
-.stage .top{position:relative;order:-1;flex:none;width:100%;padding:10px 12px;background:#15100e}
-.stage .vbox,.stage .vbox.v,.stage .vbox.fill,.stage .vbox.v.fill{position:relative;width:100%;max-width:100%;height:auto;min-height:200px;flex:none;max-height:none;aspect-ratio:16/9;overflow:hidden}
-.stage .vbox.v,.stage .vbox.v.fill{height:min(57dvh,540px);aspect-ratio:auto}
-.stage .vbox iframe,#yti{inset:0;width:100%;height:100%;pointer-events:auto}
-.stage .ctrl,.stage.shorts .ctrl{display:block;position:relative;flex:none;width:100%;padding:8px;background:#15100e}
-.stage .ctrl.hide,.stage .top.hide{opacity:1;pointer-events:auto}
-.stage .clk,.stage .tz,.stage .poster,.stage .spin,.stage .shorts-hint{display:none!important}
-.stage .shorts-bar{position:relative;inset:auto;flex-direction:row;justify-content:center;padding:8px;flex:none}
-.stage .end,.stage .err{position:relative;inset:auto;flex:none;width:100%;padding:12px;background:#17100d}.stage .endbg{display:none}
-.stage .end .un{max-height:340px}
-@media(orientation:landscape){.stage .vbox:not(.v){width:min(100%,calc((100dvh - 115px)*16/9));min-height:200px}}
 </style>
 </head>
 <body>
@@ -409,8 +438,7 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     <div class="shd"><b>🙏 मंदिर ऐप शेयर करें</b><button data-close="shareModal">✕</button></div>
     <div class="share-preview">
       <div class="sp-title" id="shareTitleText">श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube</div>
-      <div class="sp-link" data-allow-selection>https://www.srisriradhakrishnachandra.online/app</div>
-<label id="shareTimeRow" style="display:none;align-items:center;gap:9px;margin-top:12px;font-size:13px;color:var(--ink)"><input id="shareTimestamp" type="checkbox" style="width:18px;height:18px;accent-color:var(--o)"/><span id="shareTimeLabel">वर्तमान समय से शेयर करें</span></label>
+      <div class="sp-link">https://www.srisriradhakrishnachandra.online/app</div>
     </div>
     <div class="share-grid">
       <button type="button" class="share-opt-btn" id="shareWa">
@@ -441,21 +469,20 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   </div>
 </div>
 
-<script src="rk-media-share.js?v=1"></script>
+
 
 <script>
 /* ═════════════════════════════════════════════════════════
    COMPLETE VIDEO LIST (AUTHENTIC YOUTUBE IDS - ZERO DUPLICATES)
 ═════════════════════════════════════════════════════════ */
-const HOME_URL='index.html'; 
+const HOME_URL=''; 
 const BHAKTI_APP_URL='https://www.srisriradhakrishnachandra.online/app';
-const SHARE_WATCH='https://www.srisriradhakrishnachandra.online/bhakti/watch';
-function validVideoId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id)}
-function safeSeconds(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(43200,Math.floor(n))):0}
-function makeVideoUrl(id,seconds=0){if(!validVideoId(id))return BHAKTI_APP_URL;const t=safeSeconds(seconds);return SHARE_WATCH+'?v='+encodeURIComponent(id)+(t>0?'&t='+t:'')}
-let shareSnapshot=null;
-function videoShareUrl(){const snap=shareSnapshot;return snap?makeVideoUrl(snap.id,$('shareTimestamp')?.checked?snap.seconds:0):makeVideoUrl(cv?.id)}
-function parseSharedLink(search){const q=new URLSearchParams(search);const id=q.get('v');if(!validVideoId(id))return null;return {id,seconds:q.has('t')?safeSeconds(q.get('t')):0}}
+const BHAKTI_WATCH_URL='https://www.srisriradhakrishnachandra.online/bhakti/watch';
+function bhaktiValidId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id)}
+function bhaktiSeconds(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(43200,Math.floor(n))):0}
+function bhaktiVideoUrl(id){return bhaktiValidId(id)?BHAKTI_WATCH_URL+'?v='+encodeURIComponent(id):BHAKTI_APP_URL}
+let bhaktiSharedVideo=null;
+function currentShareUrl(){return bhaktiVideoUrl(bhaktiSharedVideo?.id||cv?.id)}
 
 const WHO={P:'श्रील प्रभुपाद',L:'HH लोकनाथ स्वामी महाराज'};
 
@@ -646,11 +673,7 @@ let savedScrollY=0;
 let fav=LS.g('crm_fav',{});
 let S=Object.assign({layout:1,hideSeen:true,hide:3,cd:5,skip:10,rep:false,resume:true,sloop:true,vib:true,hint:true},LS.g('crm_set',{}));
 
-const seedIds=new Set(D.map(d=>d[0])),seedDisabled=new Set(["8ywALo83r2w"]);
-function fromRows(rows){return rows.filter((d,i,a)=>a.findIndex(x=>x[0]===d[0])===i).map(d=>({id:d[0],name:d[1],type:d[2],w:d[3],l:d[4]||'',who:WHO[d[3]]||d[3]})).filter(v=>!bad[v.id])}
-function validatedCatalog(raw){if(!raw||raw.schema!==1||!Array.isArray(raw.videos)||raw.videos.length>3000)throw Error('Invalid catalog');const ids=new Set(),rows=[];for(const v of raw.videos){if(!v||!(/^[A-Za-z0-9_-]{11}$/).test(v.id)||ids.has(v.id)||typeof v.title!=='string'||!v.title.trim()||v.title.length>300||!['kartik','lecture','kirtan','kids','shorts'].includes(v.category))throw Error('Invalid row');ids.add(v.id);if(v.enabled===false||(!seedIds.has(v.id)&&v.reviewStatus!=='playback_tested'))continue;let creator=typeof v.creator==='string'?v.creator.slice(0,150):'Temple collection';if(creator===WHO.P)creator='P';if(creator===WHO.L)creator='L';rows.push([v.id,v.title,v.category,creator,['hi','mr','en'].includes(v.language)?v.language:''])}return fromRows(rows)}
-const all=fromRows(D.filter(d=>!seedDisabled.has(d[0])));
-try{const cached=LS.g('bt23_catalog',null);if(cached)all.splice(0,all.length,...validatedCatalog(cached))}catch(_){};for(let i=all.length-1;i>=0;i--)if(seedDisabled.has(all[i].id))all.splice(i,1);
+const all=D.filter((d,i,a)=>a.findIndex(x=>x[0]===d[0])===i).map(d=>({id:d[0],name:d[1],type:d[2],w:d[3],l:d[4]||'',who:WHO[d[3]]||d[3]})).filter(v=>!bad[v.id]);
 
 const PILL={kartik:['pk','🪔 Kartik'],kids:['pc','🧒 Kids'],lecture:['pl','Lecture'],kirtan:['pv','Kirtan'],shorts:['ps','Shorts']};
 const F={
@@ -776,9 +799,8 @@ $('kb').addEventListener('click',()=>{setTab('kartik');window.scrollTo({top:0,be
 
 /* Back / Home */
 function goHome(){
-  if(isOpen())closeModal(true);
-  if(window.Android&&typeof Android.goHome==='function'){try{Android.goHome();return}catch(_){}}
-  if(HOME_URL){location.replace(HOME_URL);return}
+  if(window.Android&&typeof Android.goHome==='function'){Android.goHome();return}
+  if(HOME_URL){location.href=HOME_URL;return}
   $('searchInput').value='';
   setTab('all');
   window.scrollTo({top:0,behavior:'smooth'});
@@ -819,7 +841,7 @@ function ensurePlayer(){
     document.head.appendChild(apiScript);
     return;
   }
-  const vars={autoplay:1,controls:1,rel:0,playsinline:1,fs:1,enablejsapi:1};
+  const vars={autoplay:1,controls:1,rel:0,modestbranding:1,playsinline:1,fs:0,disablekb:1,iv_load_policy:3,cc_load_policy:0,enablejsapi:1};
   if(location.protocol.indexOf('http')===0)vars.origin=location.origin;
   try {
     yt=new YT.Player('yti',{host:'https://www.youtube-nocookie.com',playerVars:vars,events:{
@@ -899,15 +921,14 @@ function onState(e){
     onEnded();
   }
 }
-let sharedOpening=false;
 function onErr(e){
   if(!cv)return;
   if(![100,101,150].includes(e.data)){playerUnavailable();return;}
-  const gone=cv.id,nxt=sharedOpening?null:nextOf(gone);spin(false);
+  const gone=cv.id,nxt=nextOf(gone);
   bad[gone]=now();LS.s('crm_bad',bad);
   const i=all.findIndex(v=>v.id===gone);if(i>-1)all.splice(i,1);
   const keep=nxt&&nxt.id!==gone?nxt:null;
-  cv=null;applyFilters();if(!keep)releasePlayer();
+  cv=null;applyFilters();
   if(keep){toast('अगला वीडियो शुरू हो रहा है...');retryNext=setTimeout(()=>{if(isOpen()&&!document.hidden)openVideo(keep)},1000)}
   else{$('err').classList.add('on');showCtrl()}
 }
@@ -1083,10 +1104,8 @@ $('uncancel').addEventListener('click',()=>{clearInterval(endT);endT=null;$('rin
 $('replay').addEventListener('click',()=>{cancelEnd();try{if(yt){yt.seekTo(0,true);yt.playVideo()}}catch(e){}});
 $('qs').addEventListener('click',e=>{const q=e.target.closest('.qi');if(!q)return;const v=all.find(x=>x.id===q.dataset.id);if(v)openVideo(v,1)});
 
-function openVideo(v,dir,requestedStart){
-  if(!v||!validVideoId(v.id))return;
-  sharedOpening=Number.isFinite(requestedStart);
-  if(cv&&cv.id!==v.id)savePos();
+function openVideo(v,dir){
+  if(!v||!v.id)return;
   clearTimeout(retryNext);
   cancelEnd();
   cv=v;
@@ -1098,7 +1117,7 @@ function openVideo(v,dir,requestedStart){
   const p=$('poster');p.style.backgroundImage=`url(${thumb(v.id)})`;p.classList.remove('off');
   if(!isOpen()){
     savedScrollY=window.scrollY||0;
-    try{history.pushState({p:1},'',location.pathname+'?v='+v.id);}catch(e){}
+    try{history.pushState({p:1},'');}catch(e){}
     modal.classList.add('open');
     document.body.classList.add('player-open');
     document.body.style.overflow='hidden';
@@ -1106,12 +1125,11 @@ function openVideo(v,dir,requestedStart){
     try{vb.animate([{transform:'translateY('+(dir>0?'45%':'-45%')+')',opacity:0},{transform:'none',opacity:1}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});}catch(e){}
   }
   
-  try{history.replaceState({p:1},'',location.pathname+'?v='+v.id);}catch(_){}
   playing=false;dur=0;muted=false;ui(0);$('bf').style.width='0';setPP();mIcon();$('vol').value=vol;$('spd').textContent=rate+'x';
   syncAut();updSkip();favSync();fsIcon();
   spin(true);showCtrl();
   
-  const r=pos[v.id],st=Number.isFinite(requestedStart)?Math.max(0,Math.min(43200,Math.floor(requestedStart))):S.resume&&r&&r.t>10&&(!r.d||r.t<r.d-15)?Math.floor(r.t):0;
+  const r=pos[v.id],st=S.resume&&r&&r.t>10&&(!r.d||r.t<r.d-15)?Math.floor(r.t):0;
   load(v.id,st);if(st)toast('▶ '+fmt(st)+' से जारी');
   if(yt&&yt.unMute&&!muted)try{yt.unMute()}catch(e){}
 }
@@ -1130,13 +1148,11 @@ function closeModal(fromPop){
   document.body.style.overflow='';
   playing=false;pending=null;cv=null;idx=-1;$('err').classList.remove('on');
   $('poster').style.backgroundImage='';$('endbg').style.backgroundImage='';
-  shareSnapshot=null;sharedOpening=false;
-  try{if(fromPop!==true&&history.state&&history.state.p)history.back();else history.replaceState(null,'',location.pathname);}catch(e){}
+  try{if(fromPop!==true&&history.state&&history.state.p)history.back();}catch(e){}
   applyFilters();
   try{window.scrollTo(0,savedScrollY||0);}catch(e){}
 }
 window.addEventListener('popstate',()=>{if(isOpen())closeModal(true)});
-window.TempleBhaktiBack=function(){const sheet=document.querySelector('.sheet.open');if(sheet){sheet.classList.remove('open');return true}if(nativeFS||document.fullscreenElement||document.webkitFullscreenElement){toggleFS();return true}if(isOpen()){closeModal(true);return true}if(curFilter!=='all'||$('searchInput').value){$('searchInput').value='';setTab('all');return true}goHome();return true};
 
 /* controls wiring */
 $('back').addEventListener('click',()=>closeModal());
@@ -1328,21 +1344,18 @@ function favSync(){
 $('pfav').addEventListener('click',e=>{e.stopPropagation();if(cv)toggleFav(cv.id)});
 
 function getShareText(){
-  const title=shareSnapshot?.title||cv?.name||'श्री श्री राधा कृष्ण चंद्र मंदिर';
-  return '🙏 हरे कृष्ण!\n\n'+title+'\n\nकीर्तन, कथा, प्रवचन और Shorts सुनें:\n'+videoShareUrl()+'\n\nश्री श्री राधा कृष्ण चंद्र मंदिर';
+  const title=bhaktiSharedVideo?.name||cv?.name||'श्री श्री राधा कृष्ण चंद्र मंदिर';
+  return '🙏 हरे कृष्ण!\n\n'+title+'\n\nकीर्तन, कथा, प्रवचन और Shorts सुनें:\n'+currentShareUrl()+'\n\nश्री श्री राधा कृष्ण चंद्र मंदिर';
 }
 
 function openShareSheet(){
-  let seconds=0;try{if(playerReady&&yt)seconds=safeSeconds(yt.getCurrentTime())}catch(_){}
-  shareSnapshot=cv?{id:cv.id,title:cv.name,seconds}:null;
-  const title=shareSnapshot?.title||'श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube';
-  $('shareTimestamp').checked=false;$('shareTimeRow').style.display=seconds>0?'flex':'none';
-  $('shareTimeLabel').textContent='वर्तमान समय से शेयर करें · '+fmt(seconds);
-  $('shareTitleText').textContent=title;document.querySelector('.sp-link').textContent=videoShareUrl();
+  bhaktiSharedVideo=cv?{id:cv.id,name:cv.name}:null;
+  const title=bhaktiSharedVideo?.name||'श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube';
+  $('shareTitleText').textContent=title;
+  document.querySelector('.sp-link').textContent=currentShareUrl();
   $('shareModal').classList.add('open');
 }
 
-$('shareTimestamp').addEventListener('change',()=>document.querySelector('.sp-link').textContent=videoShareUrl());
 $('pshare').addEventListener('click',e=>{e.stopPropagation();openShareSheet()});
 
 $('shareWa').addEventListener('click',()=>{
@@ -1351,7 +1364,7 @@ $('shareWa').addEventListener('click',()=>{
   const fallbackUrl='https://api.whatsapp.com/send?text='+encodeURIComponent(txt);
   try{
     location.href=waUrl;
-    // No timed external-app fallback.
+    setTimeout(()=>{location.href=fallbackUrl},1200);
   }catch(e){
     location.href=fallbackUrl;
   }
@@ -1360,18 +1373,28 @@ $('shareWa').addEventListener('click',()=>{
 
 $('shareNative').addEventListener('click',()=>{
   const txt=getShareText();
-  $('shareModal').classList.remove('open');
-  if(/RadhaKrishnaMedia\/1\b/.test(navigator.userAgent)&&location.origin==='https://bjendermisra-ops.github.io'){
-    location.assign('/iskcon-mob/__native_action__/share-text?'+new URLSearchParams({text:txt}));return;
+  if(window.TempleShare&&typeof TempleShare.shareText==='function'){
+    if(bhaktiSharedVideo) TempleShare.shareImage(thumb(bhaktiSharedVideo.id),txt); else TempleShare.shareText(txt);
+    $('shareModal').classList.remove('open');
+    return;
   }
-  if(navigator.share){navigator.share({title:shareSnapshot?.title||'BhaktiTube',text:txt}).catch(e=>{if(e.name!=='AbortError'){$('shareModal').classList.add('open');toast('कॉपी लिंक का उपयोग करें')}});return}
-  if(window.AndroidBridge&&typeof AndroidBridge.shareText==='function'){AndroidBridge.shareText(txt);return}
-  $('shareModal').classList.add('open');toast('कॉपी लिंक का उपयोग करें');
+  if(navigator.share){
+    navigator.share({title:'श्री श्री राधा कृष्ण चंद्र मंदिर',text:txt,url:currentShareUrl()}).catch(()=>{});
+    $('shareModal').classList.remove('open');
+    return;
+  }
+  const intentUrl='intent:#Intent;action=android.intent.action.SEND;type=text/plain;S.android.intent.extra.TEXT='+encodeURIComponent(txt)+';end';
+  try{
+    location.href=intentUrl;
+  }catch(e){
+    $('shareWa').click();
+  }
+  $('shareModal').classList.remove('open');
 });
 
 $('shareTg').addEventListener('click',()=>{
   const txt=getShareText();
-  location.href='https://t.me/share/url?url='+encodeURIComponent(videoShareUrl())+'&text='+encodeURIComponent(txt);
+  location.href='https://t.me/share/url?url='+encodeURIComponent(currentShareUrl())+'&text='+encodeURIComponent(txt);
   $('shareModal').classList.remove('open');
 });
 
@@ -1387,8 +1410,9 @@ $('shareCopy').addEventListener('click',async()=>{
     ta.style.opacity='0';
     document.body.appendChild(ta);
     ta.select();
-    let copied=false;try{copied=document.execCommand('copy')}catch(_){}ta.remove();
-    toast(copied?'लिंक कॉपी हो गया':'लिंक कॉपी नहीं हुआ। शेयर शीट में फिर कोशिश करें');if(!copied)return;
+    document.execCommand('copy');
+    ta.remove();
+    toast('लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें');
   }
   $('shareModal').classList.remove('open');
 });
@@ -1403,23 +1427,32 @@ if(landMQ.addEventListener)landMQ.addEventListener('change',onRot);else if(landM
 // Initialize defaults
 applyLayout(S.layout||1);
 setPP();mIcon();fsIcon();$('vol').value=vol;$('spd').textContent=rate+'x';updSkip();applyFilters();
-const requested=parseSharedLink(location.search);
-let openedShared=false,sharedCancelled=false;
-function openRequested(){
-  if(openedShared||sharedCancelled||!requested)return;
-  const v=all.find(x=>x.id===requested.id);
-  if(v){openedShared=true;openVideo(v,0,requested.seconds)}
+
+/* Deep-link adapter. No changes to existing player engine or CSS. */
+function bhaktiOpenShared(id,seconds){
+  if(!bhaktiValidId(id))return false;
+  const v=all.find(item=>item.id===id);
+  if(!v){toast('यह वीडियो उपलब्ध नहीं है');return false}
+  openVideo(v);
+  // Existing player stages the request before the async iframe API is ready.
+  if(pending&&pending.id===id){pending.s=bhaktiSeconds(seconds)}
+  else if(yt&&playerReady){try{yt.seekTo(bhaktiSeconds(seconds),true)}catch(_){}}
+  return true;
 }
-if(location.search&&new URLSearchParams(location.search).has('v')&&!requested){toast('वीडियो लिंक सही नहीं है');history.replaceState(null,'',location.pathname)}
-openRequested();
-const cancelPendingShare=()=>{if(!openedShared)sharedCancelled=true};
-$('grid').addEventListener('click',cancelPendingShare,true);$('homeBtn').addEventListener('click',cancelPendingShare,true);$('tabs').addEventListener('click',cancelPendingShare,true);
-fetch('data/bhakti-videos.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(raw=>{
-  const rows=validatedCatalog(raw);LS.s('bt23_catalog',raw);
-  if(cv&&!rows.some(v=>v.id===cv.id)){closeModal(true);toast('यह वीडियो अब उपलब्ध नहीं है')}
-  all.splice(0,all.length,...rows);applyFilters();openRequested();
-  if(requested&&!openedShared&&!sharedCancelled)toast('यह वीडियो उपलब्ध नहीं है');
-}).catch(()=>{if(requested&&!openedShared&&!sharedCancelled)toast('वीडियो सूची अभी उपलब्ध नहीं है। इंटरनेट जाँचें।')});
+(function(){
+  const q=new URLSearchParams(location.search),id=q.get('v');
+  if(id===null)return;
+  // Consume the deep link once so closing the player cannot reopen it.
+  try{history.replaceState(null,'',location.pathname)}catch(_){}
+  if(!bhaktiValidId(id)){toast('वीडियो लिंक सही नहीं है');return}
+  bhaktiOpenShared(id,q.get('t'));
+})();
+window.TempleBhaktiBack=function(){
+  const sheet=document.querySelector('.sheet.open');if(sheet){sheet.classList.remove('open');return true}
+  if(nativeFS||document.fullscreenElement||document.webkitFullscreenElement){toggleFS();return true}
+  if(isOpen()){closeModal(true);return true}
+  return false;
+};
 </script>
 </body>
 </html>
