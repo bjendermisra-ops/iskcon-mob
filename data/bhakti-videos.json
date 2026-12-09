@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "2026-12-09-v23",
+  "version": "2026-12-09-v24",
   "videos": [
     {
       "id": "M260Ahej5fU",
@@ -1000,7 +1000,8 @@
       "category": "shorts",
       "creator": "श्रील प्रभुपाद",
       "language": "en",
-      "enabled": true
+      "enabled": false,
+      "reviewStatus": "embedding_disabled_reported"
     },
     {
       "id": "tMZ_CK80t4E",
