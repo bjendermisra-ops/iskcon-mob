@@ -20,7 +20,7 @@ import {canApply} from "./academy/curriculum.mjs";
 import {readCatalogue,cacheCatalogue} from "./academy/catalogue-cache.mjs";
 import {courseName} from "./academy/course-messages.mjs";
 import{initializeApp}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-auth.js";
 import{getDatabase,ref,get,onValue,query,orderByChild,equalTo,serverTimestamp}from"https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
 const app=initializeApp({apiKey:"AIzaSyCvpiOQ6inRD96E0MhKxaKZehhPldkQrWc",authDomain:"gitadevsantosh.firebaseapp.com",databaseURL:"https://gitadevsantosh-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"gitadevsantosh",appId:"1:889592023425:web:c72ba9f83b69e62abe8080"}),db=getDatabase(app),auth=getAuth(app),NUM="919119436809";
 const $=id=>document.getElementById(id),E=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),G=["#e8541e,#ff9a3d","#1f7a5a,#5bc08f","#7a3fb0,#c77dff","#b83a5b,#ff8fa3"].map(x=>"linear-gradient(135deg,"+x+")");
@@ -162,10 +162,45 @@ try {
 } finally {
   clearTimeout(timer);busy=false;button.disabled=false;button.textContent=t("आवेदन भेजें","Submit registration");
 }}
+const RELAY='https://www.srisriradhakrishnachandra.online/api/academy-login', BRIDGE_KEY='academy-auth-handoff-v1';
+const nativeAcademy=/RadhaKrishnaReader\/1\b|;\s*wv\)/i.test(navigator.userAgent);
+const enc=new TextEncoder(),dec=new TextDecoder();
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');
+const unhex=s=>Uint8Array.from(s.match(/../g)||[],x=>parseInt(x,16));
+const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)));
+const hash=async s=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(s))));
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-s.length%4)%4)),x=>x.charCodeAt(0));
+let bridge=null,bridgeTimer=0,bridgePolling=false;
+function saveBridge(){try{if(bridge)sessionStorage.setItem(BRIDGE_KEY,JSON.stringify(bridge));else sessionStorage.removeItem(BRIDGE_KEY)}catch{}}
+async function relayRequest(p){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{const response=await fetch(RELAY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p),signal:controller.signal,cache:'no-store',credentials:'omit'});const data=await response.json();return {status:response.status,...data}}finally{clearTimeout(timer)}}
+function stopBridge(cancel=false){const s=bridge;bridge=null;clearTimeout(bridgeTimer);saveBridge();loginBusy=false;if(cancel&&s)relayRequest({action:'cancel',id:s.id,proof:s.read}).catch(()=>{})}
+function bridgeError(){stopBridge(true);$("dg").close();toast(t('लॉगिन पूरा नहीं हुआ। फिर प्रयास करें।','Sign-in could not complete. Please try again.'))}
+function bridgeView(){if(!bridge)return;const s=bridge, url='https://www.srisriradhakrishnachandra.online/academy-login#'+new URLSearchParams({id:s.id,write:s.write,key:s.key});dlg(`<p>${t('Google की सुरक्षित विंडो में साइन इन करें। सफल होने पर इस ऐप में वापस आएँ।','Sign in in the secure Google browser window, then return to this app.')}</p><p><a id="academyGoogleBrowser" class="primary" style="display:block;text-align:center;text-decoration:none" href="${E(url)}" rel="noreferrer">${t('Google साइन इन खोलें','Open Google sign-in')}</a></p><p role="status" id="bridgeStatus">${t('साइन इन की प्रतीक्षा…','Waiting for sign-in…')}</p><button id="bridgeCancel">${t('रद्द करें','Cancel')}</button>`,t('सुरक्षित लॉगिन','Secure sign-in'));$('bridgeCancel').onclick=()=>{stopBridge(true);$('dg').close();if(pendingCourse&&find(pendingCourse))detail(pendingCourse);pendingCourse=null}}
+function scheduleBridge(ms=2500){clearTimeout(bridgeTimer);if(bridge)bridgeTimer=setTimeout(pollBridge,ms)}
+async function pollBridge(){if(!bridge||bridgePolling)return;if(Date.now()>=bridge.expires){bridgeError();return}if(document.hidden){scheduleBridge(4000);return}
+const s=bridge;bridgePolling=true;let next=true;
+try{const r=await relayRequest({action:'read',id:s.id,proof:s.read});if(bridge!==s)return;if(r.status===404){bridgeError();return}if(r.status===200&&r.state==='ready'){
+next=false;const key=await crypto.subtle.importKey('raw',unhex(s.key),'AES-GCM',false,['decrypt']);
+const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(r.iv),additionalData:enc.encode(s.id)},key,unb64(r.box));
+const result=JSON.parse(dec.decode(plain)),token=result.idToken;if(typeof token!=='string'||token.length>10000||token.split('.').length!==3)throw Error('Invalid credential');
+const claims=JSON.parse(dec.decode(unb64(token.split('.')[1])));if(typeof claims.email!=='string'||!claims.email||claims.email.length>320)throw Error('Invalid account');
+pendingCourse=s.course||pendingCourse;stopBridge();loginBusy=true;dlg(`<p>${t('इस Google खाते से आगे बढ़ें:','Continue with this Google account:')}</p><p><strong>${E(claims.email)}</strong></p><button class="primary" id="academyConfirmAccount">${t('जारी रखें','Continue')}</button><button id="academyCancelAccount">${t('रद्द करें','Cancel')}</button>`,t('खाते की पुष्टि','Confirm account'));
+$('academyCancelAccount').onclick=()=>{loginBusy=false;pendingCourse=null;$('dg').close()};
+$('academyConfirmAccount').onclick=async()=>{const b=$('academyConfirmAccount');b.disabled=true;try{await signInWithCredential(auth,GoogleAuthProvider.credential(token));resumeApplication()}catch(err){toast(t('Google लॉगिन पूरा नहीं हुआ। फिर प्रयास करें।','Google sign-in could not finish. Please try again.'));$('dg').close()}finally{loginBusy=false}};
+}else if(r.status!==200&&$('bridgeStatus'))$('bridgeStatus').textContent=t('कनेक्शन फिर से जाँच रहे हैं…','Retrying connection…');
+}catch(err){if(bridge===s&&$('bridgeStatus'))$('bridgeStatus').textContent=t('कनेक्शन फिर से जाँच रहे हैं…','Retrying connection…');if(!next){bridgeError()}}
+finally{bridgePolling=false;if(next&&bridge===s)scheduleBridge()}}
+async function startBridge(){if(bridge){bridgeView();scheduleBridge(0);return}if(!crypto?.subtle){toast(t('इस ऐप में सुरक्षित लॉगिन उपलब्ध नहीं है।','Secure sign-in is unavailable in this app.'));return}
+loginBusy=true;try{const s={id:random(),read:random(),write:random(),key:random(),course:pendingCourse};const r=await relayRequest({action:'start',id:s.id,readHash:await hash(s.read),writeHash:await hash(s.write)});if(r.status!==201)throw Error('relay');s.expires=r.expiresAt;bridge=s;saveBridge();bridgeView();scheduleBridge()}catch(err){loginBusy=false;toast(t('सुरक्षित लॉगिन अभी उपलब्ध नहीं है। फिर प्रयास करें।','Secure sign-in is unavailable. Please try again.'))}}
+function restoreBridge(){if(!nativeAcademy||U||bridge)return;try{const s=JSON.parse(sessionStorage.getItem(BRIDGE_KEY)||'null');if(s&&['id','read','write','key'].every(k=>/^[0-9a-f]{64}$/.test(s[k]))&&s.expires>Date.now()){bridge=s;pendingCourse=s.course||null;loginBusy=true;bridgeView();scheduleBridge(0)}else sessionStorage.removeItem(BRIDGE_KEY)}catch{}}
+addEventListener('focus',()=>{if(bridge)scheduleBridge(0)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bridge)scheduleBridge(0)});
 async function login(){
-  if(loginBusy)return;loginBusy=true;
+  if(loginBusy){if(bridge)bridgeView();return}
+  if(nativeAcademy)return startBridge();
+  loginBusy=true;
   try{await signInWithPopup(auth,new GoogleAuthProvider())}
-  catch(err){pendingCourse=null;toast(err.code==="auth/popup-blocked"?t("Google लॉगिन के लिए पॉप-अप चालू करें।","Allow pop-ups for Google sign-in."):t("Google लॉगिन पूरा नहीं हुआ। ब्राउज़र में फिर प्रयास करें।","Google sign-in was incomplete. Try again in your browser."))}
+  catch(err){toast(err.code==="auth/popup-blocked"?t("Google लॉगिन के लिए पॉप-अप चालू करें।","Allow pop-ups for Google sign-in."):t("Google लॉगिन पूरा नहीं हुआ। फिर प्रयास करें।","Google sign-in was incomplete. Please try again."))}
   finally{loginBusy=false}
 }
 function navigate(route, replace=false){
@@ -187,5 +222,5 @@ $("academyBack").onclick=e=>{e.preventDefault();history.back()};
 document.addEventListener("click",e=>{const x=e.target.closest("[data-t],[data-r],[data-d],[data-x],[data-a],[data-lang]");if(!x)return;const d=x.dataset;if(busy)return;if(d.lang){locale=d.lang;try{localStorage.setItem("academy-lang",locale)}catch{}draw()}else if("x"in d)history.back();else if(d.t){navigate({tab:d.t});scrollTo(0,0)}else if(d.r)reg(d.r);else if(d.d)navigate({tab,detail:d.d});else if(d.a==="login")login();else if(d.a==="out")signOut(auth)});
 document.addEventListener("submit",e=>{if(e.target.id==="f")submit(e)});
 document.getElementById("dg").addEventListener("cancel",e=>{e.preventDefault();if(!busy)history.back()});
-onAuthStateChanged(auth,watchAccount);renderRoute();
+onAuthStateChanged(auth,user=>{watchAccount(user);if(!user)restoreBridge()});renderRoute();
 </script></body></html>
