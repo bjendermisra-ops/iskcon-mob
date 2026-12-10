@@ -1,6 +1,10 @@
 # Shree Shree Radha Krishna Chandra Mandir — Education rollout
 
-## Before enabling registrations
+## Active course page
+
+The home menu and course card open `courses.html`. It uses the learner panel from Adminradag, the `gitadevsantosh` Firebase project and Google sign-in. Manage these courses in Adminradag. Its registration setup and database rules apply. The previous anonymous sign-in database and the local legacy admin page are separate. Existing registrations in the previous database are not automatically migrated.
+
+## Legacy setup for the previous course portal
 
 This release intentionally gates new registrations until the Firebase configuration has been checked. The app and admin panel use the existing Firebase project and catalog; the GitHub rules fragment is not automatically deployed by Vercel.
 

@@ -146,6 +146,11 @@
     var originalOpen = root.open;
     if (typeof originalOpen === 'function') root.open = function (url, target, features) {
       var destination = linkTarget(url, endpoint.href);
+      // Firebase Auth must retain its popup window and opener for the sign-in handshake.
+      if (destination && new URL(destination.url).origin === 'https://gitadevsantosh.firebaseapp.com' &&
+          new URL(destination.url).pathname === '/__/auth/handler') {
+        return originalOpen.call(root,url,target,features);
+      }
       if (destination && !destination.internal && bridge) { openLink(destination.url); return null; }
       return originalOpen.call(root,url,target,features);
     };
