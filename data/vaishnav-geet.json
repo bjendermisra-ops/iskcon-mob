@@ -1,4 +1,18 @@
 {
   "schema": 1,
-  "books": []
+  "books": [
+    {
+      "id": "idt-chowpatty-songbook",
+      "title": "Vaishnava Song Book · ISKCON Chowpatty",
+      "pdf": "https://vaishnavsongs.iskcondesiretree.com/wp-content/uploads/2012/12/Vaishnava-song-book.pdf",
+      "approved": true,
+      "rights": "Temple operator authorized use of source; link to original ISKCON Desire Tree publication; no mirrored PDF",
+      "tracks": []
+    }
+  ],
+  "sourceLinks": {
+    "index": "https://vaishnavsongs.iskcondesiretree.com/titles/",
+    "hindiBooks": "https://ebooks.iskcondesiretree.com/index.php?f=%2Fpdf%2F00_-_More&q=f",
+    "audio": "https://audio.iskcondesiretree.com/"
+  }
 }
