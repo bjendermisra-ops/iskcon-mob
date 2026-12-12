@@ -1,0 +1,60 @@
+name: Native Google SDK resolution
+on:
+  push:
+    branches: [native-google-sdk-build]
+    paths: ['.github/workflows/native-google-sdk.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Resolve official Maven artifacts and transitive dependencies
+        shell: bash
+        run: |
+          mkdir -p /tmp/academy-sdk
+          cd /tmp/academy-sdk
+          printf "rootProject.name = 'academy-sdk'\n" > settings.gradle
+          cat > build.gradle <<'EOF'
+          repositories { google(); mavenCentral() }
+          configurations {
+              sdk { canBeResolved = true; canBeConsumed = false }
+          }
+          dependencies {
+              sdk 'androidx.credentials:credentials:1.3.0'
+              sdk 'androidx.credentials:credentials-play-services-auth:1.3.0'
+              sdk 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
+          }
+          tasks.register('collectSdk') {
+              doLast {
+                  def out = file('resolved')
+                  out.mkdirs()
+                  def lines = []
+                  configurations.sdk.resolvedConfiguration.resolvedArtifacts.each { a ->
+                      def name = a.moduleVersion.id.group + '__' + a.moduleVersion.id.name + '__' + a.moduleVersion.id.version + '.' + a.extension
+                      copy { from a.file; into out; rename { name } }
+                      lines.add(a.moduleVersion.id.toString() + ' ' + name)
+                  }
+                  file('resolved/DEPENDENCIES.txt').text = lines.sort().join('\n') + '\n'
+              }
+          }
+          EOF
+          gradle --no-daemon collectSdk
+          cd resolved
+          sha256sum *.aar *.jar > SHA256SUMS.txt
+          ls -lh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-google-sdk-resolved
+          path: /tmp/academy-sdk/resolved/
+          if-no-files-found: error
+          retention-days: 7
