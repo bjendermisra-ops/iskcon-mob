@@ -192,11 +192,32 @@ $('academyConfirmAccount').onclick=async()=>{const b=$('academyConfirmAccount');
 finally{bridgePolling=false;if(next&&bridge===s)scheduleBridge()}}
 async function startBridge(){if(bridge){bridgeView();scheduleBridge(0);return}if(!crypto?.subtle){toast(t('इस ऐप में सुरक्षित लॉगिन उपलब्ध नहीं है।','Secure sign-in is unavailable in this app.'));return}
 loginBusy=true;try{const s={id:random(),read:random(),write:random(),key:random(),course:pendingCourse};const r=await relayRequest({action:'start',id:s.id,readHash:await hash(s.read),writeHash:await hash(s.write)});if(r.status!==201)throw Error('relay');s.expires=r.expiresAt;bridge=s;saveBridge();bridgeView();scheduleBridge()}catch(err){loginBusy=false;toast(t('सुरक्षित लॉगिन अभी उपलब्ध नहीं है। फिर प्रयास करें।','Secure sign-in is unavailable. Please try again.'))}}
-function restoreBridge(){if(!nativeAcademy||U||bridge)return;try{const s=JSON.parse(sessionStorage.getItem(BRIDGE_KEY)||'null');if(s&&['id','read','write','key'].every(k=>/^[0-9a-f]{64}$/.test(s[k]))&&s.expires>Date.now()){bridge=s;pendingCourse=s.course||null;loginBusy=true;bridgeView();scheduleBridge(0)}else sessionStorage.removeItem(BRIDGE_KEY)}catch{}}
+function restoreBridge(){if(nativeCredentialBuild||!nativeAcademy||U||bridge)return;try{const s=JSON.parse(sessionStorage.getItem(BRIDGE_KEY)||'null');if(s&&['id','read','write','key'].every(k=>/^[0-9a-f]{64}$/.test(s[k]))&&s.expires>Date.now()){bridge=s;pendingCourse=s.course||null;loginBusy=true;bridgeView();scheduleBridge(0)}else sessionStorage.removeItem(BRIDGE_KEY)}catch{}}
 addEventListener('focus',()=>{if(bridge)scheduleBridge(0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bridge)scheduleBridge(0)});
+const nativeCredentialBuild=/RadhaKrishnaAcademy\/1\b/.test(navigator.userAgent);
+let nativeRequest=null,nativeTimer=null;
+function clearNativeRequest(){clearTimeout(nativeTimer);nativeRequest=null;loginBusy=false}
+function nativeMessage(status){return status==='cancelled'?t('लॉगिन रद्द किया गया।','Sign-in cancelled.'):status==='configuration'||status==='dependency'?t('इस ऐप में Google लॉगिन सेटअप अधूरा है।','Native Google sign-in setup is incomplete in this build.'):t('Google लॉगिन पूरा नहीं हुआ। फिर प्रयास करें।','Google sign-in could not finish. Please try again.')}
+window.TempleAcademyResult=async function(id,status,token){
+  if(!nativeCredentialBuild||!nativeRequest||id!==nativeRequest)return;
+  clearTimeout(nativeTimer);nativeRequest=null;
+  if(status!=='ok'||typeof token!=='string'||token.length>16384||!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)){loginBusy=false;toast(nativeMessage(status));return}
+  try{await signInWithCredential(auth,GoogleAuthProvider.credential(token));resumeApplication()}
+  catch(err){toast(nativeMessage('credential'))}
+  finally{loginBusy=false}
+};
+function startNativeCredential(){
+  if(window.TempleAcademyNativeStatus!=='ready'){toast(nativeMessage(window.TempleAcademyNativeStatus||'configuration'));return}
+  if(!window.crypto||!crypto.getRandomValues){toast(nativeMessage('configuration'));return}
+  loginBusy=true;nativeRequest=random();
+  nativeTimer=setTimeout(()=>{clearNativeRequest();toast(nativeMessage('timeout'))},125000);
+  location.href='/iskcon-mob/__native_action__/academy-google?request='+encodeURIComponent(nativeRequest);
+}
+addEventListener('pagehide',()=>{if(nativeRequest)clearNativeRequest()});
 async function login(){
   if(loginBusy){if(bridge)bridgeView();return}
+  if(nativeCredentialBuild)return startNativeCredential();
   if(nativeAcademy)return startBridge();
   loginBusy=true;
   try{await signInWithPopup(auth,new GoogleAuthProvider())}
