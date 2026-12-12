@@ -75,13 +75,7 @@ jobs:
           PY
           for dir in prepared/*; do
             [ -f "$dir/classes.jar" ] || continue
-            if ! unzip -Z1 "$dir/classes.jar" | grep -E '\.class
-        with:
-          name: academy-google-sdk-resolved
-          path: /tmp/academy-sdk/resolved/
-          if-no-files-found: error
-          retention-days: 7
- | grep -v '^META-INF/' >/dev/null; then continue; fi
+            if ! unzip -Z1 "$dir/classes.jar" | grep -F '.class' | grep -v '^META-INF/' >/dev/null; then continue; fi
             "$D8" --min-api 26 --lib "$ANDROID" --output "$dir" "$dir/classes.jar"
           done
           cp resolved/DEPENDENCIES.txt prepared/
