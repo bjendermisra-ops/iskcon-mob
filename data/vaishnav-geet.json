@@ -13,6 +13,31 @@
   "sourceLinks": {
     "index": "https://vaishnavsongs.iskcondesiretree.com/titles/",
     "hindiBooks": "https://ebooks.iskcondesiretree.com/index.php?f=%2Fpdf%2F00_-_More&q=f",
-    "audio": "https://audio.iskcondesiretree.com/"
+    "audio": "https://audio.iskcondesiretree.com/",
+    "audioCategory": "https://audio.iskcondesiretree.com/06_-_More/10_-_Bhajans_and_Kirtans_-_Categories/bhajans.php",
+    "audioSearch": "https://audio.iskcondesiretree.com/index.php?q=s&sm=ff&s="
+  },
+  "libraryRelease": {
+    "bundledBooks": [
+      {
+        "id": "idt-chowpatty-songbook",
+        "language": "en",
+        "pages": 115
+      },
+      {
+        "id": "gaudiya-hindi-local",
+        "language": "hi",
+        "pages": 149
+      }
+    ],
+    "bundledBookAvailability": "Offline Geet Books SWB test build only; PDFs not mirrored in this repository",
+    "englishContents": {
+      "entries": 192,
+      "sections": 24,
+      "exactTitleMatches": 152,
+      "unmatchedNonSection": 16
+    },
+    "audioStatus": "Original source discovery links only; no newly validated MP3 files",
+    "hindiTextStatus": "Legacy font; original PDF preserved, Unicode conversion pending"
   }
 }
