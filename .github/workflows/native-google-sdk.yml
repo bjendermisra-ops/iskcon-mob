@@ -52,6 +52,46 @@ jobs:
           cd resolved
           sha256sum *.aar *.jar > SHA256SUMS.txt
           ls -lh
+      - name: Prepare Sketchware local-library files with Android D8
+        shell: bash
+        run: |
+          cd /tmp/academy-sdk
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          D8="$(find "$SDK/build-tools" -name d8 -type f | sort -V | tail -1)"
+          ANDROID="$(find "$SDK/platforms" -name android.jar | sort -V | tail -1)"
+          test -x "$D8" && test -f "$ANDROID"
+          python3 - <<'PY'
+          import zipfile,pathlib,shutil
+          root=pathlib.Path('prepared')
+          for a in pathlib.Path('resolved').glob('*'):
+              if a.suffix not in ('.aar','.jar'): continue
+              d=root/a.stem
+              d.mkdir(parents=True,exist_ok=True)
+              if a.suffix=='.aar':
+                  with zipfile.ZipFile(a) as z:
+                      z.extractall(d)
+              else:
+                  shutil.copy(a,d/'classes.jar')
+          PY
+          for dir in prepared/*; do
+            [ -f "$dir/classes.jar" ] || continue
+            if ! unzip -Z1 "$dir/classes.jar" | grep -E '\.class
+        with:
+          name: academy-google-sdk-resolved
+          path: /tmp/academy-sdk/resolved/
+          if-no-files-found: error
+          retention-days: 7
+ | grep -v '^META-INF/' >/dev/null; then continue; fi
+            "$D8" --min-api 26 --lib "$ANDROID" --output "$dir" "$dir/classes.jar"
+          done
+          cp resolved/DEPENDENCIES.txt prepared/
+          find prepared -type f | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academy-google-sdk-sketchware
+          path: /tmp/academy-sdk/prepared/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: academy-google-sdk-resolved
