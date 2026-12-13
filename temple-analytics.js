@@ -1,0 +1,49 @@
+/* Optional GA4 page measurement. No login identifiers or raw query/referrer collection. */
+(function templeAnalytics(w,d){
+  'use strict';
+  var ID='G-RLF5FVXC2Y', KEY='rkc.analytics.consent.v1', ROOT='/iskcon-mob/', PREFIX='rkcstats';
+  var names={'index.html':'Home','courses.html':'Courses','bhakti_tube.html':'Bhakti Tube','aarti-pustak.html':'Aarti & Prayers','calendar.html':'Calendar','daily_darshan.html':'Daily Darshan','darshan.html':'Live Darshan','gallery.html':'Gallery','lec.html':'Lectures','media.html':'Media','mantras.html':'Mantras','schedule.html':'Schedule','stickers.html':'Stickers','vaishnav-geet.html':'Vaishnav Geet','about.html':'About'};
+  if(w.__rkcAnalyticsLoaded||w.top!==w.self||w.location.protocol!=='https:'||w.location.hostname!=='bjendermisra-ops.github.io'||w.location.pathname.indexOf(ROOT)!==0)return;
+  var page=w.location.pathname.slice(ROOT.length)||'index.html', privacy=page==='privacy.html';
+  if(!privacy&&!Object.prototype.hasOwnProperty.call(names,page))return;
+  // Only allow ordinary page routes; a public video ID may be present but is never sent.
+  if(!privacy&&(w.location.search&&!(page==='bhakti_tube.html'&&/^\?v=[A-Za-z0-9_-]{1,32}$/.test(w.location.search))||w.location.hash&&!/^#[A-Za-z0-9_-]{1,80}$/.test(w.location.hash)))return;
+  w.__rkcAnalyticsLoaded=true;
+  var available=true, choice=null, started=false, sent=false, banner, status;
+  var canonical=w.location.origin+ROOT+(page==='index.html'?'':page);
+  var disabled='ga-disable-'+ID;
+  function stored(){try{return w.localStorage.getItem(KEY);}catch(e){available=false;return null;}}
+  choice=stored();w[disabled]=choice!=='yes';
+  function safeRef(){try{var u=new URL(d.referrer);if(u.origin!==w.location.origin||u.pathname.indexOf(ROOT)!==0)return '';var p=u.pathname.slice(ROOT.length)||'index.html';return Object.prototype.hasOwnProperty.call(names,p)?u.origin+ROOT+(p==='index.html'?'':p):'';}catch(e){return '';}}
+  function data(){return {page_location:canonical,page_title:names[page],page_referrer:safeRef(),send_to:ID};}
+  function view(){if(choice!=='yes'||!started||d.visibilityState==='hidden'||sent)return;sent=true;w.gtag('event','page_view',data());}
+  function start(){
+    if(privacy||choice!=='yes'||!available||d.visibilityState==='hidden')return;
+    w[disabled]=false;if(started){view();return;}started=true;
+    w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments);};
+    w.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    w.gtag('js',new Date());
+    w.gtag('config',ID,{send_page_view:false,page_location:canonical,page_title:names[page],page_referrer:safeRef(),allow_google_signals:false,allow_ad_personalization_signals:false,cookie_prefix:PREFIX,cookie_path:ROOT,cookie_domain:'none',cookie_flags:'SameSite=Lax;Secure'});
+    view();
+    var script=d.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+ID;script.referrerPolicy='no-referrer';d.head.appendChild(script);
+  }
+  function clearCookies(){try{d.cookie.split(';').forEach(function(c){var name=c.split('=')[0].trim();if(name.indexOf(PREFIX+'_')===0&&/^[A-Za-z0-9_]+$/.test(name))d.cookie=name+'=; Max-Age=0; Path='+ROOT+'; Secure; SameSite=Lax';});}catch(e){}}
+  function paint(){if(status)status.textContent=!available?'Analytics unavailable in this browser.':choice==='yes'?'Optional analytics: enabled':'Optional analytics: disabled';}
+  function apply(next){choice=next;w[disabled]=choice!=='yes';if(choice==='yes'){start();}else{clearCookies();}if(banner){banner.remove();banner=null;}paint();}
+  function save(next){try{w.localStorage.setItem(KEY,next);apply(next);}catch(e){available=false;apply('no');}}
+  function el(tag,txt){var n=d.createElement(tag);if(txt)n.textContent=txt;return n;}
+  function button(txt,next){var b=el('button',txt);b.type='button';b.style.cssText='border:1px solid #78513a;border-radius:8px;padding:8px 12px;min-height:38px;background:#fff;color:#44281b;font:600 13px system-ui;cursor:pointer';if(next==='yes')b.style.cssText+=';background:#9b471b;color:#fff;border-color:#9b471b';b.addEventListener('click',function(){save(next);});return b;}
+  function controls(mount){var bar=el('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px';bar.appendChild(button('Allow analytics / अनुमति दें','yes'));bar.appendChild(button('No thanks / बंद रखें','no'));mount.appendChild(bar);}
+  function init(){
+    if(privacy){var mount=d.getElementById('temple-analytics-settings');if(mount){status=el('p');status.setAttribute('role','status');mount.appendChild(status);controls(mount);paint();}return;}
+    if(!available)return;if(choice==='yes'){start();return;}if(choice==='no')return;
+    banner=el('aside');banner.id='rkc-analytics-choice';banner.setAttribute('aria-label','Optional analytics preference');
+    banner.style.cssText='position:fixed;z-index:10001;left:12px;right:12px;bottom:76px;max-width:420px;margin:auto;padding:13px 15px;background:#fff8ee;color:#44281b;border:1px solid #dbc1a8;border-radius:14px;box-shadow:0 6px 24px #40251526;font:14px/1.45 system-ui;text-align:left';
+    banner.appendChild(el('strong','Help improve the app · ऐप सुधारने में मदद करें'));banner.appendChild(el('div','Optional usage statistics using a browser identifier. Your choice does not affect app features.'));controls(banner);
+    var link=el('a','Privacy & preferences');link.href='./privacy.html#temple-analytics-settings';link.style.cssText='display:inline-block;margin-top:7px;color:#78370f;text-decoration:underline;font-size:12px';banner.appendChild(link);d.body.appendChild(banner);
+  }
+  w.addEventListener('storage',function(e){if(e.key===KEY)apply(e.newValue);});
+  d.addEventListener('visibilitychange',function(){if(d.visibilityState!=='hidden')start();});
+  w.addEventListener('pageshow',function(e){if(e.persisted){sent=false;start();}});
+  if(d.readyState==='loading')d.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})(window,document);
