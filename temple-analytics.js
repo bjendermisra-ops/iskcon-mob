@@ -9,6 +9,10 @@
   // Only allow ordinary page routes; a public video ID may be present but is never sent.
   if(!privacy&&(w.location.search&&!(page==='bhakti_tube.html'&&/^\?v=[A-Za-z0-9_-]{1,32}$/.test(w.location.search))||w.location.hash&&!/^#[A-Za-z0-9_-]{1,80}$/.test(w.location.hash)))return;
   w.__rkcAnalyticsLoaded=true;
+  // Native V29 advertises the SDK only when Firebase App ID matches and the SDK initializes.
+  // Keep the same optional consent controls, but do not send duplicate web hits.
+  var nativeMode=/(?:^|\s)RadhaKrishnaAnalytics\/1(?:\s|$)/.test(w.navigator.userAgent||'');
+  if(nativeMode)w.__rkcNativeAnalyticsMode=true;
   var available=true, choice=null, started=false, sent=false, banner, status;
   var canonical=w.location.origin+ROOT+(page==='index.html'?'':page);
   var disabled='ga-disable-'+ID;
@@ -18,7 +22,7 @@
   function data(){return {page_location:canonical,page_title:names[page],page_referrer:safeRef(),send_to:ID};}
   function view(){if(choice!=='yes'||!started||d.visibilityState==='hidden'||sent)return;sent=true;w.gtag('event','page_view',data());}
   function start(){
-    if(privacy||choice!=='yes'||!available||d.visibilityState==='hidden')return;
+    if(nativeMode||privacy||choice!=='yes'||!available||d.visibilityState==='hidden')return;
     w[disabled]=false;if(started){view();return;}started=true;
     w.dataLayer=w.dataLayer||[];w.gtag=w.gtag||function(){w.dataLayer.push(arguments);};
     w.gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
