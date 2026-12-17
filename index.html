@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script defer src="./temple-analytics.js?v=1"></script>
+<script defer src="./temple-analytics.js?v=31"></script>
 
 <style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}</style>
 <script defer src="temple-runtime.js?v=14-routing"></script>
@@ -559,7 +559,9 @@ window.templeOpenExternal = function(url) {
             <a href="https://chat.whatsapp.com/BW0QvViK1nXDZxquUTmau4?s=qt&p=a&mlu=4&ilr=4" target="_blank" class="menu-item" onclick="templeOpenExternal(this.href); return false;" rel="noopener noreferrer"><i class="fab fa-whatsapp" style="color:#25D366;"></i> <span data-key="join_wa_community">Join WhatsApp Community</span></a>
             <a href="contact.html" class="menu-item"><i class="fas fa-phone-alt"></i> <span data-key="contact">Contact</span></a>
             <a href="about.html" class="menu-item"><i class="fas fa-info-circle"></i> <span data-key="about">About Temple</span></a>
+            <a href="/iskcon-mob/__native_action__/notification-inbox" class="menu-item" id="templePushInbox" style="display:none"><i class="far fa-bell"></i><span>मंदिर सूचनाएँ / Notices</span></a>
             <a href="privacy.html" class="menu-item"><i class="fas fa-shield-alt"></i> <span data-key="privacy">Privacy Policy</span></a>
+            <script>if(/(?:^|\s)RadhaKrishnaPush\/31(?:\s|$)/.test(navigator.userAgent||''))document.getElementById('templePushInbox').style.display='';</script>
             <a href="terms.html" class="menu-item"><i class="fas fa-file-contract"></i> <span data-key="terms">Terms & Conditions</span></a>
             <div style="height:1px; background:linear-gradient(90deg,transparent,rgba(150,150,150,0.3),transparent); margin:15px 0;"></div>
             

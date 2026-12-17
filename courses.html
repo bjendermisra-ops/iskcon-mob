@@ -241,7 +241,13 @@ function renderRoute(){
   else if(route.detail && find(route.detail))detail(route.detail);
 }
 addEventListener("popstate", renderRoute);
-$("academyBack").onclick=e=>{e.preventDefault();history.back()};
+window.TempleAcademyBack=()=>{
+  if(busy)return true;
+  const route=history.state?.academy;
+  if(route&&(route.form||route.detail||route.tab!=='home')){history.back();return true;}
+  return false;
+};
+$("academyBack").onclick=e=>{e.preventDefault();if(!window.TempleAcademyBack())location.href="./index.html";};
 document.addEventListener("click",e=>{const x=e.target.closest("[data-t],[data-r],[data-d],[data-x],[data-a],[data-lang]");if(!x)return;const d=x.dataset;if(busy)return;if(d.lang){locale=d.lang;try{localStorage.setItem("academy-lang",locale)}catch{}draw()}else if("x"in d)history.back();else if(d.t){navigate({tab:d.t});scrollTo(0,0)}else if(d.r)reg(d.r);else if(d.d)navigate({tab,detail:d.d});else if(d.a==="login")login();else if(d.a==="out")signOut(auth)});
 document.addEventListener("submit",e=>{if(e.target.id==="f")submit(e)});
 document.getElementById("dg").addEventListener("cancel",e=>{e.preventDefault();if(!busy)history.back()});
