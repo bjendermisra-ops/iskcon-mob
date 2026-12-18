@@ -1,0 +1,71 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>श्रीमद् भागवत कथा • 25–31 दिसंबर</title>
+<style>
+*{box-sizing:border-box}body{--bg:#fff7ea;--paper:#fffdf7;--ink:#671613;--edge:#e7cb9c;--accent:#ffedca;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 system-ui,sans-serif}body.dark{--bg:#190f0e;--paper:#2d1917;--ink:#ffe3b2;--edge:#795035;--accent:#50301d}header{background:linear-gradient(110deg,#df4b00,#fa810c);color:white;display:flex;align-items:center;padding:10px 15px;gap:16px;font-size:21px;font-weight:750}a{color:inherit;text-decoration:none}header a{font:36px/40px system-ui;width:34px}main,footer{max-width:540px;margin:auto;padding:12px}figure{margin:0;position:relative;overflow:hidden;aspect-ratio:698/346;border-radius:18px;background:#771c14}img{width:104.155%;position:absolute;left:-2%;top:-49.42%}p{text-align:center;margin:12px 0}#info{padding:8px;background:var(--accent);border-radius:20px;font-size:14px}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;font-weight:700;min-height:48px;border-radius:14px;background:var(--accent)}button:disabled{opacity:.53;cursor:default}#rows{margin:15px 0 0 10px;border-left:2px solid #dda34b;padding-left:14px}.day{background:var(--paper);border:1px solid var(--edge);padding:9px;position:relative;display:flex;align-items:center;width:100%;gap:10px;margin-bottom:9px;text-align:left;min-height:58px}.day:before{content:'';position:absolute;left:-22px;width:10px;height:10px;border:2px solid #edb346;border-radius:50%;background:#811811}.day b,.primary{background:linear-gradient(110deg,#671110,#98270e);color:#fff0cc;border:1px solid #e5a644}.day b{padding:5px 9px;border-radius:8px;white-space:nowrap}.today{outline:2px solid #efa41c;background:var(--accent)}.day i{margin-left:auto;display:grid;place-items:center;background:var(--accent);width:36px;height:36px;border-radius:11px;flex-shrink:0}.day i.on{background:#166346;color:white}small{display:block;font-weight:500;font-size:13px}svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}footer{position:sticky;bottom:0;background:var(--bg);padding-bottom:max(13px,env(safe-area-inset-bottom))}.primary{display:block;width:100%;padding:12px;font-size:17px}dialog{width:min(92%,425px);background:var(--paper);color:inherit;border:1px solid var(--edge);border-radius:24px;padding:20px;text-align:center}dialog::backdrop{background:#170500ad}h2{font-size:21px;margin:0 0 9px}input{display:block;width:100%;margin:9px 0;padding:9px 12px;font-size:22px;background:var(--bg);border:1px solid var(--edge);border-radius:12px}dialog button{width:100%;margin-top:8px}#cancel{background:none}#status{font-size:14px;margin:4px}#status:empty{display:none}@media(max-width:355px){.day{font-size:14px;gap:5px;padding:7px}.day b{padding:5px 6px}}
+</style>
+<header><a href="index.html" id="back" aria-label="Home">‹</a><span id="heading"></span></header>
+<main><figure><img src="katha26-detail.webp" alt="श्रीमद् भागवत कथा • HH Lokanath Swami Maharaj • 25–31 December 2026 • Bhosale Garden, Hadapsar, Pune"></figure>
+<p id="info"></p><section id="rows"></section></main>
+<footer><p id="status" role="status"></p><button class="primary" id="all"></button></footer>
+<dialog id="sheet" aria-labelledby="title"><h2 id="title"></h2><label id="label" for="time"></label><input type="time" id="time" required value="08:00"><small id="hint"></small><p role="alert" id="error"></p><button class="primary" id="save"></button><button id="remove"></button><button id="cancel"></button></dialog>
+<script>
+const $=id=>document.getElementById(id),bridge=window.AndroidBridge,storage='katha-2026-ist-v1',sheet=$('sheet');
+let lang='hi',prefs={},selection=[],auto=true;
+try{lang=localStorage.getItem('lang')||'hi';document.body.classList.toggle('dark',localStorage.getItem('theme')==='dark');prefs=JSON.parse(localStorage.getItem(storage))||{}}catch{}
+const t=(hi,en,mr)=>lang==='en'?en:lang==='mr'?mr:hi;
+document.documentElement.lang=lang;
+const day=t('दिन','Day','दिवस'),today=t('आज','Today','आज'),eventName=t('श्रीमद् भागवत कथा','Shrimad Bhagavat Katha','श्रीमद् भागवत कथा'),stamp=(n,hm)=>Date.parse('2026-12-'+(24+n)+'T'+hm+':00+05:30'),days=[1,2,3,4,5,6,7],date=n=>new Intl.DateTimeFormat(lang+'-IN',{timeZone:'Asia/Kolkata',weekday:'long',day:'numeric',month:lang==='en'?'short':'long'}).format(stamp(n,'12:00')),remaining=()=>days.filter(n=>stamp(n,'23:59')>Date.now());
+const bell='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 20q3 5 6 0M11 3h2M5 11a7 7 0 0 1 14 0q0 4 2 6H3q2-2 2-6Z"/></svg>';
+$('heading').textContent=t('दैनिक कार्यक्रम','Daily programme','दैनिक कार्यक्रम');
+$('info').textContent=t('कथा का समय जल्द बताया जाएगा','Katha timings to be announced','कथेची वेळ लवकरच जाहीर होईल');
+$('back').onclick=e=>{if(document.referrer.startsWith(location.origin+'/')&&history.length>1){e.preventDefault();history.back()}};
+$('label').textContent=t('रिमाइंडर का समय चुनें','Choose reminder time','आठवणीची वेळ निवडा')+' (IST)';
+$('hint').textContent=t('यह आपकी चुनी हुई समय-सूचना है, कथा का समय तय होना बाकी है।','This is your reminder time. The event time is still unconfirmed.','ही आठवणीची वेळ आहे. कथेची वेळ अद्याप ठरलेली नाही.');
+$('cancel').textContent=t('अभी नहीं','Not now','आत्ता नको');
+$('cancel').onclick=()=>sheet.close();
+const native=!!(bridge&&bridge.setReminderAdvanced&&bridge.cancelReminder);
+function render(){
+ $('rows').replaceChildren();
+ for(const n of days){
+ const b=document.createElement('button'),current=Date.now()>=stamp(n,'00:00')&&Date.now()<stamp(n,'00:00')+86400000,active=stamp(n,prefs[n])>Date.now();
+ b.className='day'+(current?' today':'');b.disabled=!remaining().includes(n);
+ b.innerHTML='<b>'+day+' '+n+'</b><span>'+date(n)+'<small></small></span><i class="'+(active?'on':'')+'">'+(active?'✓':bell)+'</i>';
+ b.querySelector('small').textContent=[current?today:'',active?prefs[n]+' IST':''].filter(Boolean).join(' · ');
+ b.onclick=()=>openSheet([n]);$('rows').append(b);
+ }
+ $('all').disabled=!remaining().length;
+ $('all').textContent=!remaining().length?t('कथा संपन्न हुई','Programme completed','कथा संपली'):t('सभी दिनों का रिमाइंडर','Remind me on all days','सर्व दिवसांची आठवण')+'  ›';
+}
+function openSheet(group){
+ if(!group.length||sheet.open)return;
+ selection=group;$('title').textContent=group.length===1?day+' '+group[0]+' · '+date(group[0]):t('कथा रिमाइंडर','Katha reminders','कथा स्मरण')+' · '+(24+group[0])+'–31 Dec';
+ $('time').value=prefs[group[0]]||'08:00';$('error').textContent='';$('error').dataset.ack='';
+ $('remove').hidden=!native||!group.some(n=>prefs[n]);$('remove').textContent=t('रिमाइंडर हटाएँ','Remove reminders','आठवण काढा');
+ $('save').textContent=native?t('रिमाइंडर सेट करें','Set reminders','आठवण सेट करा'):t('Google Calendar में जोड़ें','Add to Google Calendar','Google Calendar मध्ये जोडा');
+ sheet.showModal();
+}
+$('all').onclick=()=>openSheet(remaining());
+function apply(remove){
+ const hm=$('time').value,group=selection.filter(n=>remove?prefs[n]:stamp(n,hm)>Date.now()),err=$('error');
+ if(!remove&&group.length&&group.length<selection.length&&err.dataset.ack!==hm){err.dataset.ack=hm;err.textContent=t("आज का समय निकल गया। बाकी दिनों के लिए फिर दबाएँ।","Today’s time has passed. Tap again for the remaining days.","आजची वेळ झाली आहे. उरलेल्या दिवसांसाठी पुन्हा दाबा.");return}if(!group.length){err.textContent=t('आगे का समय चुनें','Choose a future time','पुढची वेळ निवडा');return}
+ if(!native){
+ const iso=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',begin=stamp(group[0],hm);
+ const query=new URLSearchParams({action:'TEMPLATE',text:eventName+(group.length===1?' · '+day+' '+group[0]:''),dates:iso(begin)+'/'+iso(begin+600000),ctz:'Asia/Kolkata',location:'Bhosale Garden, Hadapsar, Pune',details:$('hint').textContent});
+ if(group.length>1)query.set('recur','RRULE:FREQ=DAILY;COUNT='+group.length);
+ location.href='https://calendar.google.com/calendar/render?'+query;return;
+ }
+ try{
+ if(!remove&&bridge.hasNotificationPermission&&!bridge.hasNotificationPermission()){err.textContent=t('सूचना की अनुमति देकर फिर से सेट करें','Allow notifications, then tap Set again','सूचनांना परवानगी देऊन पुन्हा सेट करा');bridge.requestNotificationPermission();return}
+ if(!remove&&bridge.hasExactAlarmPermission&&!bridge.hasExactAlarmPermission()){err.textContent=t('अलार्म की अनुमति देकर फिर से सेट करें','Allow alarms, then tap Set again','अलार्मची परवानगी देऊन पुन्हा सेट करा');bridge.requestExactAlarmPermission();return}
+ for(const n of group){
+ const code=2612250+n;
+ if(remove){bridge.cancelReminder(code);delete prefs[n]}
+ else{bridge.setReminderAdvanced(eventName+' · '+day+' '+n,today+' · '+date(n)+' • Bhosale Garden, Hadapsar, Pune',stamp(n,hm),code,'katha.html',$('heading').textContent);prefs[n]=hm}
+ }
+ localStorage.setItem(storage,JSON.stringify(prefs));render();sheet.close();
+ $('status').textContent=remove?t('रिमाइंडर हटाए गए','Reminders removed','आठवणी हटवल्या'):group.length+' '+t('दिनों के लिए अनुरोध भेजा','reminder requests sent','आठवणींची विनंती पाठवली')+' · '+hm+' IST';
+ }catch{err.textContent=t('सेटिंग जाँचें और फिर कोशिश करें','Check settings and try again','सेटिंग तपासून पुन्हा प्रयत्न करा')}
+}
+$('save').onclick=()=>apply(false);$('remove').onclick=()=>apply(true);
+render();document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+try{auto=!localStorage.getItem(storage+'-asked');if(native&&auto&&remaining().length&&!Object.keys(prefs).length){localStorage.setItem(storage+'-asked','1');setTimeout(()=>openSheet(remaining()),850)}}catch{}
+</script></html>
