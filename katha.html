@@ -1,10 +1,10 @@
 <!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>श्रीमद् भागवत कथा • 25–31 दिसंबर</title>
-<style>
+<style>[hidden]{display:none!important}
 *{box-sizing:border-box}body{--bg:#fff7ea;--paper:#fffdf7;--ink:#671613;--edge:#e7cb9c;--accent:#ffedca;margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 system-ui,sans-serif}body.dark{--bg:#190f0e;--paper:#2d1917;--ink:#ffe3b2;--edge:#795035;--accent:#50301d}header{background:linear-gradient(110deg,#df4b00,#fa810c);color:white;display:flex;align-items:center;padding:10px 15px;gap:16px;font-size:21px;font-weight:750}a{color:inherit;text-decoration:none}header a{font:36px/40px system-ui;width:34px}main,footer{max-width:540px;margin:auto;padding:12px}figure{margin:0;position:relative;overflow:hidden;aspect-ratio:698/346;border-radius:18px;background:#771c14}img{width:104.155%;position:absolute;left:-2%;top:-49.42%}p{text-align:center;margin:12px 0}#info{padding:8px;background:var(--accent);border-radius:20px;font-size:14px}button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;font-weight:700;min-height:48px;border-radius:14px;background:var(--accent)}button:disabled{opacity:.53;cursor:default}#rows{margin:15px 0 0 10px;border-left:2px solid #dda34b;padding-left:14px}.day{background:var(--paper);border:1px solid var(--edge);padding:9px;position:relative;display:flex;align-items:center;width:100%;gap:10px;margin-bottom:9px;text-align:left;min-height:58px}.day:before{content:'';position:absolute;left:-22px;width:10px;height:10px;border:2px solid #edb346;border-radius:50%;background:#811811}.day b,.primary{background:linear-gradient(110deg,#671110,#98270e);color:#fff0cc;border:1px solid #e5a644}.day b{padding:5px 9px;border-radius:8px;white-space:nowrap}.today{outline:2px solid #efa41c;background:var(--accent)}.day i{margin-left:auto;display:grid;place-items:center;background:var(--accent);width:36px;height:36px;border-radius:11px;flex-shrink:0}.day i.on{background:#166346;color:white}small{display:block;font-weight:500;font-size:13px}svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}footer{position:sticky;bottom:0;background:var(--bg);padding-bottom:max(13px,env(safe-area-inset-bottom))}.primary{display:block;width:100%;padding:12px;font-size:17px}dialog{width:min(92%,425px);background:var(--paper);color:inherit;border:1px solid var(--edge);border-radius:24px;padding:20px;text-align:center}dialog::backdrop{background:#170500ad}h2{font-size:21px;margin:0 0 9px}input{display:block;width:100%;margin:9px 0;padding:9px 12px;font-size:22px;background:var(--bg);border:1px solid var(--edge);border-radius:12px}dialog button{width:100%;margin-top:8px}#cancel{background:none}#status{font-size:14px;margin:4px}#status:empty{display:none}@media(max-width:355px){.day{font-size:14px;gap:5px;padding:7px}.day b{padding:5px 6px}}
 </style>
 <header><a href="index.html" id="back" aria-label="Home">‹</a><span id="heading"></span></header>
 <main><figure><img src="katha26-detail.webp" alt="श्रीमद् भागवत कथा • HH Lokanath Swami Maharaj • 25–31 December 2026 • Bhosale Garden, Hadapsar, Pune"></figure>
-<p id="info"></p><section id="rows"></section></main>
+<p id="info"></p><button id="trial" style="width:100%;margin-bottom:12px" hidden></button><section id="rows"></section></main>
 <footer><p id="status" role="status"></p><button class="primary" id="all"></button></footer>
 <dialog id="sheet" aria-labelledby="title"><h2 id="title"></h2><label id="label" for="time"></label><input type="time" id="time" required value="08:00"><small id="hint"></small><p role="alert" id="error"></p><button class="primary" id="save"></button><button id="remove"></button><button id="cancel"></button></dialog>
 <script>
@@ -55,7 +55,12 @@ function advance(user){
  else bridge.requestExactAlarmPermission();
  ticker=setInterval(()=>{if(Date.now()-started>180000){stop();return}if(!document.hidden&&sheet.open)advance(false)},600);return;
  }
- stop();apply(false);
+ stop();
+ if(testing){
+ bridge.setReminderAdvanced(eventName,t('ऑफलाइन अलार्म की जाँच','Offline alarm test','ऑफलाइन अलार्म चाचणी'),Date.now()+30000,2612299,'katha.html',$('heading').textContent);
+ sheet.close();$('status').textContent=t('30 सेकंड का टेस्ट भेजा। अब इंटरनेट बंद करें।','30s test requested. Switch off internet now.','३० सेकंदांची चाचणी पाठवली. आता इंटरनेट बंद करा.');return;
+ }
+ apply(false);
  }catch{stop();$('error').textContent=t('अनुमतियाँ जाँचें','Check app permissions','परवानग्या तपासा')}
 }
 let asked=false;
@@ -92,9 +97,19 @@ function render(){
  $('all').disabled=!remaining().length;
  $('all').textContent=!remaining().length?t('कथा संपन्न हुई','Programme completed','कथा संपली'):t('सभी दिनों का रिमाइंडर','Remind me on all days','सर्व दिवसांची आठवण')+'  ›';
 }
+let testing=false;
+$('trial').hidden=!native;
+$('trial').textContent=t('ऑफलाइन अलार्म जाँचें · 30 सेकंड','Test offline alarm · 30 seconds','ऑफलाइन अलार्म तपासा · ३० सेकंद');
+$('trial').onclick=()=>{
+ if(sheet.open)return;
+ testing=true;$('title').textContent=$('trial').textContent;
+ $('time').hidden=$('label').hidden=$('remove').hidden=true;
+ $('hint').textContent=t('टेस्ट शुरू करके इंटरनेट बंद करें। कथा के रिमाइंडर नहीं बदलेंगे।','Start the test and disconnect. Katha reminders stay unchanged.','चाचणी सुरू करून इंटरनेट बंद करा. कथेच्या आठवणी बदलणार नाहीत.');
+ $('error').textContent='';$('save').disabled=false;$('save').textContent=t('टेस्ट शुरू करें','Start test','चाचणी सुरू करा');sheet.showModal();
+};
 function openSheet(group){
  if(!group.length||sheet.open)return;
- selection=group;$('title').textContent=group.length===1?day+' '+group[0]+' · '+date(group[0]):t('कथा रिमाइंडर','Katha reminders','कथा स्मरण')+' · '+(24+group[0])+'–31 Dec';
+ testing=false;selection=group;$('title').textContent=group.length===1?day+' '+group[0]+' · '+date(group[0]):t('कथा रिमाइंडर','Katha reminders','कथा स्मरण')+' · '+(24+group[0])+'–31 Dec';
  $('time').value=start;$('error').textContent='';$('error').dataset.ack='';
  $('remove').hidden=!native||!group.some(n=>prefs[n]);$('remove').textContent=t('रिमाइंडर हटाएँ','Remove reminders','आठवण काढा');
  $('save').textContent=native?t('रिमाइंडर सेट करें','Set reminders','आठवण सेट करा'):t('Google Calendar में जोड़ें','Add to Google Calendar','Google Calendar मध्ये जोडा');
@@ -103,7 +118,7 @@ function openSheet(group){
  $('hint').style.cssText='white-space:pre-line;line-height:2;background:var(--accent);border-radius:14px;padding:14px;margin:14px 0;text-align:left';
 
  const refresh=()=>{
- $('hint').textContent=schedule()+'\n'+group.reduce((sum,n)=>sum+plan(n).length,0)+' '+t('रिमाइंडर','reminders','आठवणी')+' · IST';
+ $('hint').textContent=schedule()+'\n'+group.reduce((sum,n)=>sum+plan(n).length,0)+' '+t('रिमाइंडर','reminders','आठवणी')+' · IST\n'+t('सेट होने के बाद इंटरनेट की जरूरत नहीं।','Works offline once scheduled.','सेट झाल्यावर इंटरनेटची गरज नाही.');
  $('save').disabled=!group.some(n=>plan(n).length);
  };
  refresh();
