@@ -23,13 +23,70 @@ $('hint').textContent=t('यह आपकी चुनी हुई समय-�
 $('cancel').textContent=t('अभी नहीं','Not now','आत्ता नको');
 $('cancel').onclick=()=>sheet.close();
 const native=!!(bridge&&bridge.setReminderAdvanced&&bridge.cancelReminder);
+const evening='19:00',morning='08:00';let start='';
+const clock=ms=>new Date(ms).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit',hour12:true});
+const labels=[t('कल','Tomorrow','उद्या'),today,t('एक घंटे में कथा','Katha in one hour','एका तासात कथा')];
+function plan(n){
+ const begin=start?stamp(n,start):Infinity;
+ const times=[stamp(n,evening)-86400000,stamp(n,morning),begin-3600000];
+ return times.map((at,i)=>({at,i,n,code:2612250+n+10*[1,0,2][i]})).filter(({at,i})=>Number.isFinite(at)&&at<begin&&at>Date.now()&&times.lastIndexOf(at)===i);
+}
+const schedule=()=>[t('पिछली शाम','Previous evening','आदल्या संध्याकाळी')+' · '+clock(stamp(1,evening)),t('कथा की सुबह','Same morning','कथेच्या सकाळी')+' · '+clock(stamp(1,morning)),start?labels[2]+' · '+clock(stamp(1,start)-3600000):t('समय तय होने तक 1 घंटे पहले का अलार्म उपलब्ध नहीं है।','One-hour alert pending the confirmed start time.','वेळ ठरल्यावरच एक तास आधीचा अलार्म उपलब्ध होईल.')].join('\n');
+function saved(n){return Array.isArray(prefs[n])?prefs[n].filter(x=>x.at>Date.now()):stamp(n,prefs[n])>Date.now()?[{at:stamp(n,prefs[n]),code:2612250+n}]:[]}
+let waiting='',ticker,started=0;
+function stop(){waiting='';clearInterval(ticker);$('save').disabled=false}
+sheet.addEventListener('close',stop);
+function permission(){
+ if(!bridge.hasNotificationPermission())return 'notify';
+ if(bridge.isNotificationDeliveryEnabled&&!bridge.isNotificationDeliveryEnabled())return 'settings';
+ if(!bridge.hasExactAlarmPermission())return 'alarm';
+ return '';
+}
+function advance(user){
+ if(!sheet.open)return;
+ try{
+ const needed=permission();
+ if(needed){
+ if(waiting===needed&&!user)return;
+ stop();waiting=needed;started=Date.now();
+ $('error').textContent=needed==='alarm'?t('अलार्म और रिमाइंडर की अनुमति दें','Allow Alarms & reminders','अलार्मची परवानगी द्या'):t('सूचनाओं की अनुमति दें','Allow notifications','सूचनांची परवानगी द्या');
+ if(needed==='settings'||(needed==='notify'&&user&&asked&&bridge.openAppSettings))bridge.openAppSettings();
+ else if(needed==='notify'){asked=true;bridge.requestNotificationPermission()}
+ else bridge.requestExactAlarmPermission();
+ ticker=setInterval(()=>{if(Date.now()-started>180000){stop();return}if(!document.hidden&&sheet.open)advance(false)},600);return;
+ }
+ stop();apply(false);
+ }catch{stop();$('error').textContent=t('अनुमतियाँ जाँचें','Check app permissions','परवानग्या तपासा')}
+}
+let asked=false;
+function apply(remove){
+ const group=selection.filter(n=>remove?saved(n).length:plan(n).length);
+ if(!group.length){$('error').textContent=t('कोई रिमाइंडर बाकी नहीं','No upcoming reminders','आठवण शिल्लक नाही');return}
+ stop();
+ try{
+ let count=0;
+ for(const n of group){
+ const jobs=remove?[]:plan(n);
+ for(const old of saved(n))if(!jobs.some(j=>j.code===old.code))bridge.cancelReminder(old.code);
+ for(const job of jobs){
+ const when=labels[job.i],title=when+' · '+day+' '+n+'/7';
+ const message=eventName+' · '+date(n)+(start?' · '+clock(stamp(n,start))+' IST':'')+' • Bhosale Garden, Hadapsar, Pune';
+ bridge.setReminderAdvanced(title,message,job.at,job.code,'katha.html',$('heading').textContent);count++;
+ }
+ if(remove)delete prefs[n];else prefs[n]=jobs;
+ localStorage.setItem(storage,JSON.stringify(prefs));
+ }
+ render();sheet.close();
+ $('status').textContent=remove?t('रिमाइंडर हटाए गए','Reminders removed','आठवणी हटवल्या'):count+' '+t('रिमाइंडर के अनुरोध भेजे','reminder requests sent','आठवणींची विनंती पाठवली');
+ }catch{$('error').textContent=t('सेटिंग जाँचें और फिर कोशिश करें','Check settings and try again','सेटिंग तपासून पुन्हा प्रयत्न करा')}
+}
 function render(){
  $('rows').replaceChildren();
  for(const n of days){
- const b=document.createElement('button'),current=Date.now()>=stamp(n,'00:00')&&Date.now()<stamp(n,'00:00')+86400000,active=stamp(n,prefs[n])>Date.now();
+ const b=document.createElement('button'),current=Date.now()>=stamp(n,'00:00')&&Date.now()<stamp(n,'00:00')+86400000,active=saved(n).length;
  b.className='day'+(current?' today':'');b.disabled=!remaining().includes(n);
  b.innerHTML='<b>'+day+' '+n+'</b><span>'+date(n)+'<small></small></span><i class="'+(active?'on':'')+'">'+(active?'✓':bell)+'</i>';
- b.querySelector('small').textContent=[current?today:'',active?prefs[n]+' IST':''].filter(Boolean).join(' · ');
+ b.querySelector('small').textContent=[current?today:'',active?clock(saved(n)[0].at)+' IST':''].filter(Boolean).join(' · ');
  b.onclick=()=>openSheet([n]);$('rows').append(b);
  }
  $('all').disabled=!remaining().length;
@@ -38,13 +95,30 @@ function render(){
 function openSheet(group){
  if(!group.length||sheet.open)return;
  selection=group;$('title').textContent=group.length===1?day+' '+group[0]+' · '+date(group[0]):t('कथा रिमाइंडर','Katha reminders','कथा स्मरण')+' · '+(24+group[0])+'–31 Dec';
- $('time').value=prefs[group[0]]||'08:00';$('error').textContent='';$('error').dataset.ack='';
+ $('time').value=morning;$('error').textContent='';$('error').dataset.ack='';
  $('remove').hidden=!native||!group.some(n=>prefs[n]);$('remove').textContent=t('रिमाइंडर हटाएँ','Remove reminders','आठवण काढा');
  $('save').textContent=native?t('रिमाइंडर सेट करें','Set reminders','आठवण सेट करा'):t('Google Calendar में जोड़ें','Add to Google Calendar','Google Calendar मध्ये जोडा');
+ $('time').hidden=$('label').hidden=native;
+ if(native){
+ $('hint').style.cssText='white-space:pre-line;line-height:2;background:var(--accent);border-radius:14px;padding:14px;margin:14px 0;text-align:left';
+ start='';
+ const extra=document.createElement('details'),summary=document.createElement('summary'),time=document.createElement('input');
+ summary.textContent=t('कथा का समय पता है? 1 घंटे पहले भी याद दिलाएँ','Know the start time? Add a one-hour alert','वेळ माहीत आहे? एक तास आधी आठवण द्या');
+ extra.id='optionalStart';time.type='time';time.setAttribute('aria-label',summary.textContent+' IST');
+ const previous=group.map(n=>saved(n).find(j=>j.i===2)?.at).map(ms=>ms?new Date(ms+3600000+19800000).toISOString().slice(11,16):'');
+ if(previous[0]&&previous.every(v=>v===previous[0])){start=previous[0];time.value=start;extra.open=true}
+ $('optionalStart')?.remove();extra.append(summary,time);$('hint').after(extra);
+ const refresh=()=>{
+ $('hint').textContent=schedule()+'\n'+group.reduce((sum,n)=>sum+plan(n).length,0)+' '+t('रिमाइंडर','reminders','आठवणी')+' · IST';
+ $('save').disabled=!group.some(n=>plan(n).length);
+ };
+ time.onchange=()=>{start=time.value;refresh()};refresh();
+ $('remove').hidden=!group.some(n=>saved(n).length);
+ }
  sheet.showModal();
 }
 $('all').onclick=()=>openSheet(remaining());
-function apply(remove){
+function calendar(){
  const hm=$('time').value,group=selection.filter(n=>remove?prefs[n]:stamp(n,hm)>Date.now()),err=$('error');
  if(!remove&&group.length&&group.length<selection.length&&err.dataset.ack!==hm){err.dataset.ack=hm;err.textContent=t("आज का समय निकल गया। बाकी दिनों के लिए फिर दबाएँ।","Today’s time has passed. Tap again for the remaining days.","आजची वेळ झाली आहे. उरलेल्या दिवसांसाठी पुन्हा दाबा.");return}if(!group.length){err.textContent=t('आगे का समय चुनें','Choose a future time','पुढची वेळ निवडा');return}
  if(!native){
@@ -53,19 +127,8 @@ function apply(remove){
  if(group.length>1)query.set('recur','RRULE:FREQ=DAILY;COUNT='+group.length);
  location.href='https://calendar.google.com/calendar/render?'+query;return;
  }
- try{
- if(!remove&&bridge.hasNotificationPermission&&!bridge.hasNotificationPermission()){err.textContent=t('सूचना की अनुमति देकर फिर से सेट करें','Allow notifications, then tap Set again','सूचनांना परवानगी देऊन पुन्हा सेट करा');bridge.requestNotificationPermission();return}
- if(!remove&&bridge.hasExactAlarmPermission&&!bridge.hasExactAlarmPermission()){err.textContent=t('अलार्म की अनुमति देकर फिर से सेट करें','Allow alarms, then tap Set again','अलार्मची परवानगी देऊन पुन्हा सेट करा');bridge.requestExactAlarmPermission();return}
- for(const n of group){
- const code=2612250+n;
- if(remove){bridge.cancelReminder(code);delete prefs[n]}
- else{bridge.setReminderAdvanced(eventName+' · '+day+' '+n,today+' · '+date(n)+' • Bhosale Garden, Hadapsar, Pune',stamp(n,hm),code,'katha.html',$('heading').textContent);prefs[n]=hm}
- }
- localStorage.setItem(storage,JSON.stringify(prefs));render();sheet.close();
- $('status').textContent=remove?t('रिमाइंडर हटाए गए','Reminders removed','आठवणी हटवल्या'):group.length+' '+t('दिनों के लिए अनुरोध भेजा','reminder requests sent','आठवणींची विनंती पाठवली')+' · '+hm+' IST';
- }catch{err.textContent=t('सेटिंग जाँचें और फिर कोशिश करें','Check settings and try again','सेटिंग तपासून पुन्हा प्रयत्न करा')}
 }
-$('save').onclick=()=>apply(false);$('remove').onclick=()=>apply(true);
+$('save').onclick=()=>native?advance(true):calendar();$('remove').onclick=()=>apply(true);
 render();document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-try{auto=!localStorage.getItem(storage+'-asked');if(native&&auto&&remaining().length&&!Object.keys(prefs).length){localStorage.setItem(storage+'-asked','1');setTimeout(()=>openSheet(remaining()),850)}}catch{}
+try{auto=!localStorage.getItem(storage+'-series');if(native&&auto&&remaining().length&&remaining().some(n=>plan(n).length)){localStorage.setItem(storage+'-series','1');setTimeout(()=>openSheet(remaining()),850)}}catch{}
 </script></html>
