@@ -1,0 +1,4 @@
+{
+  "buildCommand": "mkdir -p dist && cp -R public/. dist/ && cp -R public media stickers generated data academy dist/ && cp *.html *.css *.js *.webp *.png ads-config.json catalog-config.json global-japa-live.json legacy-packs.json live.json packs.json version.json dist/",
+  "outputDirectory": "dist"
+}
