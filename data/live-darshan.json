@@ -2,27 +2,27 @@
   "source": "managed",
   "isLive": true,
   "mode": "youtube",
-  "ytVideoId": "hWvf_MFjypo",
-  "streamTitle": "Best Iskcon Kritan",
+  "ytVideoId": "c73DKRkaQIM",
+  "streamTitle": "Iskcon Juhu Mumbai",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": "2026-12-27T06:14:46.090Z",
-  "updatedAt": "2026-12-27T05:14:46.090Z",
+  "expiresAt": "2026-12-27T08:20:14.136Z",
+  "updatedAt": "2026-12-27T06:20:14.136Z",
   "events": [
     {
-      "id": "current",
-      "category": "custom",
+      "id": "7f1ce2ca-dc96-4537-b4c5-798243adcc5b",
+      "category": "darshan",
       "isLive": true,
       "mode": "youtube",
-      "ytVideoId": "hWvf_MFjypo",
-      "streamTitle": "Best Iskcon Kritan",
+      "ytVideoId": "c73DKRkaQIM",
+      "streamTitle": "Iskcon Juhu Mumbai",
       "streamSubtitle": "",
       "speaker": "",
       "description": "",
-      "theme": "red",
+      "theme": "purple",
       "buttonText": "Watch Live ›",
       "image": "",
-      "expiresAt": "2026-12-27T06:14:46.090Z",
-      "updatedAt": "2026-12-27T05:14:46.090Z"
+      "expiresAt": "2026-12-27T08:20:14.136Z",
+      "updatedAt": "2026-12-27T06:20:14.136Z"
     }
   ]
 }
