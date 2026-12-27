@@ -1,10 +1,10 @@
 {
-  "source": "legacy",
-  "isLive": false,
+  "source": "managed",
+  "isLive": true,
   "mode": "youtube",
-  "ytVideoId": "",
-  "streamTitle": "Live Darshan",
+  "ytVideoId": "hWvf_MFjypo",
+  "streamTitle": "Best Iskcon Kritan",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": null,
-  "updatedAt": null
+  "expiresAt": "2026-12-27T06:41:06.737Z",
+  "updatedAt": "2026-12-27T04:41:06.737Z"
 }
