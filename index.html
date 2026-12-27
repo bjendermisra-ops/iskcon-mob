@@ -395,7 +395,7 @@ window.templeOpenExternal = function(url) {
 @keyframes ltIn{from{opacity:0;transform:translateY(-14px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes ltPulse{0%{box-shadow:0 0 0 0 rgba(255,59,59,.85)}100%{box-shadow:0 0 0 10px rgba(255,59,59,0)}}
 .lt-card{position:relative;display:flex;align-items:center;min-height:150px;padding:18px 16px;border-radius:22px;overflow:hidden;color:#fff!important;text-decoration:none;background:linear-gradient(120deg,#6d0000 0%,#c62828 45%,#ef1c2f 100%);box-shadow:0 10px 28px rgba(211,47,47,.45),inset 0 0 0 1.5px rgba(255,255,255,.25);transition:transform .15s}
-.lt-card:active{transform:scale(.97)}
+.live-top .lt-card+.lt-card{margin-top:14px}.lt-card[data-theme="saffron"]{background:linear-gradient(120deg,#67200c,#bc5122 55%,#e5a04a);box-shadow:0 8px 25px #9e4b2638}.lt-card[data-theme="gold"]{background:linear-gradient(120deg,#3a200d,#8f5a15 55%,#d6a23b);box-shadow:0 8px 25px #a16d2638}.lt-card[data-theme="purple"]{background:linear-gradient(120deg,#391344,#74317f 55%,#b16a9c);box-shadow:0 8px 25px #71347938}.lt-card[data-theme="teal"]{background:linear-gradient(120deg,#092e30,#136166 55%,#35a3a1);box-shadow:0 8px 25px #20676c38}.lt-event-meta{font-size:.65rem;font-weight:760;letter-spacing:.6px;margin-top:7px;opacity:.96}.lt-card.event-card .lt-body{max-width:75%}.lt-card.event-card .lt-title{overflow-wrap:anywhere}.lt-card.event-card .lt-sub{overflow-wrap:anywhere}.lt-card:active{transform:scale(.97)}
 .lt-img{position:absolute;right:0;top:0;height:100%;width:62%;object-fit:cover;object-position:center top;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 45%);mask-image:linear-gradient(90deg,transparent 0,#000 45%);pointer-events:none}
 .lt-body{position:relative;z-index:2;max-width:70%}
 .lt-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.3);border-radius:20px;padding:3px 11px 3px 8px;font-weight:800;font-size:.72rem;letter-spacing:1.2px}
@@ -941,7 +941,22 @@ document.addEventListener("DOMContentLoaded", function() {
     try {
         const app = initializeApp(sliderDbConfig); 
         const db = getDatabase(app);
-        let stopLegacyLive = null, mainLiveDB = null, liveMode = null, managedLast = null;
+        let stopLegacyLive = null, mainLiveDB = null, liveMode = null, managedLast = null, eventSignature=null;
+        const topLive=document.getElementById('liveTop'), floatingLive=document.getElementById('liveBar');
+        const originalCard=topLive?.firstElementChild?.cloneNode(true); const originalFloat=floatingLive?.cloneNode(true);
+        const templeImg=originalCard?.querySelector('img')?.src||'';
+        function activeEvents(data) {
+  if (!data || data.source !== 'managed') return [];
+  var items=Array.isArray(data.events)?data.events:(data.isLive===true?[Object.assign({id:'current',category:'darshan'},data)]:[]);
+  return items.filter(function(e){return e && e.isLive===true && /^[a-zA-Z0-9_-]{1,64}$/.test(e.id||'') && /^[A-Za-z0-9_-]{11}$/.test(e.ytVideoId||'') && Date.parse(e.expiresAt||'')>Date.now();}).slice(0,5);
+}
+function eventLabel(category){return ({darshan:'LIVE DARSHAN',katha:'LIVE BHAGAVAT KATHA',kirtan:'LIVE KIRTAN',festival:'LIVE FESTIVAL',special:'LIVE EVENT',custom:'LIVE EVENT'})[category]||'LIVE EVENT';}
+        function defaultLiveCards(){if(eventSignature===null)return;eventSignature=null;if(topLive&&originalCard)topLive.replaceChildren(originalCard.cloneNode(true));if(floatingLive&&originalFloat){floatingLive.href=originalFloat.href;floatingLive.innerHTML=originalFloat.innerHTML;}}
+        function makeEl(tag,cls,value){let el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;}
+        function eventImage(event){if(typeof event.image==='string'&&/^data:image\/(?:jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(event.image)&&event.image.length<28000)return event.image;if(event.category==='darshan')return templeImg;return 'https://i.ytimg.com/vi/'+event.ytVideoId+'/hqdefault.jpg';}
+        function renderEventCards(events){if(!topLive||!floatingLive)return;let sig=JSON.stringify(events);if(eventSignature===sig)return;eventSignature=sig;topLive.replaceChildren();events.forEach(e=>{let a=makeEl('a','lt-card event-card');a.href='darshan.html?event='+encodeURIComponent(e.id);a.dataset.theme=['red','saffron','gold','purple','teal'].includes(e.theme)?e.theme:({katha:'saffron',kirtan:'purple',festival:'gold',special:'teal'})[e.category]||'red';let img=makeEl('img','lt-img');img.src=eventImage(e);img.alt='';img.decoding='async';img.draggable=false;img.onerror=()=>{img.style.display='none'};a.append(img);let body=makeEl('div','lt-body'),pill=makeEl('span','lt-pill');pill.append(makeEl('i','lt-dot'),document.createTextNode('LIVE'));body.append(pill,makeEl('div','lt-event-meta',eventLabel(e.category)),makeEl('div','lt-title',e.streamTitle||eventLabel(e.category)));let desc=[e.speaker,e.description||e.streamSubtitle].filter(Boolean).join(' • ');if(desc)body.append(makeEl('div','lt-sub',desc));body.append(makeEl('span','lt-cta',e.buttonText||'Watch Live ›'));a.append(body);topLive.append(a);});
+          if(events.length){let p=events[0];floatingLive.href=events.length===1?'darshan.html?event='+encodeURIComponent(p.id):'#liveTop';let text=makeEl('div','lb-t'),headline=makeEl('b');headline.append(makeEl('i','lt-dot'),document.createTextNode(events.length===1?(p.streamTitle||eventLabel(p.category)):events.length+' LIVE EVENTS'));text.append(headline,makeEl('small','',events.length===1?(p.speaker||p.description||eventLabel(p.category)):'Choose a live broadcast'));floatingLive.replaceChildren(text,makeEl('span','lb-b',events.length===1?'Watch ›':'View ›'));}}
+
         function showLive(isLive) {
             const bigBtn = document.getElementById('big-live-alert');
             const colSched = document.getElementById('col-schedule');
@@ -960,8 +975,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 if(colVisit) { colVisit.classList.remove('col-6'); colVisit.classList.add('col-4'); }
             }
         }
-        function startLegacyLive(){ if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
-        function showManaged(data){showLive(data.isLive===true && /^[A-Za-z0-9_-]{11}$/.test(data.ytVideoId||'') && Date.parse(data.expiresAt||'')>Date.now());}
+        function startLegacyLive(){ defaultLiveCards(); if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
+        function showManaged(data){const events=activeEvents(data);renderEventCards(events);showLive(events.length>0);}
         async function refreshLiveStatus(){if(document.hidden)return;try{const r=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit'});if(!r.ok)throw Error('Status unavailable');const data=await r.json();if(data.source==='managed'){liveMode='managed';managedLast=data;if(stopLegacyLive){stopLegacyLive();stopLegacyLive=null;if(mainLiveDB)goOffline(mainLiveDB);}showManaged(data);}else if(data.source==='legacy'){liveMode='legacy';managedLast=null;startLegacyLive();}else throw Error('Invalid mode');}catch(e){if(liveMode==='managed'&&managedLast)showManaged(managedLast);else if(liveMode===null)startLegacyLive();}}
         refreshLiveStatus();setInterval(refreshLiveStatus,35000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveStatus();});
 

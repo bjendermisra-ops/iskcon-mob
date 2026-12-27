@@ -8,6 +8,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080604">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -250,6 +251,7 @@ body.slow-net .float-emoji{display:none}
   </div>
 
   <div class="bottom-panel">
+    <div id="event-switcher" hidden style="padding:12px 16px"><label for="event-select" style="display:block;margin:0 0 7px;font-weight:bold;color:#ffb86d">Live events</label><select id="event-select" style="width:100%;padding:12px;background:#241b14;color:#fff;border:1px solid #8a5532;border-radius:10px;font-size:15px" aria-label="Choose live event"></select></div>
     <div class="ls-header">
       <span class="ls-brand">श्री श्री राधाकृष्ण चंद्र मंदिर</span>
       <div class="viewer-pill" style="width:fit-content">👁 <span id="viewerCount2">—</span></div>
@@ -347,6 +349,7 @@ function bridge() { return window.AndroidBridge || window.AndroidInterface || nu
 
 /* ═══════════ स्टेट ═══════════ */
 var S = {
+  selectedEvent: new URLSearchParams(location.search).get("event") || "", eventSignature: "",
   isLive: false, db: null, fbPromise: null,
   managed: false, managedKnown: false, managedConfig: null, sourceTimer: 0, localReactions: {},
   liveRef: null, liveCb: null, connRef: null, connCb: null, connTimer: 0,
@@ -422,17 +425,28 @@ function fetchJSON(path) {
 function setManagedMode(value) {
   if (S.managed === value) return;
   if (S.isLive) { S.managed = true; exitLive(); }
-  S.managed = value; S.wsOk = false; S.lastCounts = null; S.localReactions = {};
+  S.managed = value; S.wsOk = false; if(!value){$('event-switcher').hidden=true;document.title='लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर';} S.lastCounts = null; S.localReactions = {};
   clearTimeout(S.pollTimer); clearTimeout(S.statsTimer); detachRealtime(); removeViewer();
   if (S.db) { try { S.db.goOffline(); } catch (_) {} }
   document.querySelectorAll('.viewer-pill').forEach(function(el){el.style.display=value?'none':'';});
   $('localReactionsNote').hidden = !value;
   Object.keys(EMOJI_IDS).forEach(function(e){ $(EMOJI_IDS[e]).textContent='0'; });
 }
-function applyManaged(data) {
-  var active = data.isLive === true && /^[A-Za-z0-9_-]{11}$/.test(data.ytVideoId || '') && Date.parse(data.expiresAt || '') > Date.now();
-  handleStatus(active ? {isLive:true, mode:'youtube',ytVideoId:data.ytVideoId,streamTitle:data.streamTitle,streamSubtitle:data.streamSubtitle,ytState:1} : {isLive:false});
+function activeEvents(data) {
+  if (!data || data.source !== 'managed') return [];
+  var items=Array.isArray(data.events)?data.events:(data.isLive===true?[Object.assign({id:'current',category:'darshan'},data)]:[]);
+  return items.filter(function(e){return e && e.isLive===true && /^[a-zA-Z0-9_-]{1,64}$/.test(e.id||'') && /^[A-Za-z0-9_-]{11}$/.test(e.ytVideoId||'') && Date.parse(e.expiresAt||'')>Date.now();}).slice(0,5);
 }
+function eventLabel(category){return ({darshan:'LIVE DARSHAN',katha:'LIVE BHAGAVAT KATHA',kirtan:'LIVE KIRTAN',festival:'LIVE FESTIVAL',special:'LIVE EVENT',custom:'LIVE EVENT'})[category]||'LIVE EVENT';}
+function applyManaged(data) {
+  var events=activeEvents(data),chosen=events.find(function(e){return e.id===S.selectedEvent})||events[0];
+  var switcher=$('event-switcher'),select=$('event-select'),sig=JSON.stringify(events.map(function(e){return[e.id,e.streamTitle]}));
+  if(S.eventSignature!==sig){S.eventSignature=sig;select.replaceChildren();events.forEach(function(e){var o=document.createElement('option');o.value=e.id;o.textContent=e.streamTitle||eventLabel(e.category);select.append(o);});}
+  switcher.hidden=events.length<2;
+  if(chosen){S.selectedEvent=chosen.id;select.value=chosen.id;document.title=(chosen.streamTitle||'Live Event')+' | श्री श्री राधाकृष्ण चंद्र मंदिर';handleStatus({isLive:true,mode:'youtube',ytVideoId:chosen.ytVideoId,streamTitle:chosen.streamTitle||eventLabel(chosen.category),streamSubtitle:[chosen.speaker,chosen.description||chosen.streamSubtitle].filter(Boolean).join(' • '),ytState:1});}
+  else{document.title='लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर';handleStatus({isLive:false});}
+}
+$('event-select').addEventListener('change',function(){S.selectedEvent=this.value;try{var u=new URL(location.href);u.searchParams.set('event',S.selectedEvent);history.replaceState(null,'',u);}catch(_){}if(S.managedConfig)applyManaged(S.managedConfig);});
 async function probeManaged() {
   clearTimeout(S.sourceTimer);
   if (document.hidden) return;
@@ -580,7 +594,7 @@ function createPlayer() {
   if (S.yt) return;
   S.yt = new YT.Player('yt-iframe', {
     height: '100%', width: '100%',
-    playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, mute: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
+    playerVars: { origin: location.origin, autoplay: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, mute: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
     events: {
       onReady: function () {
         S.ytReady = true;
