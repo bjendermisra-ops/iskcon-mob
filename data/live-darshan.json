@@ -5,6 +5,24 @@
   "ytVideoId": "hWvf_MFjypo",
   "streamTitle": "Best Iskcon Kritan",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": "2026-12-27T06:41:06.737Z",
-  "updatedAt": "2026-12-27T04:41:06.737Z"
+  "expiresAt": "2026-12-27T06:14:46.090Z",
+  "updatedAt": "2026-12-27T05:14:46.090Z",
+  "events": [
+    {
+      "id": "current",
+      "category": "custom",
+      "isLive": true,
+      "mode": "youtube",
+      "ytVideoId": "hWvf_MFjypo",
+      "streamTitle": "Best Iskcon Kritan",
+      "streamSubtitle": "",
+      "speaker": "",
+      "description": "",
+      "theme": "red",
+      "buttonText": "Watch Live ›",
+      "image": "",
+      "expiresAt": "2026-12-27T06:14:46.090Z",
+      "updatedAt": "2026-12-27T05:14:46.090Z"
+    }
+  ]
 }
