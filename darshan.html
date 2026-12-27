@@ -265,6 +265,7 @@ body.slow-net .float-emoji{display:none}
         <button class="r-btn" data-act="react" data-emoji="🌿">🌿</button>
       </div>
     </div>
+    <p id="localReactionsNote" hidden style="font-size:12px;padding:4px 12px;opacity:.8">आपकी प्रतिक्रियाएँ • इस डिवाइस पर</p>
     <div class="counts-strip">
       <div class="count-item">❤️ <span id="cnt-heart">0</span></div>
       <div class="count-item">🙏 <span id="cnt-pray">0</span></div>
@@ -347,6 +348,7 @@ function bridge() { return window.AndroidBridge || window.AndroidInterface || nu
 /* ═══════════ स्टेट ═══════════ */
 var S = {
   isLive: false, db: null, fbPromise: null,
+  managed: false, managedKnown: false, managedConfig: null, sourceTimer: 0, localReactions: {},
   liveRef: null, liveCb: null, connRef: null, connCb: null, connTimer: 0,
   wsOk: false, polling: false, pollTimer: 0, statsTimer: 0,
   quality: 'good', pollInterval: 5000, offlineInterval: 25000, statsInterval: 20000,
@@ -417,18 +419,48 @@ function fetchJSON(path) {
     .finally(function () { clearTimeout(to); });
 }
 
+function setManagedMode(value) {
+  if (S.managed === value) return;
+  if (S.isLive) { S.managed = true; exitLive(); }
+  S.managed = value; S.wsOk = false; S.lastCounts = null; S.localReactions = {};
+  clearTimeout(S.pollTimer); clearTimeout(S.statsTimer); detachRealtime(); removeViewer();
+  if (S.db) { try { S.db.goOffline(); } catch (_) {} }
+  document.querySelectorAll('.viewer-pill').forEach(function(el){el.style.display=value?'none':'';});
+  $('localReactionsNote').hidden = !value;
+  Object.keys(EMOJI_IDS).forEach(function(e){ $(EMOJI_IDS[e]).textContent='0'; });
+}
+function applyManaged(data) {
+  var active = data.isLive === true && /^[A-Za-z0-9_-]{11}$/.test(data.ytVideoId || '') && Date.parse(data.expiresAt || '') > Date.now();
+  handleStatus(active ? {isLive:true, mode:'youtube',ytVideoId:data.ytVideoId,streamTitle:data.streamTitle,streamSubtitle:data.streamSubtitle,ytState:1} : {isLive:false});
+}
+async function probeManaged() {
+  clearTimeout(S.sourceTimer);
+  if (document.hidden) return;
+  try {
+    var res=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit'});
+    if(!res.ok)throw Error('Status unavailable');
+    var data=await res.json();
+    if(data.source==='managed'){setManagedMode(true);S.managedKnown=true;S.managedConfig=data;applyManaged(data);}
+    else if(data.source==='legacy'){setManagedMode(false);S.managedKnown=true;S.managedConfig=null;pollLoop();}
+    else throw Error('Invalid mode');
+  } catch (_) {
+    if(S.managed && S.managedConfig) applyManaged(S.managedConfig);
+    else if(!S.managedKnown) pollLoop();
+  } finally {S.sourceTimer=setTimeout(probeManaged,30000+Math.random()*6000);}
+}
 function pollLoop() {
   clearTimeout(S.pollTimer);
-  if (S.polling || S.wsOk || document.hidden) return;
+  if (S.managed || S.polling || S.wsOk || document.hidden) return;
   S.polling = true;
   fetchJSON('/live_status.json').then(function (data) {
+    if(S.managed)return;
     banner(false);
     handleStatus(data);
   }).catch(function () {
     if (S.isLive) banner(true, 'सर्वर से जुड़ रहा है...');
   }).finally(function () {
     S.polling = false;
-    if (S.wsOk) return;
+    if (S.managed || S.wsOk) return;
     var base = S.isLive ? S.pollInterval : S.offlineInterval;
     S.pollTimer = setTimeout(pollLoop, base + Math.random() * base * 0.4);   // jitter: सब यूज़र एक साथ नहीं टकराते
   });
@@ -457,7 +489,7 @@ function ensureFirebase() {
 }
 
 function attachRealtime() {
-  if (!S.isLive || !S.db) return;
+  if (S.managed || !S.isLive || !S.db) return;
   S.db.goOnline();
 
   S.db.ref('.info/serverTimeOffset').once('value').then(function (s) { S.offset = +s.val() || 0; }).catch(function () {});
@@ -509,8 +541,7 @@ function enterLive() {
   startDuration();
   wakeOn();
   ensureYT();
-  ensureFirebase().then(attachRealtime).catch(function () { /* REST fallback चलता रहेगा */ });
-  statsLoop(true);
+  if (!S.managed) { ensureFirebase().then(attachRealtime).catch(function () {}); statsLoop(true); }
 }
 
 function exitLive() {
@@ -631,6 +662,7 @@ function applyYtEmbed(data) {
     return;
   }
 
+  if (S.managed) return; // YouTube controls live edge without a Firebase time sync.
   var cur = S.yt.getPlayerState ? S.yt.getPlayerState() : -1;
   var curTime = S.yt.getCurrentTime ? S.yt.getCurrentTime() : 0;
 
@@ -681,7 +713,7 @@ function removeViewer() {
 /* ═══════════ गिनती और रिएक्शन पढ़ना (हर ~20 सेकंड, jitter के साथ) ═══════════ */
 function statsLoop(first) {
   clearTimeout(S.statsTimer);
-  if (!S.isLive) return;
+  if (S.managed || !S.isLive) return;
   if (!document.hidden) {
     fetchJSON('/stats/viewers.json').then(function (v) {
       var sum = 0, any = false;
@@ -717,6 +749,7 @@ function updateCounts(r) {
 /* ═══════════ रिएक्शन (batch + sharded writes) ═══════════ */
 function sendReaction(emoji) {
   spawnEmoji(emoji);
+  if(S.managed){S.localReactions[emoji]=(S.localReactions[emoji]||0)+1;var local=$(EMOJI_IDS[emoji]);if(local)local.textContent=fmt(S.localReactions[emoji]);return;}
   S.batch[emoji] = (S.batch[emoji] || 0) + 1;
   var el = $(EMOJI_IDS[emoji]);
   if (el && S.lastCounts) el.textContent = fmt((S.lastCounts[emoji] || 0) + S.batch[emoji]);
@@ -727,6 +760,7 @@ function inc(n) { return S.db ? firebase.database.ServerValue.increment(n) : { '
 
 function flushReactions() {
   clearTimeout(S.batchTimer); S.batchTimer = 0;
+  if(S.managed){S.batch={};return;}
   var keys = Object.keys(S.batch);
   if (!keys.length) return;
   var b = S.batch; S.batch = {};
@@ -890,8 +924,8 @@ document.addEventListener('click', function (e) {
 /* ═══════════ ब्राउज़र इवेंट ═══════════ */
 window.addEventListener('online', function () {
   banner(false);
-  if (S.isLive && S.db) { try { S.db.goOnline(); } catch (e) {} }
-  S.wsOk = false; pollLoop();
+  if (!S.managed && S.isLive && S.db) { try { S.db.goOnline(); } catch (e) {} }
+  S.wsOk = false; probeManaged();
   toast('नेटवर्क वापस आ गया 🙏', 'ok');
 });
 window.addEventListener('offline', function () {
@@ -901,7 +935,7 @@ document.addEventListener('visibilitychange', function () {
   if (document.hidden) { flushReactions(); saveJap(); }
   else {
     if (S.isLive) { wakeOn(); statsLoop(); }
-    pollLoop();
+    probeManaged();
   }
 });
 window.addEventListener('pagehide', function () { flushReactions(); saveJap(); });
@@ -913,7 +947,7 @@ $('ytChannelBtn2').href = CFG.YT_CHANNEL;
 if (CFG.NEXT_DARSHAN_NOTE) $('offNote').textContent = CFG.NEXT_DARSHAN_NOTE;
 renderJap();
 renderShloka();
-pollLoop();
+probeManaged();
 })();
 </script>
 </body>

@@ -933,7 +933,7 @@ document.addEventListener("DOMContentLoaded", function() {
 <!-- Firebase Realtime Listeners -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
-    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
+    import { getDatabase, ref, onValue, goOffline, goOnline } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js";
 
     const sliderDbConfig = { apiKey: "AIzaSyDaiyXkiQgyJWAC7QsOcneHl0KU0O4kwgI", authDomain: "iskcon-slider.firebaseapp.com", databaseURL: "https://iskcon-slider-default-rtdb.firebaseio.com", projectId: "iskcon-slider", storageBucket: "iskcon-slider.firebasestorage.app", messagingSenderId: "887649015723", appId: "1:887649015723:web:f64104897972e65ea564ee" };
     const mainDbConfig = { apiKey: "AIzaSyBfbNzASqzPt4kMP-LlpJasIras7ifTch4", authDomain: "iskcon-hadapsar.firebaseapp.com", databaseURL: "https://iskcon-hadapsar-default-rtdb.firebaseio.com", projectId: "iskcon-hadapsar", appId: "1:231589086724:web:64d8a5d7a136b39db39751" };
@@ -941,12 +941,8 @@ document.addEventListener("DOMContentLoaded", function() {
     try {
         const app = initializeApp(sliderDbConfig); 
         const db = getDatabase(app);
-        const appMain = initializeApp(mainDbConfig, "mainDB");
-        const dbMain = getDatabase(appMain);
-        
-        const liveStatusRef = ref(dbMain, 'live_status/isLive');
-        onValue(liveStatusRef, (snapshot) => {
-            const isLive = snapshot.val();
+        let stopLegacyLive = null, mainLiveDB = null, liveMode = null, managedLast = null;
+        function showLive(isLive) {
             const bigBtn = document.getElementById('big-live-alert');
             const colSched = document.getElementById('col-schedule');
             const colDarsh = document.getElementById('col-darshan');
@@ -963,7 +959,11 @@ document.addEventListener("DOMContentLoaded", function() {
                 if(colSched) { colSched.classList.remove('col-6'); colSched.classList.add('col-4'); }
                 if(colVisit) { colVisit.classList.remove('col-6'); colVisit.classList.add('col-4'); }
             }
-        });
+        }
+        function startLegacyLive(){ if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
+        function showManaged(data){showLive(data.isLive===true && /^[A-Za-z0-9_-]{11}$/.test(data.ytVideoId||'') && Date.parse(data.expiresAt||'')>Date.now());}
+        async function refreshLiveStatus(){if(document.hidden)return;try{const r=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit'});if(!r.ok)throw Error('Status unavailable');const data=await r.json();if(data.source==='managed'){liveMode='managed';managedLast=data;if(stopLegacyLive){stopLegacyLive();stopLegacyLive=null;if(mainLiveDB)goOffline(mainLiveDB);}showManaged(data);}else if(data.source==='legacy'){liveMode='legacy';managedLast=null;startLegacyLive();}else throw Error('Invalid mode');}catch(e){if(liveMode==='managed'&&managedLast)showManaged(managedLast);else if(liveMode===null)startLegacyLive();}}
+        refreshLiveStatus();setInterval(refreshLiveStatus,35000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveStatus();});
 
         window.sliderDataList = []; window.dateWidgetOrder = 1; window.divineMessageData = null;
         onValue(ref(db, 'slider_settings/date_order'), (snapshot) => { window.dateWidgetOrder = snapshot.val() || 1; if (typeof window.renderMasterSlider === 'function') window.renderMasterSlider(); });
