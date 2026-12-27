@@ -111,7 +111,7 @@ const CONFIG = {
   paranaStart: "7:05",
   paranaEnd: "10:33",
   backUrl: "/",
-  appUrl: "https://sriradha.vercel.app/app",
+  get appUrl() { return "https://www.srisriradhakrishnachandra.online/open/content?type=page&id=calendar&date=" + encodeURIComponent(this.fastDate); },
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Shree+Radha+Krishna+Chandra+Mandir+Hadapsar+Pune",
   shareImage: "",
   langKey: "lang",

@@ -173,7 +173,7 @@ function tab(s){savedOnly=s;$('explore').setAttribute('aria-pressed',!s);$('save
 $('q').oninput=render;$('explore').onclick=()=>tab(false);$('saved').onclick=()=>tab(true);
 $('browse').onclick=()=>{tab(false);$('categoryHeading').scrollIntoView({block:'start',behavior:'smooth'})};
 $('lang').onclick=()=>{LI=(LI+1)%3;rw.set('lang',LANGS[LI]);apply();controls();render()};
-$('share').onclick=()=>{const m=t('shareMsg')+'\nhttps://sriradha.vercel.app/app';if(navigator.share)navigator.share({text:m}).catch(()=>{});else{try{navigator.clipboard.writeText(m);status('copied')}catch{status(m)}}};
+$('share').onclick=()=>{const m=t('shareMsg')+'\nhttps://www.srisriradhakrishnachandra.online/app';if(navigator.share)navigator.share({text:m}).catch(()=>{});else{try{navigator.clipboard.writeText(m);status('copied')}catch{status(m)}}};
 const th=()=>{$('theme').textContent=document.body.dataset.theme==='dark'?'☀️':'🌙'};
 function syncLang(){const n=Math.max(0,LANGS.indexOf(rw.get('lang')));if(n!==LI){LI=n;apply();controls();render()}const d=rw.get('theme')==='dark'?'dark':'light';if(document.body.dataset.theme!==d){document.body.dataset.theme=d;th()}}
 document.body.dataset.theme=rw.get('theme')==='dark'?'dark':'light';th();

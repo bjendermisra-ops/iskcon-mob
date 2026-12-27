@@ -3,7 +3,7 @@
   'use strict';
   if (window.TempleShare && window.TempleShare.version === 2) return;
   const config = Object.freeze({
-    url: 'https://play.google.com/store/apps/details?id=com.iskcon.hadapsar.santosh.in',
+    url: 'https://www.srisriradhakrishnachandra.online/app',
     image: 'https://iskconhadapsar.vercel.app/krishna.webp', // Set to '' for a text-only invitation.
     messages: {
       hi: 'हरे कृष्ण! 🙏 राधा कृष्ण चंद्र मंदिर के लाइव दर्शन, जप और एकादशी की जानकारी इस ऐप पर पाएं।',

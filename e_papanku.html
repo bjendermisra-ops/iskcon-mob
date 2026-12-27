@@ -114,7 +114,7 @@ const CONFIG = {
   backUrl: "/",             // used only if the page cannot go back in history
 
   // App download link (goes inside the share message)
-  appUrl: "https://sriradha.vercel.app/app",
+  get appUrl() { return "https://www.srisriradhakrishnachandra.online/open/content?type=page&id=calendar&date=" + encodeURIComponent(this.fastDate); },
 
   // Temple location. Replace with the exact Google Maps share link of the temple.
   mapUrl: "https://www.google.com/maps/search/?api=1&query=Shree+Radha+Krishna+Chandra+Mandir+Hadapsar+Pune",
