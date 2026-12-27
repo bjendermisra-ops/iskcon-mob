@@ -4,7 +4,7 @@
 <script defer src="./temple-analytics.js?v=1"></script>
 
 <script src="rk-media-share.js?v=1"></script>
-<script src="temple-live-language.js?v=1"></script>
+<script src="temple-live-language.js?v=2"></script>
 <script defer src="temple-runtime.js?v=20-offline"></script>
 <meta charset="UTF-8"/>
 <!-- Hadapsar app interaction policy v1: native-style non-editable surfaces -->
@@ -1448,12 +1448,27 @@ function bhaktiOpenShared(id,seconds){
   else if(yt&&playerReady){try{yt.seekTo(bhaktiSeconds(seconds),true)}catch(_){}}
   return true;
 }
-(function(){
-  const q=new URLSearchParams(location.search),id=q.get('v');
+(async function(){
+  const q=new URLSearchParams(location.search),id=q.get('v'),event=q.get('event');
   if(id===null)return;
-  // Consume the deep link once so closing the player cannot reopen it.
+  if(!bhaktiValidId(id)||q.getAll('v').length!==1||q.getAll('event').length>1){toast(bt('वीडियो लिंक सही नहीं है'));return}
+  function openLive(eventId){const target=new URL('darshan.html',location.href);if(eventId&&eventId!=='legacy')target.searchParams.set('event',eventId);location.replace(target.href)}
+  // Native watch routing already passes v; preserve explicit event when the build forwards it.
+  if(event!==null){if(!/^[A-Za-z0-9_-]{1,64}$/.test(event)){toast(bt('वीडियो लिंक सही नहीं है'));return}openLive(event);return}
+  // Older installed versions may strip unknown query parameters. Resolve the incoming
+  // video id against the same managed live data before falling back to normal BhaktiTube.
+  try{
+    const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),2500);
+    try{
+      const res=await fetch('data/live-darshan.json',{cache:'no-cache',signal:ctl.signal});
+      if(res.ok){const c=await res.json();if(c.source==='managed'){
+        const arr=Array.isArray(c.events)?c.events:c.isLive?[{...c,id:'current'}]:[];
+        const match=arr.find(e=>e&&e.isLive===true&&e.ytVideoId===id&&/^[A-Za-z0-9_-]{1,64}$/.test(e.id||'')&&Date.parse(e.expiresAt)>Date.now());
+        if(match){openLive(match.id);return}
+      }}
+    }finally{clearTimeout(timer)}
+  }catch(_){}
   try{history.replaceState(null,'',location.pathname)}catch(_){}
-  if(!bhaktiValidId(id)){toast(bt('वीडियो लिंक सही नहीं है'));return}
   bhaktiOpenShared(id,q.get('t'));
 })();
 window.TempleBhaktiBack=function(){

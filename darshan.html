@@ -5,9 +5,12 @@
 
 <style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}
 #otherLive[hidden]{display:none!important}
+.ambient-petal{position:absolute;top:0;left:var(--x);width:10px;height:15px;background:linear-gradient(145deg,#ffd7bf,#c57e9a);border-radius:65% 12% 65% 20%;opacity:0;pointer-events:none;animation:petal-fall 5s linear forwards;filter:drop-shadow(0 0 3px #ffb69c55);z-index:2}
+@keyframes petal-fall{0%{opacity:0;transform:translate(0,-15px) rotate(0deg)}15%{opacity:.6}80%{opacity:.35}100%{opacity:0;transform:translate(var(--drift),180px) rotate(230deg)}}
+@media(prefers-reduced-motion:reduce){.ambient-petal{display:none}.float-emoji{animation:none}}
 </style>
 <script defer src="temple-runtime.js"></script>
-<script src="temple-live-language.js?v=1"></script>
+<script src="temple-live-language.js?v=2"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080604">
@@ -132,6 +135,7 @@ body.slow-net .float-emoji{display:none}
 .react-buttons{display:flex;gap:8px}
 .r-btn{width:46px;height:46px;background:rgba(255,153,51,.06);border:1px solid rgba(255,153,51,.18);border-radius:12px;font-size:1.4rem;cursor:pointer;display:grid;place-items:center;transition:transform .15s,background .15s}
 .r-btn:active{transform:scale(1.22);background:rgba(255,153,51,.26);border-color:var(--saffron)}
+.counts-strip[hidden]{display:none!important}
 .counts-strip{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:12px}
 .count-item{display:flex;align-items:center;gap:5px;font-size:.8rem;color:var(--dim)}
 .count-item span{font-weight:800;color:var(--mid);font-variant-numeric:tabular-nums}
@@ -270,7 +274,6 @@ body.slow-net .float-emoji{display:none}
         <button class="r-btn" data-act="react" data-emoji="🌿">🌿</button>
       </div>
     </div>
-    <p id="localReactionsNote" hidden style="font-size:12px;padding:4px 12px;opacity:.8"><span data-live-text="आपकी प्रतिक्रियाएँ • इस डिवाइस पर">आपकी प्रतिक्रियाएँ • इस डिवाइस पर</span></p>
     <div class="counts-strip">
       <div class="count-item">❤️ <span id="cnt-heart">0</span></div>
       <div class="count-item">🙏 <span id="cnt-pray">0</span></div>
@@ -368,7 +371,7 @@ function bridge() { return window.AndroidBridge || window.AndroidInterface || nu
 
 /* ═══════════ स्टेट ═══════════ */
 var S = {
-  selectedEvent: new URLSearchParams(location.search).get("event") || "", currentEvent: null, eventSignature: "",
+  selectedEvent: (new URLSearchParams(location.search).get("event") === "legacy" ? "" : new URLSearchParams(location.search).get("event")) || "", currentEvent: null, eventSignature: "",
   isLive: false, db: null, fbPromise: null,
   managed: false, managedKnown: false, managedConfig: null, sourceTimer: 0, localReactions: {},
   liveRef: null, liveCb: null, connRef: null, connCb: null, connTimer: 0,
@@ -382,7 +385,7 @@ var S = {
   rShard: Math.floor(Math.random() * CFG.REACTION_SHARDS),
   viewerRegistered: false, statRef: null, legacyRef: null, needRejoin: false,
   batch: {}, batchTimer: 0, lastCounts: null,
-  durStart: 0, durTimer: 0, wake: null
+  durStart: 0, durTimer: 0, ambientTimer: 0, wake: null
 };
 
 var EMOJI_IDS = { '❤️': 'cnt-heart', '🙏': 'cnt-pray', '🌸': 'cnt-flower', '🔔': 'cnt-bell', '🌿': 'cnt-leaf' };
@@ -448,7 +451,7 @@ function setManagedMode(value) {
   clearTimeout(S.pollTimer); clearTimeout(S.statsTimer); detachRealtime(); removeViewer();
   if (S.db) { try { S.db.goOffline(); } catch (_) {} }
   document.querySelectorAll('.viewer-pill').forEach(function(el){el.style.display=value?'none':'';});
-  $('localReactionsNote').hidden = !value;
+  document.querySelectorAll('.counts-strip').forEach(function(el){el.hidden=value;});
   Object.keys(EMOJI_IDS).forEach(function(e){ $(EMOJI_IDS[e]).textContent='0'; });
 }
 function activeEvents(data) {
@@ -573,6 +576,7 @@ function enterLive() {
   showBuf('दर्शन शुरू हो रहा है...', 'वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏');
   updateNetBadge();
   startDuration();
+  startAmbient();
   wakeOn();
   ensureYT();
   if (!S.managed) { ensureFirebase().then(attachRealtime).catch(function () {}); statsLoop(true); }
@@ -594,6 +598,7 @@ function exitLive() {
   $('offlineDot').classList.remove('live');
   $('float-stage').textContent = '';
   stopDuration();
+  stopAmbient();
   wakeOff();
   // ऑफ़लाइन में WebSocket बंद, ताकि कनेक्शन/बिल बचे
   setTimeout(function () { if (!S.isLive && S.db) { try { S.db.goOffline(); } catch (e) {} } }, 1500);
@@ -779,7 +784,7 @@ function updateCounts(r) {
 /* ═══════════ रिएक्शन (batch + sharded writes) ═══════════ */
 function sendReaction(emoji) {
   spawnEmoji(emoji);
-  if(S.managed){S.localReactions[emoji]=(S.localReactions[emoji]||0)+1;var local=$(EMOJI_IDS[emoji]);if(local)local.textContent=fmt(S.localReactions[emoji]);return;}
+  if(S.managed)return; // visual tap feedback only; no counter or network write.
   S.batch[emoji] = (S.batch[emoji] || 0) + 1;
   var el = $(EMOJI_IDS[emoji]);
   if (el && S.lastCounts) el.textContent = fmt((S.lastCounts[emoji] || 0) + S.batch[emoji]);
@@ -811,9 +816,11 @@ function flushReactions() {
   } catch (e) {}
 }
 
+function stopAmbient(){clearTimeout(S.ambientTimer);S.ambientTimer=0;document.querySelectorAll('.ambient-petal').forEach(function(el){el.remove()})}
+function startAmbient(){stopAmbient();function tick(){if(!S.isLive||!S.managed)return;if(!document.hidden&&!document.body.classList.contains('slow-net')&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)){var stage=$('video-stage');if(stage&&stage.querySelectorAll('.ambient-petal').length<4){var el=document.createElement('span');el.className='ambient-petal';el.setAttribute('aria-hidden','true');el.style.setProperty('--x',(8+Math.random()*84)+'%');el.style.setProperty('--drift',(Math.random()*55-27)+'px');stage.appendChild(el);setTimeout(function(){el.remove()},5100)}}S.ambientTimer=setTimeout(tick,2000+Math.random()*3500)}if(S.managed)S.ambientTimer=setTimeout(tick,1800)}
 function spawnEmoji(emoji) {
   var stage = $('float-stage');
-  if (!stage || document.hidden || document.body.classList.contains('slow-net') || stage.childElementCount > 28) return;
+  if (!stage || document.hidden || (window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) || stage.childElementCount >= 24) return;
   var el = document.createElement('div');
   el.className = 'float-emoji';
   el.textContent = emoji;
@@ -848,11 +855,11 @@ function wakeOn() {
 function wakeOff() { try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; }
 
 /* ═══════════ शेयर / कॉपी ═══════════ */
-function getShareLink() { return LL.url(S.currentEvent?.id||S.selectedEvent||''); }
+function getShareLink() { return LL.url(S.currentEvent?.id||S.selectedEvent||'',S.currentEvent?.ytVideoId||(S.isLive?S.lastData?.ytVideoId:'')); }
 function openShare() { $('share-link-input').value = getShareLink(); var title=document.querySelector('.share-title');if(title)title.textContent=S.currentEvent?'🙏 '+LL.title(S.currentEvent):tr('🙏 दर्शन शेयर करें'); $('share-overlay').classList.add('show'); }
 function closeShare() { $('share-overlay').classList.remove('show'); }
 
-function shareMessage(){return LL.message(S.currentEvent||(S.isLive?{category:'darshan',streamTitle:S.lastData?.streamTitle,streamSubtitle:S.lastData?.streamSubtitle}:null),LL.get(),S.currentEvent?.id||S.selectedEvent||'');}
+function shareMessage(){return LL.message(S.currentEvent||(S.isLive?{category:'darshan',streamTitle:S.lastData?.streamTitle,streamSubtitle:S.lastData?.streamSubtitle,ytVideoId:S.lastData?.ytVideoId}:null),LL.get(),S.currentEvent?.id||S.selectedEvent||'');}
 function shareNative(){var msg=shareMessage(),b=bridge();try{if(b&&typeof b.shareText==='function'){b.shareText(msg);closeShare();return;}if(location.hostname==='bjendermisra-ops.github.io'&&location.pathname.startsWith('/iskcon-mob/')&&/RadhaKrishna(?:Native|Smart|Media)\//.test(navigator.userAgent)){location.assign('/iskcon-mob/__native_action__/share-text?'+new URLSearchParams({text:msg,url:'',title:''}));closeShare();return;}}catch(_){}if(navigator.share){navigator.share({text:msg}).then(closeShare).catch(function(){});return;}if(navigator.clipboard){navigator.clipboard.writeText(msg).then(function(){toast('लिंक कॉपी हो गया 🙏','ok');closeShare()}).catch(function(){shareWhatsApp()});return;}shareWhatsApp();}
 function shareWhatsApp() {
   var msg = shareMessage();
@@ -958,11 +965,11 @@ window.addEventListener('offline', function () {
 document.addEventListener('visibilitychange', function () {
   if (document.hidden) { flushReactions(); saveJap(); }
   else {
-    if (S.isLive) { wakeOn(); statsLoop(); }
+    if (S.isLive) { wakeOn(); statsLoop(); if(S.managed)startAmbient(); }
     probeManaged();
   }
 });
-window.addEventListener('pagehide', function () { flushReactions(); saveJap(); });
+window.addEventListener('pagehide', function () { flushReactions(); saveJap(); stopAmbient(); });
 
 /* ═══════════ START ═══════════ */
 document.querySelectorAll('.lang-live').forEach(function(el){el.addEventListener('change',function(){LL.set(el.value)})});

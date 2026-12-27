@@ -10,10 +10,12 @@ public class TempleUrlPolicyTest {
         for(String s:new String[]{"javascript:alert(1)","file:///secret","data:text/html,foo","https://user:password@example.com","https://example.com\\@evil.test/","https://example.com/\nfoo"})
             expect(TempleUrlPolicy.resolve(s)==null,"Reject: "+s);
         expect(TempleUrlPolicy.resolve("schedule.html?day=1#top").equals(TempleUrlPolicy.HOME+"schedule.html?day=1#top"),"Preserve query/fragment");
-        expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/live/watch?event=abc-123&lang=mr").equals(TempleUrlPolicy.HOME+"darshan.html?event=abc-123&lang=mr"),"Live event deep link");
+        expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/live/watch?event=abc-123&lang=mr").equals(TempleUrlPolicy.HOME+"darshan.html?event=abc-123"),"Live event deep link");
         expect(TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online/live/watch?lang=en"),"Live landing is internal");
         for(String s:new String[]{"https://www.srisriradhakrishnachandra.online/live/watch?event=abc&event=def","https://www.srisriradhakrishnachandra.online/live/watch?event=%2F","https://www.srisriradhakrishnachandra.online/live/watch?lang=fr","https://www.srisriradhakrishnachandra.online/live/watch?redirect=https://evil.test"})
             expect(TempleUrlPolicy.resolve(s)==null,"Reject live route: "+s);
+        expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1").equals(TempleUrlPolicy.HOME+"darshan.html?event=katha-1"),"Existing watch route to live event");
+        expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1&event=katha-2")==null,"Reject duplicate live event");
         System.out.println(checks+" Java URL policy assertions passed");
     }
 }

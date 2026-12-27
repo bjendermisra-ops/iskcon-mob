@@ -32,8 +32,25 @@ public final class TempleUrlPolicy {
                     else if ("lang".equals(kv[0]) && lang == null && kv[1].matches("en|hi|mr")) lang = kv[1];
                     else return null;
                 }
-                return HOME + "darshan.html" + (event == null ? "" : "?event=" + event) +
-                    (lang == null ? "" : (event == null ? "?" : "&") + "lang=" + lang);
+                return HOME + "darshan.html" + (event == null ? "" : "?event=" + event);
+            }
+            // Existing Android watch App Link + an explicitly validated live event.
+            if ("https".equals(scheme) && ("www.srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost()) ||
+                "srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost())) &&
+                (uri.getPort() == -1 || uri.getPort() == 443) && "/bhakti/watch".equals(uri.getRawPath()) &&
+                uri.getRawQuery() != null && java.util.Arrays.stream(uri.getRawQuery().split("&",-1)).anyMatch(s -> s.startsWith("event="))) {
+                if (uri.getRawFragment() != null) return null;
+                String event = null, video = null, time = null;
+                for (String part : uri.getRawQuery().split("&",-1)) {
+                    String[] kv = part.split("=",2);
+                    if (kv.length != 2) return null;
+                    if ("event".equals(kv[0]) && event == null && kv[1].matches("[A-Za-z0-9_-]{1,64}")) event = kv[1];
+                    else if ("v".equals(kv[0]) && video == null && kv[1].matches("[A-Za-z0-9_-]{11}")) video = kv[1];
+                    else if ("t".equals(kv[0]) && time == null && kv[1].matches("[0-9]{1,5}")) time = kv[1];
+                    else return null;
+                }
+                if (event == null || video == null) return null;
+                return HOME + "darshan.html" + ("legacy".equals(event) ? "" : "?event=" + event);
             }
             return uri.toASCIIString();
         } catch (Exception ignored) { return null; }
