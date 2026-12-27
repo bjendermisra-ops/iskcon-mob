@@ -3,13 +3,16 @@
 <head>
 <script defer src="./temple-analytics.js?v=1"></script>
 
-<style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}</style>
+<style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}
+#otherLive[hidden]{display:none!important}
+</style>
 <script defer src="temple-runtime.js"></script>
+<script src="temple-live-language.js?v=1"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#080604">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर</title>
+<title><span data-live-text="लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर">लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर</span></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700&display=swap" rel="stylesheet">
@@ -171,9 +174,9 @@ body.slow-net .float-emoji{display:none}
 </head>
 <body>
 
-<div id="reconnect-banner"><div class="rspin"></div><span id="reconnect-text">सर्वर से जुड़ रहा है...</span></div>
+<div id="reconnect-banner"><div class="rspin"></div><span id="reconnect-text"><span data-live-text="सर्वर से जुड़ रहा है...">सर्वर से जुड़ रहा है...</span></span></div>
 
-<a href="index.html" class="back-btn" aria-label="वापस">
+<a href="index.html" class="back-btn" aria-label="वापस" data-live-aria="वापस">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
 </a>
 
@@ -181,34 +184,34 @@ body.slow-net .float-emoji{display:none}
 <section id="screen-offline">
   <div class="off-wrap">
     <div class="mandala"><i></i><i></i><i></i><span class="lotus">🪷</span></div>
-    <h1 class="off-temple">श्री श्री राधाकृष्ण चंद्र मंदिर</h1>
-    <div class="off-tag">लाइव दर्शन</div>
+    <h1 class="off-temple"><span data-live-text="श्री श्री राधाकृष्ण चंद्र मंदिर">श्री श्री राधाकृष्ण चंद्र मंदिर</span></h1>
+    <div class="off-tag"><span data-live-text="लाइव दर्शन">लाइव दर्शन</span></div>
 
     <div class="status-card">
-      <div class="status-row"><div class="s-dot" id="offlineDot"></div><span id="offlineStatusText">अभी लाइव दर्शन नहीं है</span></div>
-      <div class="status-hint">जैसे ही लाइव दर्शन शुरू होगा,<br>यह पेज अपने-आप जुड़ जाएगा 🙏</div>
+      <div class="status-row"><div class="s-dot" id="offlineDot"></div><span id="offlineStatusText"><span data-live-text="अभी लाइव दर्शन नहीं है">अभी लाइव दर्शन नहीं है</span></span></div>
+      <div class="status-hint"><span data-live-text="जैसे ही लाइव दर्शन शुरू होगा,">जैसे ही लाइव दर्शन शुरू होगा,</span><br><span data-live-text="यह पेज अपने-आप जुड़ जाएगा 🙏">यह पेज अपने-आप जुड़ जाएगा 🙏</span></div>
     </div>
 
-    <div class="mantra">हरे कृष्ण हरे कृष्ण<br>कृष्ण कृष्ण हरे हरे<br>हरे राम हरे राम<br>राम राम हरे हरे</div>
+    <div class="mantra"><span data-live-text="हरे कृष्ण हरे कृष्ण">हरे कृष्ण हरे कृष्ण</span><br><span data-live-text="कृष्ण कृष्ण हरे हरे">कृष्ण कृष्ण हरे हरे</span><br><span data-live-text="हरे राम हरे राम">हरे राम हरे राम</span><br><span data-live-text="राम राम हरे हरे">राम राम हरे हरे</span></div>
 
     <div class="card">
-      <div class="card-label">📿 डिजिटल जप माला</div>
+      <div class="card-label"><span data-live-text="📿 डिजिटल जप माला">📿 डिजिटल जप माला</span></div>
       <div class="bead-num" id="beadNum">0</div>
       <div class="bead-round" id="beadRound">पूरी माला: 0</div>
-      <button class="bead-btn" data-act="bead">📿 जप के लिए दबाएं</button>
-      <button class="bead-reset" data-act="bead-reset">काउंटर शून्य करें</button>
+      <button class="bead-btn" data-act="bead"><span data-live-text="📿 जप के लिए दबाएं">📿 जप के लिए दबाएं</span></button>
+      <button class="bead-reset" data-act="bead-reset"><span data-live-text="काउंटर शून्य करें">काउंटर शून्य करें</span></button>
     </div>
 
     <div class="card">
-      <div class="card-label">🌼 आज का श्लोक</div>
+      <div class="card-label"><span data-live-text="🌼 आज का श्लोक">🌼 आज का श्लोक</span></div>
       <div class="shloka-text" id="shText"></div>
       <div class="shloka-mean" id="shMean"></div>
       <div class="shloka-src" id="shSrc"></div>
     </div>
 
-    <div class="off-actions">
-      <a class="act-btn yt" id="ytChannelBtn" href="#" target="_blank" rel="noopener">▶ YouTube चैनल</a>
-      <button class="act-btn sh" data-act="share-open">↗ शेयर करें</button>
+    <label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;margin:10px 0"><span data-live-text="भाषा">भाषा</span><select class="lang-live" style="background:#241b14;color:#fff;border:1px solid #8a5532;border-radius:9px;padding:7px 10px"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label><a id="otherLive" href="darshan.html" hidden style="display:block;margin:12px 0;color:#e9aa66;text-align:center" data-live-text="अन्य लाइव कार्यक्रम देखें">अन्य लाइव कार्यक्रम देखें</a><div class="off-actions">
+      <a class="act-btn yt" id="ytChannelBtn" href="#" target="_blank" rel="noopener"><span data-live-text="▶ YouTube चैनल">▶ YouTube चैनल</span></a>
+      <button class="act-btn sh" data-act="share-open"><span data-live-text="↗ शेयर करें">↗ शेयर करें</span></button>
     </div>
     <div class="off-note" id="offNote"></div>
   </div>
@@ -219,46 +222,46 @@ body.slow-net .float-emoji{display:none}
   <div id="video-stage">
     <div id="yt-iframe"></div>
 
-    <div id="demo-placeholder-img"><div class="demo-content"><div class="demo-icon">🪷</div><div class="demo-text">दर्शन ऑडियो चालू है 🙏</div></div></div>
+    <div id="demo-placeholder-img"><div class="demo-content"><div class="demo-icon">🪷</div><div class="demo-text"><span data-live-text="दर्शन ऑडियो चालू है 🙏">दर्शन ऑडियो चालू है 🙏</span></div></div></div>
 
     <div id="interaction-overlay" data-act="force-play">
       <div class="play-circle">▶</div>
-      <div class="play-text">दर्शन शुरू करें 🙏</div>
+      <div class="play-text"><span data-live-text="दर्शन शुरू करें 🙏">दर्शन शुरू करें 🙏</span></div>
     </div>
 
     <div id="buf">
       <div class="buf-spin"></div>
-      <div class="buf-text" id="bufText">दर्शन शुरू हो रहा है...</div>
-      <div class="buf-sub" id="bufSub">वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏</div>
+      <div class="buf-text" id="bufText"><span data-live-text="दर्शन शुरू हो रहा है...">दर्शन शुरू हो रहा है...</span></div>
+      <div class="buf-sub" id="bufSub"><span data-live-text="वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏">वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏</span></div>
     </div>
 
-    <div id="net-badge" class="good"><div class="net-dot"></div><span id="net-label">नेटवर्क: अच्छा</span></div>
+    <div id="net-badge" class="good"><div class="net-dot"></div><span id="net-label"><span data-live-text="नेटवर्क: अच्छा">नेटवर्क: अच्छा</span></span></div>
 
     <div id="video-overlay">
       <div class="video-top">
-        <div class="live-badge"><div class="live-dot"></div> LIVE</div>
+        <div class="live-badge"><div class="live-dot"></div> <span data-live-text="LIVE">LIVE</span></div>
         <div class="viewer-pill">👁 <span id="viewerCount">—</span></div>
       </div>
       <div class="video-bottom">
-        <div class="video-title" id="liveVideoTitle">श्री श्री राधाकृष्ण चंद्र दर्शन</div>
-        <div class="video-sub" id="liveVideoSub">श्री श्री राधाकृष्ण चंद्र मंदिर • अभी लाइव</div>
+        <div class="video-title" id="liveVideoTitle"><span data-live-text="श्री श्री राधाकृष्ण चंद्र दर्शन">श्री श्री राधाकृष्ण चंद्र दर्शन</span></div>
+        <div class="video-sub" id="liveVideoSub"><span data-live-text="श्री श्री राधाकृष्ण चंद्र मंदिर • अभी लाइव">श्री श्री राधाकृष्ण चंद्र मंदिर • अभी लाइव</span></div>
       </div>
     </div>
 
-    <div class="audio-banner" id="audioBanner">🔇 ऑडियो बंद है</div>
+    <div class="audio-banner" id="audioBanner"><span data-live-text="🔇 ऑडियो बंद है">🔇 ऑडियो बंद है</span></div>
     <div class="duration-pill" id="durationPill">00:00</div>
     <div id="float-stage"></div>
   </div>
 
-  <div class="bottom-panel">
-    <div id="event-switcher" hidden style="padding:12px 16px"><label for="event-select" style="display:block;margin:0 0 7px;font-weight:bold;color:#ffb86d">Live events</label><select id="event-select" style="width:100%;padding:12px;background:#241b14;color:#fff;border:1px solid #8a5532;border-radius:10px;font-size:15px" aria-label="Choose live event"></select></div>
+  <div class="bottom-panel"><label style="display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px;margin:10px 0"><span data-live-text="भाषा">भाषा</span><select class="lang-live" style="background:#241b14;color:#fff;border:1px solid #8a5532;border-radius:9px;padding:7px 10px"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></label>
+    <div id="event-switcher" hidden style="padding:12px 16px"><label for="event-select" style="display:block;margin:0 0 7px;font-weight:bold;color:#ffb86d"><span data-live-text="Live events">Live events</span></label><select id="event-select" style="width:100%;padding:12px;background:#241b14;color:#fff;border:1px solid #8a5532;border-radius:10px;font-size:15px" aria-label="Choose live event" data-live-aria="Choose live event"></select></div>
     <div class="ls-header">
-      <span class="ls-brand">श्री श्री राधाकृष्ण चंद्र मंदिर</span>
+      <span class="ls-brand"><span data-live-text="श्री श्री राधाकृष्ण चंद्र मंदिर">श्री श्री राधाकृष्ण चंद्र मंदिर</span></span>
       <div class="viewer-pill" style="width:fit-content">👁 <span id="viewerCount2">—</span></div>
-      <div class="live-badge" style="width:fit-content;font-size:.7rem;padding:3px 8px"><div class="live-dot"></div> LIVE</div>
+      <div class="live-badge" style="width:fit-content;font-size:.7rem;padding:3px 8px"><div class="live-dot"></div> <span data-live-text="LIVE">LIVE</span></div>
     </div>
     <div class="react-strip">
-      <span class="react-label">भाव →</span>
+      <span class="react-label"><span data-live-text="भाव →">भाव →</span></span>
       <div class="react-buttons">
         <button class="r-btn" data-act="react" data-emoji="❤️">❤️</button>
         <button class="r-btn" data-act="react" data-emoji="🙏">🙏</button>
@@ -267,7 +270,7 @@ body.slow-net .float-emoji{display:none}
         <button class="r-btn" data-act="react" data-emoji="🌿">🌿</button>
       </div>
     </div>
-    <p id="localReactionsNote" hidden style="font-size:12px;padding:4px 12px;opacity:.8">आपकी प्रतिक्रियाएँ • इस डिवाइस पर</p>
+    <p id="localReactionsNote" hidden style="font-size:12px;padding:4px 12px;opacity:.8"><span data-live-text="आपकी प्रतिक्रियाएँ • इस डिवाइस पर">आपकी प्रतिक्रियाएँ • इस डिवाइस पर</span></p>
     <div class="counts-strip">
       <div class="count-item">❤️ <span id="cnt-heart">0</span></div>
       <div class="count-item">🙏 <span id="cnt-pray">0</span></div>
@@ -276,8 +279,8 @@ body.slow-net .float-emoji{display:none}
       <div class="count-item">🌿 <span id="cnt-leaf">0</span></div>
     </div>
     <div class="action-strip">
-      <a class="act-btn yt" id="ytChannelBtn2" href="#" target="_blank" rel="noopener">▶ Subscribe</a>
-      <button class="act-btn sh" data-act="share-open">↗ शेयर</button>
+      <a class="act-btn yt" id="ytChannelBtn2" href="#" target="_blank" rel="noopener"><span data-live-text="▶ Subscribe">▶ Subscribe</span></a>
+      <button class="act-btn sh" data-act="share-open"><span data-live-text="↗ शेयर">↗ शेयर</span></button>
     </div>
   </div>
 </section>
@@ -286,12 +289,12 @@ body.slow-net .float-emoji{display:none}
 <div id="share-overlay" data-act="share-close">
   <div class="share-card" data-act="stop">
     <div class="share-handle"></div>
-    <div class="share-title">🙏 दर्शन शेयर करें</div>
-    <div class="share-sub">अपने परिवार और मित्रों को भी दर्शन का लाभ मिलेगा</div>
-    <button class="wa-btn" data-act="share-wa">WhatsApp पर भेजें</button>
+    <div class="share-title"><span data-live-text="🙏 दर्शन शेयर करें">🙏 दर्शन शेयर करें</span></div>
+    <div class="share-sub"><span data-live-text="अपने परिवार और मित्रों को भी दर्शन का लाभ मिलेगा">अपने परिवार और मित्रों को भी दर्शन का लाभ मिलेगा</span></div>
+    <button class="wa-btn" style="background:#79512c" data-act="share-native"><span data-live-text="↗ शेयर करें">↗ शेयर करें</span></button><button class="wa-btn" data-act="share-wa"><span data-live-text="WhatsApp पर भेजें">WhatsApp पर भेजें</span></button>
     <div class="share-row">
       <input class="share-input" id="share-link-input" readonly value="">
-      <button class="share-copy" data-act="share-copy">कॉपी</button>
+      <button class="share-copy" data-act="share-copy"><span data-live-text="कॉपी">कॉपी</span></button>
     </div>
   </div>
 </div>
@@ -303,10 +306,26 @@ body.slow-net .float-emoji{display:none}
 'use strict';
 
 /* ═══════════ सेटिंग्स (यहीं से बदलें) ═══════════ */
+
+var LL=window.TempleLiveLanguage;
+var UI={"सर्वर से जुड़ रहा है...":{"hi":"सर्वर से जुड़ रहा है...","en":"Connecting to server…","mr":"सर्व्हरशी जोडत आहे…"},"वापस":{"hi":"वापस","en":"Back","mr":"मागे"},"श्री श्री राधाकृष्ण चंद्र मंदिर":{"hi":"श्री श्री राधाकृष्ण चंद्र मंदिर","en":"Sri Sri Radha Krishna Chandra Temple","mr":"श्री श्री राधाकृष्ण चंद्र मंदिर"},"लाइव दर्शन":{"hi":"लाइव दर्शन","en":"Live Darshan","mr":"थेट दर्शन"},"अभी लाइव दर्शन नहीं है":{"hi":"अभी लाइव दर्शन नहीं है","en":"No live broadcast right now","mr":"सध्या थेट कार्यक्रम नाही"},"जैसे ही लाइव दर्शन शुरू होगा,":{"hi":"जैसे ही लाइव दर्शन शुरू होगा,","en":"This page will connect automatically","mr":"थेट कार्यक्रम सुरू झाल्यावर,"},"यह पेज अपने-आप जुड़ जाएगा 🙏":{"hi":"यह पेज अपने-आप जुड़ जाएगा 🙏","en":"when a live broadcast begins 🙏","mr":"हे पृष्ठ आपोआप जोडले जाईल 🙏"},"📿 डिजिटल जप माला":{"hi":"📿 डिजिटल जप माला","en":"📿 Digital Japa Mala","mr":"📿 डिजिटल जपमाळ"},"📿 जप के लिए दबाएं":{"hi":"📿 जप के लिए दबाएं","en":"📿 Tap to chant","mr":"📿 जप करण्यासाठी दाबा"},"काउंटर शून्य करें":{"hi":"काउंटर शून्य करें","en":"Reset counter","mr":"गणना शून्य करा"},"🌼 आज का श्लोक":{"hi":"🌼 आज का श्लोक","en":"🌼 Today's verse","mr":"🌼 आजचा श्लोक"},"▶ YouTube चैनल":{"hi":"▶ YouTube चैनल","en":"▶ YouTube Channel","mr":"▶ YouTube चॅनल"},"↗ शेयर करें":{"hi":"↗ शेयर करें","en":"↗ Share","mr":"↗ शेअर करा"},"दर्शन ऑडियो चालू है 🙏":{"hi":"दर्शन ऑडियो चालू है 🙏","en":"Broadcast audio is playing 🙏","mr":"कार्यक्रमाचा ऑडिओ सुरू आहे 🙏"},"दर्शन शुरू करें 🙏":{"hi":"दर्शन शुरू करें 🙏","en":"Start watching 🙏","mr":"पाहण्यास सुरुवात करा 🙏"},"दर्शन शुरू हो रहा है...":{"hi":"दर्शन शुरू हो रहा है...","en":"Connecting to live stream…","mr":"थेट कार्यक्रम जोडत आहे…"},"वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏":{"hi":"वीडियो लोड हो रही है, कृपया प्रतीक्षा करें 🙏","en":"Loading video, please wait 🙏","mr":"व्हिडिओ लोड होत आहे, कृपया प्रतीक्षा करा 🙏"},"नेटवर्क: अच्छा":{"hi":"नेटवर्क: अच्छा","en":"Network: Good","mr":"नेटवर्क: चांगले"},"नेटवर्क: ठीक":{"hi":"नेटवर्क: ठीक","en":"Network: Fair","mr":"नेटवर्क: ठीक"},"नेटवर्क: धीमा":{"hi":"नेटवर्क: धीमा","en":"Network: Slow","mr":"नेटवर्क: मंद"},"श्री श्री राधाकृष्ण चंद्र दर्शन":{"hi":"श्री श्री राधाकृष्ण चंद्र दर्शन","en":"Sri Sri Radha Krishna Chandra Darshan","mr":"श्री श्री राधाकृष्ण चंद्र दर्शन"},"श्री श्री राधाकृष्ण चंद्र मंदिर • अभी लाइव":{"hi":"श्री श्री राधाकृष्ण चंद्र मंदिर • अभी लाइव","en":"Sri Sri Radha Krishna Chandra Temple • Live now","mr":"श्री श्री राधाकृष्ण चंद्र मंदिर • आता थेट"},"🔇 ऑडियो बंद है":{"hi":"🔇 ऑडियो बंद है","en":"🔇 Audio muted","mr":"🔇 ऑडिओ बंद आहे"},"Live events":{"hi":"लाइव कार्यक्रम","en":"Live events","mr":"थेट कार्यक्रम"},"Choose live event":{"hi":"लाइव कार्यक्रम चुनें","en":"Choose live event","mr":"थेट कार्यक्रम निवडा"},"भाव →":{"hi":"भाव →","en":"Reactions →","mr":"भावना →"},"आपकी प्रतिक्रियाएँ • इस डिवाइस पर":{"hi":"आपकी प्रतिक्रियाएँ • इस डिवाइस पर","en":"Your reactions • on this device","mr":"तुमच्या प्रतिक्रिया • या डिव्हाइसवर"},"▶ Subscribe":{"hi":"▶ सब्सक्राइब करें","en":"▶ Subscribe","mr":"▶ सदस्य व्हा"},"↗ शेयर":{"hi":"↗ शेयर","en":"↗ Share","mr":"↗ शेअर"},"🙏 दर्शन शेयर करें":{"hi":"🙏 दर्शन शेयर करें","en":"🙏 Share live broadcast","mr":"🙏 थेट कार्यक्रम शेअर करा"},"अपने परिवार और मित्रों को भी दर्शन का लाभ मिलेगा":{"hi":"अपने परिवार और मित्रों को भी दर्शन का लाभ मिलेगा","en":"Invite your family and friends to join","mr":"तुमच्या कुटुंबीयांना व मित्रांना सहभागी करा"},"WhatsApp पर भेजें":{"hi":"WhatsApp पर भेजें","en":"Send on WhatsApp","mr":"WhatsApp वर पाठवा"},"कॉपी":{"hi":"कॉपी","en":"Copy link","mr":"लिंक कॉपी करा"},"वीडियो लोड नहीं हो पाई, फिर कोशिश हो रही है":{"hi":"वीडियो लोड नहीं हो पाई, फिर कोशिश हो रही है","en":"Video could not load. Retrying…","mr":"व्हिडिओ लोड झाला नाही. पुन्हा प्रयत्न करत आहे…"},"दर्शन शुरू":{"hi":"दर्शन शुरू","en":"Broadcast started","mr":"कार्यक्रम सुरू झाला"},"लाइव शुरू होने वाला है...":{"hi":"लाइव शुरू होने वाला है...","en":"Live broadcast starting soon…","mr":"थेट कार्यक्रम लवकरच सुरू होईल…"},"कृपया थोड़ी देर प्रतीक्षा करें 🙏":{"hi":"कृपया थोड़ी देर प्रतीक्षा करें 🙏","en":"Please wait a moment 🙏","mr":"कृपया थोडा वेळ थांबा 🙏"},"वीडियो लोड हो रही है 🙏":{"hi":"वीडियो लोड हो रही है 🙏","en":"Loading video 🙏","mr":"व्हिडिओ लोड होत आहे 🙏"},"लोड हो रहा है...":{"hi":"लोड हो रहा है...","en":"Loading…","mr":"लोड होत आहे…"},"कृपया प्रतीक्षा करें...":{"hi":"कृपया प्रतीक्षा करें...","en":"Please wait…","mr":"कृपया प्रतीक्षा करा…"},"लिंक कॉपी हो गया 🙏":{"hi":"लिंक कॉपी हो गया 🙏","en":"Link copied 🙏","mr":"लिंक कॉपी झाली 🙏"},"पूरी माला: ":{"hi":"पूरी माला: ","en":"Completed rounds: ","mr":"पूर्ण माळा: "},"हरे कृष्ण! 1 माला पूरी हुई 🎉":{"hi":"हरे कृष्ण! 1 माला पूरी हुई 🎉","en":"Hare Krishna! One round completed 🎉","mr":"हरे कृष्ण! एक माळ पूर्ण झाली 🎉"},"काउंटर शून्य हो गया":{"hi":"काउंटर शून्य हो गया","en":"Counter reset","mr":"गणना शून्य झाली"},"नेटवर्क वापस आ गया 🙏":{"hi":"नेटवर्क वापस आ गया 🙏","en":"Connection restored 🙏","mr":"नेटवर्क पुन्हा जोडले 🙏"},"इंटरनेट बंद हो गया...":{"hi":"इंटरनेट बंद हो गया...","en":"Internet connection lost…","mr":"इंटरनेट कनेक्शन तुटले…"},"लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर":{"hi":"लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर","en":"Live Darshan | Sri Sri Radha Krishna Chandra Temple","mr":"थेट दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर"},"यह लाइव कार्यक्रम समाप्त हो गया है":{"hi":"यह लाइव कार्यक्रम समाप्त हो गया है","en":"This live event has ended or is unavailable","mr":"हा थेट कार्यक्रम संपला आहे किंवा उपलब्ध नाही"},"अन्य लाइव कार्यक्रम देखें":{"hi":"अन्य लाइव कार्यक्रम देखें","en":"View other live broadcasts","mr":"इतर थेट कार्यक्रम पहा"},"भाषा":{"hi":"भाषा","en":"Language","mr":"भाषा"},"हरे कृष्ण हरे कृष्ण":{"hi":"हरे कृष्ण हरे कृष्ण","en":"Hare Krishna Hare Krishna","mr":"हरे कृष्ण हरे कृष्ण"},"कृष्ण कृष्ण हरे हरे":{"hi":"कृष्ण कृष्ण हरे हरे","en":"Krishna Krishna Hare Hare","mr":"कृष्ण कृष्ण हरे हरे"},"हरे राम हरे राम":{"hi":"हरे राम हरे राम","en":"Hare Rama Hare Rama","mr":"हरे राम हरे राम"},"राम राम हरे हरे":{"hi":"राम राम हरे हरे","en":"Rama Rama Hare Hare","mr":"राम राम हरे हरे"},"LIVE":{"hi":"लाइव","en":"LIVE","mr":"थेट"}};
+function tr(s){return UI[s]?(UI[s][LL.get()]||UI[s].en):s}
+function localizeStatic(){
+ document.documentElement.lang=LL.get();
+ document.querySelectorAll('[data-live-text]').forEach(function(el){el.textContent=tr(el.dataset.liveText)});
+ document.querySelectorAll('[data-live-aria]').forEach(function(el){el.setAttribute('aria-label',tr(el.dataset.liveAria))});
+ document.querySelectorAll('.lang-live').forEach(function(el){el.value=LL.get()});
+ if(!S.isLive){document.title=tr('लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर');$('offlineStatusText').textContent=tr(S.selectedEvent?'यह लाइव कार्यक्रम समाप्त हो गया है':'अभी लाइव दर्शन नहीं है');}
+ renderJap();renderShloka();
+ if(S.isLive){updateNetBadge();if(S.lastData){$('liveVideoTitle').textContent=LL.translateDefault(S.lastData.streamTitle)||LL.label(S.currentEvent?.category||'darshan');$('liveVideoSub').textContent=LL.translateDefault(S.lastData.streamSubtitle)||LL.temple[LL.get()]}}
+ if(S.managedConfig){S.eventSignature='';applyManaged(S.managedConfig)}
+ if($('share-overlay').classList.contains('show'))openShare();
+}
+
 var CFG = {
   TEMPLE: 'श्री श्री राधाकृष्ण चंद्र मंदिर',
   YT_CHANNEL: 'https://youtube.com/@srisriradhakrsnachandraman9892',
-  FALLBACK_SHARE_LINK: 'https://iskcon-mob.vercel.app',  // ऐप का package न मिले तो यही लिंक शेयर होगा
+  FALLBACK_SHARE_LINK: 'https://www.srisriradhakrishnachandra.online/live/watch',
   NEXT_DARSHAN_NOTE: '',                                   // जैसे: 'दर्शन समय: सुबह 5:15, शाम 7:00'  (खाली = छुपा रहेगा)
   LEGACY_VIEWER_NODE: true,        // admin पैनल पुराना viewers/ node पढ़ता है तो true रखें
   LEGACY_REACTION_NODES: false,    // admin पुराना reactions/counts पढ़ता है तो true (बहुत ज़्यादा traffic पर false ही रखें)
@@ -349,7 +368,7 @@ function bridge() { return window.AndroidBridge || window.AndroidInterface || nu
 
 /* ═══════════ स्टेट ═══════════ */
 var S = {
-  selectedEvent: new URLSearchParams(location.search).get("event") || "", eventSignature: "",
+  selectedEvent: new URLSearchParams(location.search).get("event") || "", currentEvent: null, eventSignature: "",
   isLive: false, db: null, fbPromise: null,
   managed: false, managedKnown: false, managedConfig: null, sourceTimer: 0, localReactions: {},
   liveRef: null, liveCb: null, connRef: null, connCb: null, connTimer: 0,
@@ -391,14 +410,14 @@ function detectNetwork() {
 function updateNetBadge() {
   var badge = $('net-badge');
   badge.className = 'show ' + S.quality;
-  $('net-label').textContent = { good: 'नेटवर्क: अच्छा', fair: 'नेटवर्क: ठीक', poor: 'नेटवर्क: धीमा' }[S.quality];
+  $('net-label').textContent = tr({ good: 'नेटवर्क: अच्छा', fair: 'नेटवर्क: ठीक', poor: 'नेटवर्क: धीमा' }[S.quality]);
   clearTimeout(badge._t);
   if (S.quality === 'good') badge._t = setTimeout(function () { badge.classList.remove('show'); }, 3500);
 }
 
 /* ═══════════ बैनर / टोस्ट ═══════════ */
 function banner(show, text) {
-  if (text) $('reconnect-text').textContent = text;
+  if (text) $('reconnect-text').textContent = tr(text);
   $('reconnect-banner').classList.toggle('show', !!show);
 }
 function toast(msg, type) {
@@ -406,7 +425,7 @@ function toast(msg, type) {
   var colors = { ok: '#2ECC71', warn: '#FFB300', err: '#FF3B3B' };
   el.className = 'toast';
   el.style.borderLeft = '3px solid ' + (colors[type] || colors.ok);
-  el.textContent = (type === 'err' ? '⚠️ ' : '✅ ') + msg;
+  el.textContent = (type === 'err' ? '⚠️ ' : '✅ ') + tr(msg);
   area.appendChild(el);
   setTimeout(function () { el.remove(); }, 3000);
 }
@@ -425,7 +444,7 @@ function fetchJSON(path) {
 function setManagedMode(value) {
   if (S.managed === value) return;
   if (S.isLive) { S.managed = true; exitLive(); }
-  S.managed = value; S.wsOk = false; if(!value){$('event-switcher').hidden=true;document.title='लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर';} S.lastCounts = null; S.localReactions = {};
+  S.managed = value; S.wsOk = false; if(!value){S.currentEvent=null;$('event-switcher').hidden=true;document.title=tr('लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर');} S.lastCounts = null; S.localReactions = {};
   clearTimeout(S.pollTimer); clearTimeout(S.statsTimer); detachRealtime(); removeViewer();
   if (S.db) { try { S.db.goOffline(); } catch (_) {} }
   document.querySelectorAll('.viewer-pill').forEach(function(el){el.style.display=value?'none':'';});
@@ -437,14 +456,15 @@ function activeEvents(data) {
   var items=Array.isArray(data.events)?data.events:(data.isLive===true?[Object.assign({id:'current',category:'darshan'},data)]:[]);
   return items.filter(function(e){return e && e.isLive===true && /^[a-zA-Z0-9_-]{1,64}$/.test(e.id||'') && /^[A-Za-z0-9_-]{11}$/.test(e.ytVideoId||'') && Date.parse(e.expiresAt||'')>Date.now();}).slice(0,5);
 }
-function eventLabel(category){return ({darshan:'LIVE DARSHAN',katha:'LIVE BHAGAVAT KATHA',kirtan:'LIVE KIRTAN',festival:'LIVE FESTIVAL',special:'LIVE EVENT',custom:'LIVE EVENT'})[category]||'LIVE EVENT';}
+function eventLabel(category){return LL.label(category);}
 function applyManaged(data) {
-  var events=activeEvents(data),chosen=events.find(function(e){return e.id===S.selectedEvent})||events[0];
-  var switcher=$('event-switcher'),select=$('event-select'),sig=JSON.stringify(events.map(function(e){return[e.id,e.streamTitle]}));
-  if(S.eventSignature!==sig){S.eventSignature=sig;select.replaceChildren();events.forEach(function(e){var o=document.createElement('option');o.value=e.id;o.textContent=e.streamTitle||eventLabel(e.category);select.append(o);});}
+  var events=activeEvents(data), chosen=S.selectedEvent?events.find(function(e){return e.id===S.selectedEvent}):events[0];
+  var switcher=$('event-switcher'),select=$('event-select'),sig=JSON.stringify([LL.get(),events.map(function(e){return[e.id,e.streamTitle]})]);
+  if(S.eventSignature!==sig){S.eventSignature=sig;select.replaceChildren();events.forEach(function(e){var o=document.createElement('option');o.value=e.id;o.textContent=LL.title(e);select.append(o);});}
   switcher.hidden=events.length<2;
-  if(chosen){S.selectedEvent=chosen.id;select.value=chosen.id;document.title=(chosen.streamTitle||'Live Event')+' | श्री श्री राधाकृष्ण चंद्र मंदिर';handleStatus({isLive:true,mode:'youtube',ytVideoId:chosen.ytVideoId,streamTitle:chosen.streamTitle||eventLabel(chosen.category),streamSubtitle:[chosen.speaker,chosen.description||chosen.streamSubtitle].filter(Boolean).join(' • '),ytState:1});}
-  else{document.title='लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर';handleStatus({isLive:false});}
+  S.currentEvent=chosen||null;
+  if(chosen){S.selectedEvent=chosen.id;select.value=chosen.id;$('otherLive').hidden=true;document.title=LL.title(chosen)+' | '+LL.temple[LL.get()];handleStatus({isLive:true,mode:'youtube',ytVideoId:chosen.ytVideoId,streamTitle:LL.title(chosen),streamSubtitle:LL.subtitle(chosen)||LL.temple[LL.get()],ytState:1});}
+  else{document.title=tr('लाइव दर्शन | श्री श्री राधाकृष्ण चंद्र मंदिर');handleStatus({isLive:false});$('offlineStatusText').textContent=tr(S.selectedEvent?'यह लाइव कार्यक्रम समाप्त हो गया है':'अभी लाइव दर्शन नहीं है');$('otherLive').hidden=!S.selectedEvent;}
 }
 $('event-select').addEventListener('change',function(){S.selectedEvent=this.value;try{var u=new URL(location.href);u.searchParams.set('event',S.selectedEvent);history.replaceState(null,'',u);}catch(_){}if(S.managedConfig)applyManaged(S.managedConfig);});
 async function probeManaged() {
@@ -455,7 +475,7 @@ async function probeManaged() {
     if(!res.ok)throw Error('Status unavailable');
     var data=await res.json();
     if(data.source==='managed'){setManagedMode(true);S.managedKnown=true;S.managedConfig=data;applyManaged(data);}
-    else if(data.source==='legacy'){setManagedMode(false);S.managedKnown=true;S.managedConfig=null;pollLoop();}
+    else if(data.source==='legacy'){setManagedMode(false);S.managedKnown=true;S.managedConfig=null;if(S.selectedEvent){handleStatus({isLive:false});$('offlineStatusText').textContent=tr('यह लाइव कार्यक्रम समाप्त हो गया है');$('otherLive').hidden=false;}else pollLoop();}
     else throw Error('Invalid mode');
   } catch (_) {
     if(S.managed && S.managedConfig) applyManaged(S.managedConfig);
@@ -464,7 +484,7 @@ async function probeManaged() {
 }
 function pollLoop() {
   clearTimeout(S.pollTimer);
-  if (S.managed || S.polling || S.wsOk || document.hidden) return;
+  if (S.managed || S.selectedEvent || S.polling || S.wsOk || document.hidden) return;
   S.polling = true;
   fetchJSON('/live_status.json').then(function (data) {
     if(S.managed)return;
@@ -642,8 +662,8 @@ function applyLiveData(data) {
 
   $('demo-placeholder-img').style.display = S.adminVideoMuted ? 'block' : 'none';
 
-  if (data.streamTitle) $('liveVideoTitle').textContent = data.streamTitle;
-  if (data.streamSubtitle) $('liveVideoSub').textContent = data.streamSubtitle;
+  $('liveVideoTitle').textContent = LL.translateDefault(data.streamTitle)||LL.label(S.currentEvent?.category||'darshan');
+  $('liveVideoSub').textContent = LL.translateDefault(data.streamSubtitle)||LL.temple[LL.get()];
 
   if (data.mode === 'youtube' && data.ytVideoId) {
     applyYtEmbed(data);
@@ -690,11 +710,7 @@ function applyYtEmbed(data) {
   }
 }
 
-function showBuf(t, s) {
-  $('bufText').textContent = t || 'लोड हो रहा है...';
-  $('bufSub').textContent = s || 'कृपया प्रतीक्षा करें...';
-  $('buf').classList.remove('hide');
-}
+function showBuf(t, s) { $('bufText').textContent=tr(t||'लोड हो रहा है...');$('bufSub').textContent=tr(s||'कृपया प्रतीक्षा करें...');$('buf').classList.remove('hide'); }
 function hideBuf() { $('buf').classList.add('hide'); }
 
 /* ═══════════ दर्शक गिनती (sharded counter — O(1) बैंडविड्थ) ═══════════ */
@@ -832,22 +848,14 @@ function wakeOn() {
 function wakeOff() { try { if (S.wake) S.wake.release(); } catch (e) {} S.wake = null; }
 
 /* ═══════════ शेयर / कॉपी ═══════════ */
-function getShareLink() {
-  try {
-    var b = bridge();
-    if (b && typeof b.getPackageName === 'function') {
-      var pk = b.getPackageName();
-      if (pk) return 'https://play.google.com/store/apps/details?id=' + pk;
-    }
-  } catch (e) {}
-  return CFG.FALLBACK_SHARE_LINK;
-}
-function openShare() { $('share-link-input').value = getShareLink(); $('share-overlay').classList.add('show'); }
+function getShareLink() { return LL.url(S.currentEvent?.id||S.selectedEvent||''); }
+function openShare() { $('share-link-input').value = getShareLink(); var title=document.querySelector('.share-title');if(title)title.textContent=S.currentEvent?'🙏 '+LL.title(S.currentEvent):tr('🙏 दर्शन शेयर करें'); $('share-overlay').classList.add('show'); }
 function closeShare() { $('share-overlay').classList.remove('show'); }
 
+function shareMessage(){return LL.message(S.currentEvent||(S.isLive?{category:'darshan',streamTitle:S.lastData?.streamTitle,streamSubtitle:S.lastData?.streamSubtitle}:null),LL.get(),S.currentEvent?.id||S.selectedEvent||'');}
+function shareNative(){var msg=shareMessage(),b=bridge();try{if(b&&typeof b.shareText==='function'){b.shareText(msg);closeShare();return;}if(location.hostname==='bjendermisra-ops.github.io'&&location.pathname.startsWith('/iskcon-mob/')&&/RadhaKrishna(?:Native|Smart|Media)\//.test(navigator.userAgent)){location.assign('/iskcon-mob/__native_action__/share-text?'+new URLSearchParams({text:msg,url:'',title:''}));closeShare();return;}}catch(_){}if(navigator.share){navigator.share({text:msg}).then(closeShare).catch(function(){});return;}if(navigator.clipboard){navigator.clipboard.writeText(msg).then(function(){toast('लिंक कॉपी हो गया 🙏','ok');closeShare()}).catch(function(){shareWhatsApp()});return;}shareWhatsApp();}
 function shareWhatsApp() {
-  var url = $('share-link-input').value || getShareLink();
-  var msg = '🚩 लाइव दर्शन! 🙏\n\n' + CFG.TEMPLE + ' का लाइव दर्शन अब मोबाइल पर देखें।\nघर बैठे दर्शन का आनंद लें 🌸\nऐप लिंक: ' + url;
+  var msg = shareMessage();
   try {
     var b = bridge();
     if (b && typeof b.openWhatsApp === 'function') { b.openWhatsApp(msg); closeShare(); return; }
@@ -877,7 +885,7 @@ var jap = { beads: parseInt(store.get('japa_beads') || '0', 10) || 0, rounds: pa
 
 function renderJap() {
   $('beadNum').textContent = jap.beads;
-  $('beadRound').textContent = 'पूरी माला: ' + jap.rounds;
+  $('beadRound').textContent = tr('पूरी माला: ') + jap.rounds;
 }
 function saveJap() {
   clearTimeout(jap.t); jap.t = 0;
@@ -913,10 +921,11 @@ var SHLOKAS = [
   { t: 'तेषां सततयुक्तानां भजतां प्रीतिपूर्वकम्।', m: 'जो प्रेमपूर्वक सदा मेरा भजन करते हैं, उन्हें मैं वह बुद्धि देता हूँ जिससे वे मुझे प्राप्त करते हैं।', s: 'श्रीमद्भगवद्गीता 10.10' },
   { t: 'हरेर्नाम हरेर्नाम हरेर्नामैव केवलम्। कलौ नास्त्येव नास्त्येव नास्त्येव गतिरन्यथा॥', m: 'कलियुग में हरिनाम के सिवा और कोई उपाय नहीं है।', s: 'बृहन्नारदीय पुराण' }
 ];
+var SH_MEAN=[["You have the right to perform your duty, but never to its fruits.","तुला कर्म करण्याचा अधिकार आहे, त्याच्या फळावर नाही."],["Whenever dharma declines, I manifest Myself.","जेव्हा धर्माची हानी होते तेव्हा मी प्रकट होतो."],["Think of Me, become My devotee, worship Me and offer homage to Me.","माझे चिंतन कर, माझा भक्त हो, माझी पूजा कर आणि मला नमस्कार कर."],["Surrender to Me alone. Do not fear.","फक्त माझ्याच शरण ये. भय बाळगू नकोस."],["For those devoted to Me alone, I provide what they need and preserve what they have.","जे माझे अनन्य चिंतन करतात, त्यांच्या योगक्षेमाची काळजी मी घेतो."],["To those constantly devoted to Me, I give the understanding by which they come to Me.","जे सतत प्रेमाने माझी भक्ती करतात, त्यांना मी माझ्यापर्यंत येण्याची बुद्धी देतो."],["There is no other way than chanting the holy name in this age.","या युगात हरिनामाशिवाय दुसरा मार्ग नाही."]];
 function renderShloka() {
   var day = Math.floor((Date.now() + 19800000) / 86400000);
   var s = SHLOKAS[day % SHLOKAS.length];
-  $('shText').textContent = s.t; $('shMean').textContent = s.m; $('shSrc').textContent = '— ' + s.s;
+  $('shText').textContent = s.t; var i=day%SHLOKAS.length,l=LL.get();$('shMean').textContent=l==='hi'?s.m:SH_MEAN[i][l==='en'?0:1]; $('shSrc').textContent='— '+(l==='en'?s.s.replace('श्रीमद्भगवद्गीता','Bhagavad Gita').replace('बृहन्नारदीय पुराण','Brihan Naradiya Purana'):s.s);
 }
 
 /* ═══════════ क्लिक हैंडलर (एक ही listener) ═══════════ */
@@ -931,6 +940,7 @@ document.addEventListener('click', function (e) {
   else if (a === 'share-open') openShare();
   else if (a === 'share-close') { if (e.target === t) closeShare(); }
   else if (a === 'share-wa') shareWhatsApp();
+  else if (a === 'share-native') shareNative();
   else if (a === 'share-copy') copyLink();
   else if (a === 'force-play') forcePlay();
 });
@@ -955,6 +965,12 @@ document.addEventListener('visibilitychange', function () {
 window.addEventListener('pagehide', function () { flushReactions(); saveJap(); });
 
 /* ═══════════ START ═══════════ */
+document.querySelectorAll('.lang-live').forEach(function(el){el.addEventListener('change',function(){LL.set(el.value)})});
+window.addEventListener('temple-language-change',localizeStatic);
+window.addEventListener('storage',function(e){if(e.key==='lang')localizeStatic()});
+window.addEventListener('pageshow',localizeStatic);
+window.TempleApplySettings=function(l,t){if(LL.langs.includes(l)&&l!==LL.get())LL.set(l);if(t==='dark'||t==='light'){store.set('theme',t);document.documentElement.dataset.theme=t;}};
+localizeStatic();
 detectNetwork();
 $('ytChannelBtn').href = CFG.YT_CHANNEL;
 $('ytChannelBtn2').href = CFG.YT_CHANNEL;

@@ -4,6 +4,7 @@
 <script defer src="./temple-analytics.js?v=1"></script>
 
 <script src="rk-media-share.js?v=1"></script>
+<script src="temple-live-language.js?v=1"></script>
 <script defer src="temple-runtime.js?v=20-offline"></script>
 <meta charset="UTF-8"/>
 <!-- Hadapsar app interaction policy v1: native-style non-editable surfaces -->
@@ -47,7 +48,7 @@ html.hadapsar-app-interaction a { -webkit-user-drag: none; }
 </script>
 
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover"/>
-<title>श्री श्री राधा कृष्ण चंद्र मंदिर</title>
+<title><span data-bt-i18n="श्री श्री राधा कृष्ण चंद्र मंदिर">श्री श्री राधा कृष्ण चंद्र मंदिर</span></title>
 <style>
 :root{--o:#E65100;--o2:#FF9800;--ink:#3e2723;--mut:#8a6a55;--ov:82px}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
@@ -306,9 +307,9 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 <body>
 
 <div class="hdr">
-  <button class="hb" id="homeBtn" aria-label="Home"><span data-i="back" data-s="20"></span>Home</button>
+  <button class="hb" id="homeBtn" aria-label="Home"><span data-i="back" data-s="20"></span><span data-bt-i18n="Home">Home</span></button>
   <div class="hdot"></div>
-  <span class="htitle">श्री श्री राधा कृष्ण चंद्र मंदिर</span>
+  <span class="htitle"><span data-bt-i18n="श्री श्री राधा कृष्ण चंद्र मंदिर">श्री श्री राधा कृष्ण चंद्र मंदिर</span></span>
   <button class="hi" id="hset" aria-label="Settings"><span data-i="gear"></span></button>
 </div>
 
@@ -316,38 +317,38 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   <div class="bar">
     <div class="search-wrapper">
       <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"></path></svg>
-      <input type="text" id="searchInput" class="search-input" placeholder="कीर्तन, प्रवचन, प्रभुपाद, कथा खोजें..." autocomplete="off"/>
+      <input type="text" id="searchInput" class="search-input" placeholder="कीर्तन, प्रवचन, प्रभुपाद, कथा खोजें..." data-bt-ph="कीर्तन, प्रवचन, प्रभुपाद, कथा खोजें..." autocomplete="off"/>
     </div>
   </div>
 
   <div class="kb" id="kb">
     <span class="kd">🪔</span>
-    <div><b>कार्तिक / दामोदर मास</b><small>दामोदर लीला, दामोदराष्टकम् और कार्तिक कथा — यहाँ सुनें</small></div>
+    <div><b><span data-bt-i18n="कार्तिक / दामोदर मास">कार्तिक / दामोदर मास</span></b><small><span data-bt-i18n="दामोदर लीला, दामोदराष्टकम् और कार्तिक कथा — यहाँ सुनें">दामोदर लीला, दामोदराष्टकम् और कार्तिक कथा — यहाँ सुनें</span></small></div>
   </div>
 
   <div class="tabs" id="tabs">
-    <button class="tab on" data-f="all">All</button>
+    <button class="tab on" data-f="all"><span data-bt-i18n="All">All</span></button>
     <button class="tab shorts-tab" data-f="shorts">⚡ Shorts</button>
-    <button class="tab" data-f="cont">▶ जारी रखें</button>
-    <button class="tab" data-f="fav">⭐ Favorites</button>
-    <button class="tab" data-f="kartik">🪔 Kartik</button>
-    <button class="tab" data-f="kids">🧒 बच्चों के लिए</button>
-    <button class="tab" data-f="lecture">Lectures</button>
-    <button class="tab" data-f="P">Prabhupada</button>
-    <button class="tab" data-f="L">Lokanath Swami</button>
-    <button class="tab" data-f="kirtan">Kirtan</button>
+    <button class="tab" data-f="cont"><span data-bt-i18n="▶ जारी रखें">▶ जारी रखें</span></button>
+    <button class="tab" data-f="fav"><span data-bt-i18n="⭐ Favorites">⭐ Favorites</span></button>
+    <button class="tab" data-f="kartik"><span data-bt-i18n="🪔 Kartik">🪔 Kartik</span></button>
+    <button class="tab" data-f="kids"><span data-bt-i18n="🧒 बच्चों के लिए">🧒 बच्चों के लिए</span></button>
+    <button class="tab" data-f="lecture"><span data-bt-i18n="Lectures">Lectures</span></button>
+    <button class="tab" data-f="P"><span data-bt-i18n="Prabhupada">Prabhupada</span></button>
+    <button class="tab" data-f="L"><span data-bt-i18n="Lokanath Swami">Lokanath Swami</span></button>
+    <button class="tab" data-f="kirtan"><span data-bt-i18n="Kirtan">Kirtan</span></button>
   </div>
 
   <div class="feed-tools">
-    <div class="feed-title" id="feedTitle">🎬 सभी वीडियो</div>
+    <div class="feed-title" id="feedTitle"><span data-bt-i18n="🎬 सभी वीडियो">🎬 सभी वीडियो</span></div>
     <div class="layout-switch" id="layoutSwitch">
-      <button type="button" data-cols="1" class="on" aria-label="1 Column">☰ 1 सूची</button>
-      <button type="button" data-cols="2" aria-label="2 Columns">▦ 2 ग्रिड</button>
+      <button type="button" data-cols="1" class="on" aria-label="1 Column"><span data-bt-i18n="☰ 1 सूची">☰ 1 सूची</span></button>
+      <button type="button" data-cols="2" aria-label="2 Columns"><span data-bt-i18n="▦ 2 ग्रिड">▦ 2 ग्रिड</span></button>
     </div>
   </div>
 
   <div class="grid" id="grid"></div>
-  <div class="foot">🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏</div>
+  <div class="foot"><span data-bt-i18n="🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏">🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏</span></div>
 </div>
 
 <!-- PLAYER -->
@@ -361,16 +362,16 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
     <!-- Shorts Action Bar -->
     <div class="shorts-bar" id="shortsBar">
-      <button type="button" class="s-action-btn" id="sFav"><div class="s-action-circle"><span id="sFavIcon"></span></div><span>पसंद</span></button>
-      <button type="button" class="s-action-btn" id="sShare"><div class="s-action-circle"><span data-i="share" data-s="22"></span></div><span>शेयर</span></button>
-      <button type="button" class="s-action-btn" id="sNext"><div class="s-action-circle"><span data-i="next" data-s="22"></span></div><span>अगला</span></button>
+      <button type="button" class="s-action-btn" id="sFav"><div class="s-action-circle"><span id="sFavIcon"></span></div><span><span data-bt-i18n="पसंद">पसंद</span></span></button>
+      <button type="button" class="s-action-btn" id="sShare"><div class="s-action-circle"><span data-i="share" data-s="22"></span></div><span><span data-bt-i18n="शेयर">शेयर</span></span></button>
+      <button type="button" class="s-action-btn" id="sNext"><div class="s-action-circle"><span data-i="next" data-s="22"></span></div><span><span data-bt-i18n="अगला">अगला</span></span></button>
     </div>
-    <div class="shorts-hint">↑ ऊपर स्वाइप = अगला Short • ↓ नीचे = पिछला</div>
+    <div class="shorts-hint"><span data-bt-i18n="↑ ऊपर स्वाइप = अगला Short • ↓ नीचे = पिछला">↑ ऊपर स्वाइप = अगला Short • ↓ नीचे = पिछला</span></div>
 
     <div class="end" id="end">
       <div class="endbg" id="endbg"></div>
       <div class="un">
-        <div class="unlbl" id="unlbl">अगला वीडियो</div>
+        <div class="unlbl" id="unlbl"><span data-bt-i18n="अगला वीडियो">अगला वीडियो</span></div>
         <div class="unth" id="unth">
           <img id="unimg" alt=""/>
           <div class="ring" id="ring"><svg viewBox="0 0 44 44"><circle class="rb" cx="22" cy="22" r="19"></circle><circle class="rf" id="rf" cx="22" cy="22" r="19"></circle></svg><span id="rn">5</span></div>
@@ -378,17 +379,17 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
         <div class="untt" id="endtxt"></div>
         <div class="unwho" id="unwho"></div>
         <div class="row">
-          <button class="big alt" id="uncancel">रोकें</button>
-          <button class="big" id="endnext">अभी चलाएँ ▶</button>
+          <button class="big alt" id="uncancel"><span data-bt-i18n="रोकें">रोकें</span></button>
+          <button class="big" id="endnext"><span data-bt-i18n="अभी चलाएँ ▶">अभी चलाएँ ▶</span></button>
         </div>
-        <button class="lnk" id="replay">↺ यही video दोबारा चलाएँ</button>
+        <button class="lnk" id="replay"><span data-bt-i18n="↺ यही video दोबारा चलाएँ">↺ यही video दोबारा चलाएँ</span></button>
         <div class="qt" id="qt"></div>
         <div class="qs" id="qs"></div>
       </div>
     </div>
     <div class="err" id="err">
-      <div>🙏 यह video यहाँ लोड नहीं हो सका।</div>
-      <div class="row"><button class="big alt" id="errback">← वापस</button></div>
+      <div><span data-bt-i18n="🙏 यह video यहाँ लोड नहीं हो सका।">🙏 यह video यहाँ लोड नहीं हो सका।</span></div>
+      <div class="row"><button class="big alt" id="errback"><span data-bt-i18n="← वापस">← वापस</span></button></div>
     </div>
 
     <div class="top hide" id="top">
@@ -396,7 +397,7 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
       <span class="ttl" id="bt"></span>
       <button class="ib" id="pfav" aria-label="Favorite"></button>
       <button class="ib" id="pshare" aria-label="Share"><span data-i="share"></span></button>
-      <button class="pill" id="aut">Autoplay</button>
+      <button class="pill" id="aut"><span data-bt-i18n="Autoplay">Autoplay</span></button>
     </div>
 
     <div class="ctrl hide" id="ctrl">
@@ -427,17 +428,17 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 <!-- SETTINGS BOTTOM SHEET -->
 <div class="sheet" id="set">
   <div class="spanel">
-    <div class="shd"><b>⚙️ Settings & Options</b><button data-close="set">✕</button></div>
-    <div class="stat-box"><b>📊 कुल उपलब्ध वीडियो</b><span id="setCount">0</span></div>
-    <div id="setbody"></div>
-    <div class="sver">श्री श्री राधा कृष्ण चंद्र मंदिर • सबके लिए हमेशा Free 🙏</div>
+    <div class="shd"><b><span data-bt-i18n="⚙️ Settings & Options">⚙️ Settings & Options</span></b><button data-close="set">✕</button></div>
+    <div class="stat-box"><b><span data-bt-i18n="📊 कुल उपलब्ध वीडियो">📊 कुल उपलब्ध वीडियो</span></b><span id="setCount">0</span></div>
+    <div class="srow"><label for="btUiLang" id="btLangLabel">App language</label><select id="btUiLang" style="padding:10px;border:1px solid #d8c9bd;border-radius:9px;background:#fff;color:#38291f"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></div><div id="setbody"></div>
+    <div class="sver"><span data-bt-i18n="श्री श्री राधा कृष्ण चंद्र मंदिर • सबके लिए हमेशा Free 🙏">श्री श्री राधा कृष्ण चंद्र मंदिर • सबके लिए हमेशा Free 🙏</span></div>
   </div>
 </div>
 
 <!-- NEXT-LEVEL DEVOTIONAL SHARE SHEET -->
 <div class="sheet" id="shareModal">
   <div class="spanel share-panel">
-    <div class="shd"><b>🙏 मंदिर ऐप शेयर करें</b><button data-close="shareModal">✕</button></div>
+    <div class="shd"><b><span data-bt-i18n="🙏 मंदिर ऐप शेयर करें">🙏 मंदिर ऐप शेयर करें</span></b><button data-close="shareModal">✕</button></div>
     <div class="share-preview">
       <div class="sp-title" id="shareTitleText">श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube</div>
       <div class="sp-link">https://www.srisriradhakrishnachandra.online/app</div>
@@ -453,7 +454,7 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
         <div class="share-icon-wrap" style="background:var(--o);color:#fff">
           <svg viewBox="0 0 24 24" width="26" height="26"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
         </div>
-        <span>अन्य ऐप्स</span>
+        <span><span data-bt-i18n="अन्य ऐप्स">अन्य ऐप्स</span></span>
       </button>
       <button type="button" class="share-opt-btn" id="shareTg">
         <div class="share-icon-wrap" style="background:#0088cc;color:#fff">
@@ -465,7 +466,7 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
         <div class="share-icon-wrap" style="background:#424242;color:#fff">
           <svg viewBox="0 0 24 24" width="24" height="24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
         </div>
-        <span>कॉपी लिंक</span>
+        <span><span data-bt-i18n="कॉपी लिंक">कॉपी लिंक</span></span>
       </button>
     </div>
   </div>
@@ -477,8 +478,11 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 /* ═════════════════════════════════════════════════════════
    COMPLETE VIDEO LIST (AUTHENTIC YOUTUBE IDS - ZERO DUPLICATES)
 ═════════════════════════════════════════════════════════ */
+const BT={"Home":{"en":"Home","hi":"होम","mr":"मुख्यपृष्ठ"},"श्री श्री राधा कृष्ण चंद्र मंदिर":{"en":"Sri Sri Radha Krishna Chandra Temple","hi":"श्री श्री राधा कृष्ण चंद्र मंदिर","mr":"श्री श्री राधा कृष्ण चंद्र मंदिर"},"कीर्तन, प्रवचन, प्रभुपाद, कथा खोजें...":{"en":"Search kirtan, lectures, Prabhupada, katha…","hi":"कीर्तन, प्रवचन, प्रभुपाद, कथा खोजें...","mr":"कीर्तन, प्रवचन, प्रभुपाद, कथा शोधा…"},"कार्तिक / दामोदर मास":{"en":"Kartik / Damodar Month","hi":"कार्तिक / दामोदर मास","mr":"कार्तिक / दामोदर मास"},"दामोदर लीला, दामोदराष्टकम् और कार्तिक कथा — यहाँ सुनें":{"en":"Listen to Damodar Lila, Damodarastakam and Kartik Katha","hi":"दामोदर लीला, दामोदराष्टकम् और कार्तिक कथा — यहाँ सुनें","mr":"दामोदर लीला, दामोदराष्टकम् आणि कार्तिक कथा ऐका"},"All":{"en":"All","hi":"सभी","mr":"सर्व"},"▶ जारी रखें":{"en":"▶ Continue","hi":"▶ जारी रखें","mr":"▶ पुढे पहा"},"⭐ Favorites":{"en":"⭐ Favorites","hi":"⭐ पसंदीदा","mr":"⭐ आवडते"},"🪔 Kartik":{"en":"🪔 Kartik","hi":"🪔 कार्तिक","mr":"🪔 कार्तिक"},"🧒 बच्चों के लिए":{"en":"🧒 For children","hi":"🧒 बच्चों के लिए","mr":"🧒 मुलांसाठी"},"Lectures":{"en":"Lectures","hi":"प्रवचन","mr":"प्रवचने"},"Prabhupada":{"en":"Prabhupada","hi":"प्रभुपाद","mr":"प्रभुपाद"},"Lokanath Swami":{"en":"Lokanath Swami","hi":"लोकनाथ स्वामी","mr":"लोकनाथ स्वामी"},"Kirtan":{"en":"Kirtan","hi":"कीर्तन","mr":"कीर्तन"},"🎬 सभी वीडियो":{"en":"🎬 All videos","hi":"🎬 सभी वीडियो","mr":"🎬 सर्व व्हिडिओ"},"☰ 1 सूची":{"en":"☰ 1 column","hi":"☰ 1 सूची","mr":"☰ 1 स्तंभ"},"▦ 2 ग्रिड":{"en":"▦ 2 columns","hi":"▦ 2 ग्रिड","mr":"▦ 2 स्तंभ"},"🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏":{"en":"🙏 Sri Sri Radha Krishna Chandra Temple — Hare Krishna 🙏","hi":"🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏","mr":"🙏 श्री श्री राधा कृष्ण चंद्र मंदिर — हरे कृष्ण 🙏"},"पसंद":{"en":"Favorite","hi":"पसंद","mr":"आवडते"},"शेयर":{"en":"Share","hi":"शेयर","mr":"शेअर"},"अगला":{"en":"Next","hi":"अगला","mr":"पुढील"},"↑ ऊपर स्वाइप = अगला Short • ↓ नीचे = पिछला":{"en":"↑ Swipe up for next Short • ↓ down for previous","hi":"↑ ऊपर स्वाइप = अगला Short • ↓ नीचे = पिछला","mr":"↑ वर स्वाइप = पुढील Short • ↓ खाली = मागील"},"अगला वीडियो":{"en":"Next video","hi":"अगला वीडियो","mr":"पुढील व्हिडिओ"},"रोकें":{"en":"Cancel","hi":"रोकें","mr":"रद्द करा"},"अभी चलाएँ ▶":{"en":"Play now ▶","hi":"अभी चलाएँ ▶","mr":"आता पहा ▶"},"↺ यही video दोबारा चलाएँ":{"en":"↺ Replay video","hi":"↺ यही video दोबारा चलाएँ","mr":"↺ पुन्हा पहा"},"🙏 यह video यहाँ लोड नहीं हो सका।":{"en":"🙏 Unable to load this video here.","hi":"🙏 यह video यहाँ लोड नहीं हो सका।","mr":"🙏 हा व्हिडिओ येथे लोड झाला नाही."},"← वापस":{"en":"← Back","hi":"← वापस","mr":"← मागे"},"Autoplay":{"en":"Autoplay","hi":"ऑटोप्ले","mr":"ऑटोप्ले"},"⚙️ Settings & Options":{"en":"⚙️ Settings & Options","hi":"⚙️ सेटिंग्स और विकल्प","mr":"⚙️ सेटिंग्ज आणि पर्याय"},"📊 कुल उपलब्ध वीडियो":{"en":"📊 Available videos","hi":"📊 कुल उपलब्ध वीडियो","mr":"📊 उपलब्ध व्हिडिओ"},"श्री श्री राधा कृष्ण चंद्र मंदिर • सबके लिए हमेशा Free 🙏":{"en":"Sri Sri Radha Krishna Chandra Temple • Always free 🙏","hi":"श्री श्री राधा कृष्ण चंद्र मंदिर • सबके लिए हमेशा Free 🙏","mr":"श्री श्री राधा कृष्ण चंद्र मंदिर • सर्वांसाठी मोफत 🙏"},"🙏 मंदिर ऐप शेयर करें":{"en":"🙏 Share this video","hi":"🙏 मंदिर ऐप शेयर करें","mr":"🙏 हा व्हिडिओ शेअर करा"},"अन्य ऐप्स":{"en":"Other apps","hi":"अन्य ऐप्स","mr":"इतर ॲप्स"},"कॉपी लिंक":{"en":"Copy link","hi":"कॉपी लिंक","mr":"लिंक कॉपी करा"},"सभी वीडियो":{"en":"All videos","hi":"सभी वीडियो","mr":"सर्व व्हिडिओ"},"⭐ पसंदीदा वीडियो":{"en":"⭐ Favorite videos","hi":"⭐ पसंदीदा वीडियो","mr":"⭐ आवडते व्हिडिओ"},"▶ देखना जारी रखें":{"en":"▶ Continue watching","hi":"▶ देखना जारी रखें","mr":"▶ पाहणे सुरू ठेवा"},"🪔 कार्तिक मास विशेष":{"en":"🪔 Kartik special","hi":"🪔 कार्तिक मास विशेष","mr":"🪔 कार्तिक विशेष"},"🧒 बच्चों के लिए कथाएँ":{"en":"🧒 Stories for children","hi":"🧒 बच्चों के लिए कथाएँ","mr":"🧒 मुलांसाठी कथा"},"प्रवचन व कथा":{"en":"Lectures & katha","hi":"प्रवचन व कथा","mr":"प्रवचने व कथा"},"श्रील प्रभुपाद के प्रवचन":{"en":"Srila Prabhupada lectures","hi":"श्रील प्रभुपाद के प्रवचन","mr":"श्रील प्रभुपाद प्रवचने"},"लोकनाथ स्वामी महाराज के प्रवचन":{"en":"Lokanath Swami Maharaj lectures","hi":"लोकनाथ स्वामी महाराज के प्रवचन","mr":"लोकनाथ स्वामी महाराजांची प्रवचने"},"संकीर्तन व भजन":{"en":"Sankirtan & bhajan","hi":"संकीर्तन व भजन","mr":"संकीर्तन व भजन"},"वीडियो संग्रह":{"en":"Video collection","hi":"वीडियो संग्रह","mr":"व्हिडिओ संग्रह"},"वीडियो":{"en":"videos","hi":"वीडियो","mr":"व्हिडिओ"},"और वीडियो देखें":{"en":"Load more videos","hi":"और वीडियो देखें","mr":"अधिक व्हिडिओ पहा"},"बाकी":{"en":"remaining","hi":"बाकी","mr":"शिल्लक"},"🦚 हरे कृष्ण! यहाँ कोई video नहीं मिला — अगर आपने सारे वीडियो देख लिए हैं तो सेटिंग्स में जाकर देखे हुए वीडियो रीसेट करें। हरिबोल!":{"en":"🦚 Hare Krishna! No videos found. You can reset watched videos in Settings. Haribol!","hi":"🦚 हरे कृष्ण! यहाँ कोई video नहीं मिला — अगर आपने सारे वीडियो देख लिए हैं तो सेटिंग्स में जाकर देखे हुए वीडियो रीसेट करें। हरिबोल!","mr":"🦚 हरे कृष्ण! व्हिडिओ सापडला नाही. सेटिंग्जमध्ये पाहिलेले व्हिडिओ रीसेट करा. हरिबोल!"},"कोई Short उपलब्ध नहीं है":{"en":"No Shorts available","hi":"कोई Short उपलब्ध नहीं है","mr":"Shorts उपलब्ध नाहीत"},"अगला वीडियो शुरू हो रहा है...":{"en":"Starting the next video…","hi":"अगला वीडियो शुरू हो रहा है...","mr":"पुढील व्हिडिओ सुरू होत आहे…"},"कोई और video नहीं है":{"en":"No more videos","hi":"कोई और video नहीं है","mr":"आणखी व्हिडिओ नाहीत"},"🙏 हरे कृष्ण":{"en":"🙏 Hare Krishna","hi":"🙏 हरे कृष्ण","mr":"🙏 हरे कृष्ण"},"पूरा हुआ":{"en":"Completed","hi":"पूरा हुआ","mr":"पूर्ण झाले"},"इसके बाद":{"en":"Up next","hi":"इसके बाद","mr":"यानंतर"},"सेकंड में":{"en":"seconds","hi":"सेकंड में","mr":"सेकंदांत"},"ऑटोप्ले रुका":{"en":"Autoplay stopped","hi":"ऑटोप्ले रुका","mr":"ऑटोप्ले थांबला"},"Autoplay चालू":{"en":"Autoplay on","hi":"Autoplay चालू","mr":"ऑटोप्ले सुरू"},"Autoplay बंद":{"en":"Autoplay off","hi":"Autoplay बंद","mr":"ऑटोप्ले बंद"},"🌐 भाषा (Language Filter)":{"en":"🌐 Video language filter","hi":"🌐 भाषा (Language Filter)","mr":"🌐 व्हिडिओ भाषा फिल्टर"},"वीडियो की भाषा चुनें":{"en":"Choose video language","hi":"वीडियो की भाषा चुनें","mr":"व्हिडिओची भाषा निवडा"},"🎨 लेआउट व दिखावट":{"en":"🎨 Layout & appearance","hi":"🎨 लेआउट व दिखावट","mr":"🎨 मांडणी आणि स्वरूप"},"वीडियो फ़ीड लेआउट":{"en":"Video feed layout","hi":"वीडियो फ़ीड लेआउट","mr":"व्हिडिओ फीड मांडणी"},"☰ 1 सूची (One Column)":{"en":"☰ One column","hi":"☰ 1 सूची (One Column)","mr":"☰ एक स्तंभ"},"▦ 2 ग्रिड (Two Columns)":{"en":"▦ Two columns","hi":"▦ 2 ग्रिड (Two Columns)","mr":"▦ दोन स्तंभ"},"👁️ देखे हुए वीडियो (Watch Tracking)":{"en":"👁️ Watch tracking","hi":"👁️ देखे हुए वीडियो (Watch Tracking)","mr":"👁️ पाहिलेले व्हिडिओ"},"देखे हुए वीडियो छुपाएँ (देखा हुआ वीडियो दोबारा नहीं दिखेगा)":{"en":"Hide watched videos","hi":"देखे हुए वीडियो छुपाएँ (देखा हुआ वीडियो दोबारा नहीं दिखेगा)","mr":"पाहिलेले व्हिडिओ लपवा"},"Autoplay — video खत्म होते ही अगला अपने आप":{"en":"Autoplay next video","hi":"Autoplay — video खत्म होते ही अगला अपने आप","mr":"पुढील व्हिडिओ आपोआप चालवा"},"अगले video से पहले countdown":{"en":"Countdown before next video","hi":"अगले video से पहले countdown","mr":"पुढील व्हिडिओपूर्वी काउंटडाउन"},"Repeat — यही video बार-बार":{"en":"Repeat current video","hi":"Repeat — यही video बार-बार","mr":"तोच व्हिडिओ पुन्हा चालवा"},"Shorts खत्म होने पर दोबारा चलें (लूप)":{"en":"Loop Shorts","hi":"Shorts खत्म होने पर दोबारा चलें (लूप)","mr":"Shorts पुन्हा चालवा"},"जहाँ छोड़ा था वहीं से जारी रखें":{"en":"Resume where you left off","hi":"जहाँ छोड़ा था वहीं से जारी रखें","mr":"जिथे थांबले तिथून पुढे पहा"},"Screen tap के बाद controls कितनी देर दिखें":{"en":"Controls display duration","hi":"Screen tap के बाद controls कितनी देर दिखें","mr":"कंट्रोल्स दिसण्याचा कालावधी"},"हमेशा":{"en":"Always","hi":"हमेशा","mr":"नेहमी"},"Double-tap से कितना आगे/पीछे":{"en":"Double-tap seek interval","hi":"Double-tap से कितना आगे/पीछे","mr":"डबल टॅपचा पुढे/मागे कालावधी"},"Zoom — screen भरकर दिखाएँ (Fill)":{"en":"Zoom to fill screen","hi":"Zoom — screen भरकर दिखाएँ (Fill)","mr":"स्क्रीन पूर्ण भरून पहा"},"हल्का vibration feedback":{"en":"Vibration feedback","hi":"हल्का vibration feedback","mr":"कंपन फीडबॅक"},"देखे हुए वीडियो की लिस्ट रीसेट करें (सारे वीडियो फिर दिखने लगेंगे)":{"en":"Reset watched videos","hi":"देखे हुए वीडियो की लिस्ट रीसेट करें (सारे वीडियो फिर दिखने लगेंगे)","mr":"पाहिलेले व्हिडिओ रीसेट करा"},"Watch history / Resume साफ़ करें":{"en":"Clear watch history / resume","hi":"Watch history / Resume साफ़ करें","mr":"पाहण्याचा इतिहास साफ करा"},"सारी Settings Reset करें":{"en":"Reset all settings","hi":"सारी Settings Reset करें","mr":"सर्व सेटिंग्ज रीसेट करा"},"सभी (All)":{"en":"All","hi":"सभी (All)","mr":"सर्व"},"देखे हुए वीडियो रीसेट हो गए":{"en":"Watched videos reset","hi":"देखे हुए वीडियो रीसेट हो गए","mr":"पाहिलेले व्हिडिओ रीसेट झाले"},"Watch History स्थायी रूप से साफ़ कर दी गई":{"en":"Watch history cleared permanently","hi":"Watch History स्थायी रूप से साफ़ कर दी गई","mr":"पाहण्याचा इतिहास कायमचा साफ झाला"},"Favorites से हटाया":{"en":"Removed from favorites","hi":"Favorites से हटाया","mr":"आवडीतून काढले"},"⭐ Favorites में जुड़ गया":{"en":"⭐ Added to favorites","hi":"⭐ Favorites में जुड़ गया","mr":"⭐ आवडीत जोडले"},"लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें":{"en":"Link copied — send on WhatsApp or anywhere","hi":"लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें","mr":"लिंक कॉपी झाली — WhatsApp किंवा कुठेही पाठवा"},"यह वीडियो उपलब्ध नहीं है":{"en":"This video is unavailable","hi":"यह वीडियो उपलब्ध नहीं है","mr":"हा व्हिडिओ उपलब्ध नाही"},"वीडियो लिंक सही नहीं है":{"en":"Invalid video link","hi":"वीडियो लिंक सही नहीं है","mr":"व्हिडिओ लिंक वैध नाही"}};const bl=()=>window.TempleLiveLanguage.get();const bt=s=>BT[s]?.[bl()]||s;
+function btStatic(){document.documentElement.lang=bl();const label=document.getElementById('btLangLabel');if(label)label.textContent={en:'App language',hi:'ऐप की भाषा',mr:'ॲपची भाषा'}[bl()];document.querySelectorAll('[data-bt-i18n]').forEach(e=>e.textContent=bt(e.dataset.btI18n));document.querySelectorAll('[data-bt-ph]').forEach(e=>e.placeholder=bt(e.dataset.btPh));const s=document.getElementById('btUiLang');if(s)s.value=bl();}
+
 const HOME_URL=''; 
-const BHAKTI_APP_URL='https://www.srisriradhakrishnachandra.online/app';
+const BHAKTI_APP_URL='https://www.srisriradhakrishnachandra.online/open/content?type=page&id=bhakti_tube';
 const BHAKTI_WATCH_URL='https://www.srisriradhakrishnachandra.online/bhakti/watch';
 function bhaktiValidId(id){return typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id)}
 function bhaktiSeconds(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.min(43200,Math.floor(n))):0}
@@ -710,15 +714,15 @@ function cardHtml(v){
 
 function render(){
   const g=$('grid');
-  $('setCount').textContent=all.length+' वीडियो';
+  $('setCount').textContent=all.length+' '+bt('वीडियो');
   if(!view.length){
-    g.innerHTML='<div class="status-msg">🦚 हरे कृष्ण! यहाँ कोई video नहीं मिला — अगर आपने सारे वीडियो देख लिए हैं तो सेटिंग्स में जाकर देखे हुए वीडियो रीसेट करें। हरिबोल!</div>';
+    g.innerHTML='<div class="status-msg">'+bt('🦚 हरे कृष्ण! यहाँ कोई video नहीं मिला — अगर आपने सारे वीडियो देख लिए हैं तो सेटिंग्स में जाकर देखे हुए वीडियो रीसेट करें। हरिबोल!')+'</div>';
     return;
   }
   const slice=view.slice(0,renderedCount);
   let html=slice.map(cardHtml).join('');
   if(renderedCount<view.length){
-    html+=`<div class="load-more-wrap"><button type="button" class="load-more-btn" id="loadMoreBtn">और वीडियो देखें (${view.length-renderedCount} बाकी)</button></div>`;
+    html+=`<div class="load-more-wrap"><button type="button" class="load-more-btn" id="loadMoreBtn">${bt('और वीडियो देखें')} (${view.length-renderedCount} ${bt('बाकी')})</button></div>`;
   }
   g.innerHTML=html;
 }
@@ -732,7 +736,7 @@ function loadMoreCards(){
   if(!footer){render();return}
   footer.insertAdjacentHTML('beforebegin',view.slice(from,renderedCount).map(cardHtml).join(''));
   if(renderedCount===view.length)footer.remove();
-  else button.textContent='और वीडियो देखें ('+(view.length-renderedCount)+' बाकी)';
+  else button.textContent=bt('और वीडियो देखें')+' ('+(view.length-renderedCount)+' '+bt('बाकी')+')';
 }
 
 window.addEventListener('scroll',()=>{
@@ -754,7 +758,7 @@ function applyFilters(){
   });
 
   const catNames={all:'सभी वीडियो',fav:'⭐ पसंदीदा वीडियो',cont:'▶ देखना जारी रखें',kartik:'🪔 कार्तिक मास विशेष',kids:'🧒 बच्चों के लिए कथाएँ',lecture:'प्रवचन व कथा',P:'श्रील प्रभुपाद के प्रवचन',L:'लोकनाथ स्वामी महाराज के प्रवचन',kirtan:'संकीर्तन व भजन'};
-  $('feedTitle').textContent='🎬 '+(catNames[curFilter]||'वीडियो संग्रह')+' ('+view.length+')';
+  $('feedTitle').textContent='🎬 '+bt(catNames[curFilter]||'वीडियो संग्रह')+' ('+view.length+')';
   render();
 }
 
@@ -812,7 +816,7 @@ $('homeBtn').addEventListener('click',goHome);
 /* YouTube Shorts Direct Experience */
 function launchShortsExperience(){
   const shortsList=all.filter(v=>v.type==='shorts');
-  if(!shortsList.length){toast('कोई Short उपलब्ध नहीं है');return}
+  if(!shortsList.length){toast(bt('कोई Short उपलब्ध नहीं है'));return}
   const unplayed=shortsList.filter(v=>!seen[v.id]);
   const target=unplayed.length?unplayed[Math.floor(Math.random()*unplayed.length)]:shortsList[0];
   openVideo(target);
@@ -931,7 +935,7 @@ function onErr(e){
   const i=all.findIndex(v=>v.id===gone);if(i>-1)all.splice(i,1);
   const keep=nxt&&nxt.id!==gone?nxt:null;
   cv=null;applyFilters();
-  if(keep){toast('अगला वीडियो शुरू हो रहा है...');retryNext=setTimeout(()=>{if(isOpen()&&!document.hidden)openVideo(keep)},1000)}
+  if(keep){toast(bt('अगला वीडियो शुरू हो रहा है...'));retryNext=setTimeout(()=>{if(isOpen()&&!document.hidden)openVideo(keep)},1000)}
   else{$('err').classList.add('on');showCtrl()}
 }
 
@@ -1062,7 +1066,7 @@ function pool(){return cv&&cv.type==='shorts'?all.filter(v=>v.type==='shorts'):v
 function nextOf(id){const p=pool(),i=p.findIndex(x=>x.id===id);if(p.length<2)return null;return p[(i+1)%p.length]}
 function prevOf(id){const p=pool(),i=p.findIndex(x=>x.id===id);if(p.length<2)return null;return p[(i<=0?p.length:i)-1]}
 function queue(id,k){const p=pool(),i=p.findIndex(x=>x.id===id),o=[];for(let j=1;j<=k&&j<p.length;j++)o.push(p[(i+j)%p.length]);return o}
-function step(d){if(!cv)return;const n=d>0?nextOf(cv.id):prevOf(cv.id);if(n)openVideo(n,d);else toast('कोई और video नहीं है')}
+function step(d){if(!cv)return;const n=d>0?nextOf(cv.id):prevOf(cv.id);if(n)openVideo(n,d);else toast(bt('कोई और video नहीं है'))}
 function cancelEnd(){clearInterval(endT);endT=null;$('end').classList.remove('on');stage.classList.remove('ending')}
 function showEnd(){stage.classList.add('ending');$('end').classList.add('on');showCtrl()}
 
@@ -1077,32 +1081,32 @@ function onEnded(){
   if(!n){
     th.style.display='none';nb.style.display='none';cb.style.display='none';ring.classList.add('off');
     $('endbg').style.backgroundImage=`url(${thumb(cv.id)})`;
-    lbl.textContent='🙏 हरे कृष्ण';$('endtxt').textContent='पूरा हुआ';$('unwho').textContent=cv.name;
+    lbl.textContent=bt('🙏 हरे कृष्ण');$('endtxt').textContent=bt('पूरा हुआ');$('unwho').textContent=cv.name;
     $('qt').textContent='';$('qs').innerHTML='';showEnd();return;
   }
   th.style.display='';nb.style.display='';
   $('endbg').style.backgroundImage=`url(${thumb(n.id)})`;$('unimg').src=thumb(n.id);
   $('endtxt').textContent=n.name;$('unwho').textContent=n.who;
   const q=queue(n.id,3);
-  $('qt').textContent=q.length?'इसके बाद':'';
+  $('qt').textContent=q.length?bt('इसके बाद'):'';
   $('qs').innerHTML=q.map(v=>`<div class="qi" data-id="${v.id}"><img src="${thumb(v.id)}" alt=""/><span>${esc(v.name)}</span></div>`).join('');
   if(!auto){
-    lbl.textContent='अगला वीडियो';ring.classList.add('off');cb.style.display='none';showEnd();return;
+    lbl.textContent=bt('अगला वीडियो');ring.classList.add('off');cb.style.display='none';showEnd();return;
   }
   let c=S.cd;
-  lbl.textContent='अगला वीडियो '+c+' सेकंड में';ring.classList.remove('off');cb.style.display='';cb.textContent='रोकें';
+  lbl.textContent=bt('अगला वीडियो')+' '+c+' '+bt('सेकंड में');ring.classList.remove('off');cb.style.display='';cb.textContent=bt('रोकें');
   rn.textContent=c;rf.style.transition='none';rf.style.strokeDashoffset=0;void rf.getBoundingClientRect();rf.style.transition='';
   showEnd();
   requestAnimationFrame(()=>{rf.style.strokeDashoffset=119.4/S.cd});
   endT=setInterval(()=>{
     c--;
     if(c<=0){clearInterval(endT);endT=null;openVideo(n,1);return}
-    rn.textContent=c;lbl.textContent='अगला वीडियो '+c+' सेकंड में';
+    rn.textContent=c;lbl.textContent=bt('अगला वीडियो')+' '+c+' '+bt('सेकंड में');
     rf.style.strokeDashoffset=119.4*((S.cd-c+1)/S.cd);
   },1000);
 }
 $('endnext').addEventListener('click',()=>{const n=cv?nextOf(cv.id):null;if(n)openVideo(n,1)});
-$('uncancel').addEventListener('click',()=>{clearInterval(endT);endT=null;$('ring').classList.add('off');$('unlbl').textContent='ऑटोप्ले रुका';$('uncancel').style.display='none'});
+$('uncancel').addEventListener('click',()=>{clearInterval(endT);endT=null;$('ring').classList.add('off');$('unlbl').textContent=bt('ऑटोप्ले रुका');$('uncancel').style.display='none'});
 $('replay').addEventListener('click',()=>{cancelEnd();try{if(yt){yt.seekTo(0,true);yt.playVideo()}}catch(e){}});
 $('qs').addEventListener('click',e=>{const q=e.target.closest('.qi');if(!q)return;const v=all.find(x=>x.id===q.dataset.id);if(v)openVideo(v,1)});
 
@@ -1163,7 +1167,7 @@ $('bpp').addEventListener('click',togglePlay);$('brw').addEventListener('click',
 $('bprev').addEventListener('click',()=>step(-1));$('bnext').addEventListener('click',()=>step(1));
 $('spd').addEventListener('click',cycleRate);$('bmute').addEventListener('click',toggleMute);$('vol').addEventListener('input',e=>setVol(e.target.value));
 $('bzoom').addEventListener('click',()=>{setFill(!fill,true);showCtrl()});$('bfs').addEventListener('click',toggleFS);
-$('aut').addEventListener('click',()=>{auto=!auto;LS.s('crm_auto',auto);$('aut').classList.toggle('on',auto);$('aut').textContent=auto?'Autoplay ON':'Autoplay OFF';toast(auto?'Autoplay चालू':'Autoplay बंद');if(!auto)cancelEnd()});
+$('aut').addEventListener('click',()=>{auto=!auto;LS.s('crm_auto',auto);$('aut').classList.toggle('on',auto);$('aut').textContent=auto?'Autoplay ON':'Autoplay OFF';toast(bt(auto?'Autoplay चालू':'Autoplay बंद'));if(!auto)cancelEnd()});
 ctrl.addEventListener('pointerdown',e=>{e.stopPropagation();showCtrl()});topb.addEventListener('pointerdown',e=>e.stopPropagation());
 
 /* Shorts vertical actions */
@@ -1270,14 +1274,14 @@ const SET=[
 
 function drawSet(){
   $('setbody').innerHTML=SET.map(x=>{
-    if(x.h)return `<div class="sh">${x.h}</div>`;
-    if(x.a)return `<button class="sbtn ${x.a==='reset'?'danger':''}" data-a="${x.a}">${x.t}</button>`;
+    if(x.h)return `<div class="sh">${bt(x.h)}</div>`;
+    if(x.a)return `<button class="sbtn ${x.a==='reset'?'danger':''}" data-a="${x.a}">${bt(x.t)}</button>`;
     if(x.y==='lang_sel'){
-      return `<div class="srow col"><span>${x.t}</span><div class="chips"><button class="chip ${lang==='all'?'on':''}" data-lang="all">सभी (All)</button><button class="chip ${lang==='hi'?'on':''}" data-lang="hi">हिन्दी</button><button class="chip ${lang==='en'?'on':''}" data-lang="en">English</button></div></div>`;
+      return `<div class="srow col"><span>${bt(x.t)}</span><div class="chips"><button class="chip ${lang==='all'?'on':''}" data-lang="all">${bt('सभी (All)')}</button><button class="chip ${lang==='hi'?'on':''}" data-lang="hi">हिन्दी</button><button class="chip ${lang==='en'?'on':''}" data-lang="en">English</button></div></div>`;
     }
     const cur=getK(x.k);
-    if(x.y==='sw')return `<div class="srow"><span>${x.t}</span><button class="sw ${cur?'on':''}" data-k="${x.k}" aria-label="toggle"></button></div>`;
-    return `<div class="srow col"><span>${x.t}</span><div class="chips">${x.o.map(o=>`<button class="chip ${cur===o[0]?'on':''}" data-k="${x.k}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div></div>`;
+    if(x.y==='sw')return `<div class="srow"><span>${bt(x.t)}</span><button class="sw ${cur?'on':''}" data-k="${x.k}" aria-label="toggle"></button></div>`;
+    return `<div class="srow col"><span>${bt(x.t)}</span><div class="chips">${x.o.map(o=>`<button class="chip ${cur===o[0]?'on':''}" data-k="${x.k}" data-v="${o[0]}">${bt(o[1])}</button>`).join('')}</div></div>`;
   }).join('');
 }
 
@@ -1293,7 +1297,7 @@ $('setbody').addEventListener('click',e=>{
       if(conf){
         seen={};LS.s('crm_seen',seen);
         applyFilters();
-        toast('देखे हुए वीडियो रीसेट हो गए');
+        toast(bt('देखे हुए वीडियो रीसेट हो गए'));
       }
     }
     else if(k==='hist'){
@@ -1301,7 +1305,7 @@ $('setbody').addEventListener('click',e=>{
       if(conf){
         pos={};LS.s('crm_pos',pos);
         applyFilters();
-        toast('Watch History स्थायी रूप से साफ़ कर दी गई');
+        toast(bt('Watch History स्थायी रूप से साफ़ कर दी गई'));
       }
     }
     else if(k==='reset'){
@@ -1331,7 +1335,7 @@ document.addEventListener('click',e=>{
 
 /* ═════════ FAVORITES & NEXT-LEVEL SHARE ═════════ */
 function toggleFav(id){
-  if(fav[id]){delete fav[id];toast('Favorites से हटाया')}else{fav[id]=1;toast('⭐ Favorites में जुड़ गया');buzz()}
+  if(fav[id]){delete fav[id];toast(bt('Favorites से हटाया'))}else{fav[id]=1;toast(bt('⭐ Favorites में जुड़ गया'));buzz()}
   LS.s('crm_fav',fav);applyFilters();favSync();
 }
 function favSync(){
@@ -1346,13 +1350,15 @@ function favSync(){
 $('pfav').addEventListener('click',e=>{e.stopPropagation();if(cv)toggleFav(cv.id)});
 
 function getShareText(){
-  const title=bhaktiSharedVideo?.name||cv?.name||'श्री श्री राधा कृष्ण चंद्र मंदिर';
-  return '🙏 हरे कृष्ण!\n\n'+title+'\n\nकीर्तन, कथा, प्रवचन और Shorts सुनें:\n'+currentShareUrl()+'\n\nश्री श्री राधा कृष्ण चंद्र मंदिर';
+  let lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(_){}
+  const copy={en:['🙏 Hare Krishna!','Listen to kirtan, katha, lectures and Shorts:','Sri Sri Radha Krishna Chandra Temple'],hi:['🙏 हरे कृष्ण!','कीर्तन, कथा, प्रवचन और Shorts सुनें:','श्री श्री राधा कृष्ण चंद्र मंदिर'],mr:['🙏 हरे कृष्ण!','कीर्तन, कथा, प्रवचन आणि Shorts ऐका:','श्री श्री राधा कृष्ण चंद्र मंदिर']}[lang]||['🙏 Hare Krishna!','Listen to kirtan, katha, lectures and Shorts:','Sri Sri Radha Krishna Chandra Temple'];
+  const title=bhaktiSharedVideo?.name||cv?.name||copy[2];
+  return [copy[0],'',title,'',copy[1],currentShareUrl(),'',copy[2]].join('\n');
 }
 
 function openShareSheet(){
   bhaktiSharedVideo=cv?{id:cv.id,name:cv.name}:null;
-  const title=bhaktiSharedVideo?.name||'श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube';
+  const title=bhaktiSharedVideo?.name||((localStorage.getItem('lang')||'en')==='en'?'Sri Sri Radha Krishna Chandra Temple — BhaktiTube':'श्री श्री राधा कृष्ण चंद्र मंदिर — BhaktiTube');
   $('shareTitleText').textContent=title;
   document.querySelector('.sp-link').textContent=currentShareUrl();
   $('shareModal').classList.add('open');
@@ -1381,7 +1387,7 @@ $('shareNative').addEventListener('click',()=>{
     return;
   }
   if(navigator.share){
-    navigator.share({title:'श्री श्री राधा कृष्ण चंद्र मंदिर',text:txt,url:currentShareUrl()}).catch(()=>{});
+    navigator.share({title:'श्री श्री राधा कृष्ण चंद्र मंदिर',text:txt}).catch(()=>{});
     $('shareModal').classList.remove('open');
     return;
   }
@@ -1404,7 +1410,7 @@ $('shareCopy').addEventListener('click',async()=>{
   const txt=getShareText();
   try{
     await navigator.clipboard.writeText(txt);
-    toast('लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें');
+    toast(bt('लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें'));
   }catch(e){
     const ta=document.createElement('textarea');
     ta.value=txt;
@@ -1414,7 +1420,7 @@ $('shareCopy').addEventListener('click',async()=>{
     ta.select();
     document.execCommand('copy');
     ta.remove();
-    toast('लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें');
+    toast(bt('लिंक कॉपी हो गया — WhatsApp या कहीं भी भेजें'));
   }
   $('shareModal').classList.remove('open');
 });
@@ -1427,6 +1433,7 @@ function onRot(){if(!isOpen())return;immersive(nativeFS||!!(document.fullscreenE
 if(landMQ.addEventListener)landMQ.addEventListener('change',onRot);else if(landMQ.addListener)landMQ.addListener(onRot);
 
 // Initialize defaults
+$('btUiLang').addEventListener('change',e=>TempleLiveLanguage.set(e.target.value));window.addEventListener('temple-language-change',()=>{btStatic();applyFilters();if($('set').classList.contains('open'))drawSet()});window.addEventListener('pageshow',()=>{btStatic();applyFilters()});window.TempleApplySettings=(l)=>{if(TempleLiveLanguage.langs.includes(l)&&l!==bl())TempleLiveLanguage.set(l)};btStatic();
 applyLayout(S.layout||1);
 setPP();mIcon();fsIcon();$('vol').value=vol;$('spd').textContent=rate+'x';updSkip();applyFilters();
 
@@ -1434,7 +1441,7 @@ setPP();mIcon();fsIcon();$('vol').value=vol;$('spd').textContent=rate+'x';updSki
 function bhaktiOpenShared(id,seconds){
   if(!bhaktiValidId(id))return false;
   const v=all.find(item=>item.id===id);
-  if(!v){toast('यह वीडियो उपलब्ध नहीं है');return false}
+  if(!v){toast(bt('यह वीडियो उपलब्ध नहीं है'));return false}
   openVideo(v);
   // Existing player stages the request before the async iframe API is ready.
   if(pending&&pending.id===id){pending.s=bhaktiSeconds(seconds)}
@@ -1446,7 +1453,7 @@ function bhaktiOpenShared(id,seconds){
   if(id===null)return;
   // Consume the deep link once so closing the player cannot reopen it.
   try{history.replaceState(null,'',location.pathname)}catch(_){}
-  if(!bhaktiValidId(id)){toast('वीडियो लिंक सही नहीं है');return}
+  if(!bhaktiValidId(id)){toast(bt('वीडियो लिंक सही नहीं है'));return}
   bhaktiOpenShared(id,q.get('t'));
 })();
 window.TempleBhaktiBack=function(){

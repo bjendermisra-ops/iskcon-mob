@@ -84,7 +84,7 @@ function watchAccount(user) {
     else toast("आवेदन की स्थिति पढ़ने में समस्या।");
   });
 }
-let locale="hi";try{locale=localStorage.getItem("academy-lang")==="en"?"en":"hi"}catch{}
+let locale="en";try{locale=localStorage.getItem("lang")==="hi"?"hi":"en"}catch{}
 const t=(hi,en)=>locale==="en"?en:hi;
 const level=c=>lv(c)?t("स्तर ","Level ")+lv(c):"";
 const name=c=>[c.title,level(c)].filter(Boolean).join(" – ");
@@ -248,7 +248,7 @@ window.TempleAcademyBack=()=>{
   return false;
 };
 $("academyBack").onclick=e=>{e.preventDefault();if(!window.TempleAcademyBack())location.href="./index.html";};
-document.addEventListener("click",e=>{const x=e.target.closest("[data-t],[data-r],[data-d],[data-x],[data-a],[data-lang]");if(!x)return;const d=x.dataset;if(busy)return;if(d.lang){locale=d.lang;try{localStorage.setItem("academy-lang",locale)}catch{}draw()}else if("x"in d)history.back();else if(d.t){navigate({tab:d.t});scrollTo(0,0)}else if(d.r)reg(d.r);else if(d.d)navigate({tab,detail:d.d});else if(d.a==="login")login();else if(d.a==="out")signOut(auth)});
+document.addEventListener("click",e=>{const x=e.target.closest("[data-t],[data-r],[data-d],[data-x],[data-a],[data-lang]");if(!x)return;const d=x.dataset;if(busy)return;if(d.lang){locale=d.lang;try{localStorage.setItem("lang",locale);localStorage.setItem("academy-lang",locale)}catch{}draw()}else if("x"in d)history.back();else if(d.t){navigate({tab:d.t});scrollTo(0,0)}else if(d.r)reg(d.r);else if(d.d)navigate({tab,detail:d.d});else if(d.a==="login")login();else if(d.a==="out")signOut(auth)});
 document.addEventListener("submit",e=>{if(e.target.id==="f")submit(e)});
 document.getElementById("dg").addEventListener("cancel",e=>{e.preventDefault();if(!busy)history.back()});
 onAuthStateChanged(auth,user=>{watchAccount(user);if(!user)restoreBridge()});renderRoute();

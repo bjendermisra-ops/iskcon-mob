@@ -290,7 +290,7 @@ function toDev(s){const x=s.toLowerCase();let o='',p=false;
 const verseText=(a,i)=>script==='dev'?(a.dev&&a.dev[i]||toDev(a.v[i])):a.v[i];
 const prayerText=a=>a.title[lang]+'\n\n'+a.v.map((_,i)=>`${t().verse} ${i+1}\n${verseText(a,i)}`).join('\n\n')+'\n\n'+a.source;
 /* ====== STATE ====== */
-let lang=get('lang','hi');if(!T[lang])lang='hi';
+let lang=get('lang','en');if(!T[lang])lang='en';
 let script=get('srkcm_aarti_script',lang==='en'?'roman':'dev');if(script!=='roman'&&script!=='dev')script='dev';
 let font=Math.max(15,Math.min(35,Number(get('srkcm_aarti_font','21'))||21));
 let theme=get('srkcm_aarti_theme','light')==='dark'?'dark':'light';

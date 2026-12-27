@@ -20,6 +20,21 @@ public final class TempleUrlPolicy {
                   scheme.equals("phonepe") || scheme.equals("paytmmp") || scheme.equals("paytm") ||
                   scheme.equals("gpay") || scheme.equals("tez") || scheme.equals("bhim"))) return null;
             if ((scheme.equals("http") || scheme.equals("https")) && uri.getHost() == null) return null;
+            if ("https".equals(scheme) && ("www.srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost()) ||
+                "srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost())) &&
+                (uri.getPort() == -1 || uri.getPort() == 443) && "/live/watch".equals(uri.getRawPath())) {
+                if (uri.getRawFragment() != null) return null;
+                String event = null, lang = null, q = uri.getRawQuery();
+                if (q != null && !q.isEmpty()) for (String part : q.split("&", -1)) {
+                    String[] kv = part.split("=", 2);
+                    if (kv.length != 2) return null;
+                    if ("event".equals(kv[0]) && event == null && kv[1].matches("[A-Za-z0-9_-]{1,64}")) event = kv[1];
+                    else if ("lang".equals(kv[0]) && lang == null && kv[1].matches("en|hi|mr")) lang = kv[1];
+                    else return null;
+                }
+                return HOME + "darshan.html" + (event == null ? "" : "?event=" + event) +
+                    (lang == null ? "" : (event == null ? "?" : "&") + "lang=" + lang);
+            }
             return uri.toASCIIString();
         } catch (Exception ignored) { return null; }
     }

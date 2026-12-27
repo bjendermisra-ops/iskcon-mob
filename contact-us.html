@@ -933,7 +933,7 @@
         firebase.initializeApp(firebaseConfig);
         const database = firebase.database();
 
-        let activeLanguage = safeStorage.getItem('padyatra_lang') || 'en';
+        let activeLanguage = safeStorage.getItem('lang') || 'en'; if(!['en','hi','mr'].includes(activeLanguage))activeLanguage='en'; document.documentElement.lang=activeLanguage;
 
         // Set default value in dropdown on startup [4]
         const dropdownEl = document.getElementById('lang-select-contact');
@@ -981,7 +981,7 @@
 
         function changeLanguageInContact(lang) {
             activeLanguage = lang;
-            safeStorage.setItem('padyatra_lang', lang);
+            safeStorage.setItem('lang', lang); document.documentElement.lang=lang;
             localizeContactUI();
         }
 

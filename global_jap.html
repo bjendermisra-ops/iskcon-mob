@@ -966,8 +966,8 @@
             overlay: $('native-connecting-overlay')
         };
 
-        let currentLang = store.get('lang') || store.get('preferred_language') || 'hi';
-        if (!translations[currentLang]) currentLang = 'hi';
+        let currentLang = store.get('lang') || 'en';
+        if (!translations[currentLang]) currentLang = 'en';
 
         function setLanguage(lang) {
             if (!translations[lang]) lang = 'hi';

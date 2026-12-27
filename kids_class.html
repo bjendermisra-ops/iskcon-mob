@@ -841,11 +841,11 @@ const app=initializeApp({"apiKey":"AIzaSyBirHGMdmqFbwtzgp_pepm7VHEqq-eOSUs","aut
 window.saveToFirebase=async d=>{await addDoc(collection(db,"admissions"),{...d,status:"new",lang:window.BPK_LANG||"hi",createdAt:serverTimestamp()})};
 </script>
 <script>(function runtime(D,DEF,BACK,ALLOW){
-  var KEY="bpk_lang",ATTR=["placeholder","aria-label","alt","title"],SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1},IDX={en:0,mr:1};
+  var KEY="lang",ATTR=["placeholder","aria-label","alt","title"],SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1},IDX={en:0,mr:1};
   var ND={};Object.keys(D).forEach(function(k){ND[k.normalize("NFC")]=D[k]});
   var keys=Object.keys(ND).sort(function(a,b){return b.length-a.length});
   var rx=keys.length?new RegExp(keys.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}).join("|"),"g"):null;
-  var cur=DEF;try{var sv=localStorage.getItem(KEY);if(ALLOW.indexOf(sv)>-1)cur=sv}catch(e){}
+  var cur=ALLOW.indexOf("en")>-1?"en":DEF;try{var sv=localStorage.getItem(KEY);if(ALLOW.indexOf(sv)>-1)cur=sv}catch(e){}
   var NT=new WeakMap(),AT=new WeakMap(),T0=document.title;
   function tr(t){if(cur==="hi"||!rx)return t;return t.normalize("NFC").replace(rx,function(m){var e=ND[m],v=e&&e[IDX[cur]];return v||m})}
   function trT(n){

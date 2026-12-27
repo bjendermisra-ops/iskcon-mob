@@ -333,7 +333,7 @@
     <!-- ⚙️ JAVASCRIPT LOGIC DIRECTLY INJECTED HERE -->
     <!-- ============================================== -->
     <script>
-        let currentLang = 'hi';
+        let currentLang = 'en'; try { const saved=localStorage.getItem('lang'); if(['en','hi','mr'].includes(saved))currentLang=saved; } catch(_) {}
 
         // UI Strings for Localization
         const uiStrings = {
@@ -396,7 +396,7 @@
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            mantraModalInstance = new bootstrap.Modal(document.getElementById('mantraModal'));
+            mantraModalInstance = new bootstrap.Modal(document.getElementById('mantraModal')); langSelector.value=currentLang; document.documentElement.lang=currentLang;
             initCategories();
             updateUILanguage();
             renderMantras(mantras);
@@ -458,7 +458,7 @@
         categoryFilter.addEventListener('change', applyFilters);
 
         langSelector.addEventListener('change', (e) => {
-            currentLang = e.target.value;
+            currentLang = e.target.value; try{localStorage.setItem('lang',currentLang)}catch(_){} document.documentElement.lang=currentLang;
             updateUILanguage();
             applyFilters(); 
         });
