@@ -2,27 +2,27 @@
   "source": "managed",
   "isLive": true,
   "mode": "youtube",
-  "ytVideoId": "c73DKRkaQIM",
-  "streamTitle": "Iskcon Juhu Mumbai",
+  "ytVideoId": "oXJ6m4toCuQ",
+  "streamTitle": "H.H loknath Swami Maharaj Ji",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": "2026-12-27T08:20:14.136Z",
-  "updatedAt": "2026-12-27T06:20:14.136Z",
+  "expiresAt": "2026-12-27T16:21:57.163Z",
+  "updatedAt": "2026-12-27T13:21:57.163Z",
   "events": [
     {
-      "id": "7f1ce2ca-dc96-4537-b4c5-798243adcc5b",
-      "category": "darshan",
+      "id": "b6fceaf1-f558-4e1e-93aa-a7197ba7cb39",
+      "category": "katha",
       "isLive": true,
       "mode": "youtube",
-      "ytVideoId": "c73DKRkaQIM",
-      "streamTitle": "Iskcon Juhu Mumbai",
+      "ytVideoId": "oXJ6m4toCuQ",
+      "streamTitle": "H.H loknath Swami Maharaj Ji",
       "streamSubtitle": "",
-      "speaker": "",
-      "description": "",
-      "theme": "purple",
+      "speaker": "H.H loknath Swami Maharaj",
+      "description": "Bhosle Garden pune Hadapsar",
+      "theme": "saffron",
       "buttonText": "Watch Live ›",
       "image": "",
-      "expiresAt": "2026-12-27T08:20:14.136Z",
-      "updatedAt": "2026-12-27T06:20:14.136Z"
+      "expiresAt": "2026-12-27T16:21:57.163Z",
+      "updatedAt": "2026-12-27T13:21:57.163Z"
     }
   ]
 }
