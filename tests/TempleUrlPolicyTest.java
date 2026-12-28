@@ -16,6 +16,11 @@ public class TempleUrlPolicyTest {
             expect(TempleUrlPolicy.resolve(s)==null,"Reject live route: "+s);
         expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1").equals(TempleUrlPolicy.HOME+"darshan.html?event=katha-1"),"Existing watch route to live event");
         expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1&event=katha-2")==null,"Reject duplicate live event");
+        expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=courses").equals(TempleUrlPolicy.HOME+"courses.html"),"Course registration App Link");
+        expect(TempleUrlPolicy.isInternal("https://srisriradhakrishnachandra.online/open/content?id=courses&type=page"),"Course registration reversed parameters");
+        expect(!TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=courses&id=another"),"Reject duplicate course ID");
+        expect(!TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=courses&redirect=https://evil.test"),"Reject arbitrary redirect");
+        expect(!TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online.evil.test/open/content?type=page&id=courses"),"Reject impersonating domain");
         System.out.println(checks+" Java URL policy assertions passed");
     }
 }

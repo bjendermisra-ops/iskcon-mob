@@ -34,6 +34,17 @@ public final class TempleUrlPolicy {
                 }
                 return HOME + "darshan.html" + (event == null ? "" : "?event=" + event);
             }
+            // Registration uses the existing verified public content App Link.
+            // No user IDs or arbitrary navigation targets are accepted.
+            if ("https".equals(scheme) && ("www.srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost()) ||
+                "srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost())) &&
+                (uri.getPort() == -1 || uri.getPort() == 443) && "/open/content".equals(uri.getRawPath())) {
+                String q = uri.getRawQuery();
+                if ("type=page&id=courses".equals(q) || "id=courses&type=page".equals(q)) {
+                    if (uri.getRawFragment() != null) return null;
+                    return HOME + "courses.html";
+                }
+            }
             // Existing Android watch App Link + an explicitly validated live event.
             if ("https".equals(scheme) && ("www.srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost()) ||
                 "srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost())) &&

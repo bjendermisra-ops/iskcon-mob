@@ -223,7 +223,9 @@
             .cb-left { flex-direction: column; gap: 12px; }
             .btn-cb { width: 100%; margin-top: 10px; }
         }
-    </style>
+    @media(pointer:coarse){.temple-card{opacity:1;transform:none;transition:none;transform-style:flat}.temple-card.in-view{animation:none}.temple-card:hover{transform:none}.thumb-slide:hover img{transform:none}.grid-layout{perspective:none}}
+@media(prefers-reduced-motion:reduce){.temple-card,.temple-card.in-view{opacity:1;transform:none;animation:none}.shimmer-bg{animation:none}}
+</style>
 </head>
 
 <body>
@@ -711,9 +713,7 @@
             updateUIText();
             renderFilterChips(); 
             
-            setTimeout(() => {
-                renderTemples(); 
-            }, 600);
+            renderTemples();
 
             setupTouchGestures();
             setupSheetSwipeDown();
@@ -722,11 +722,13 @@
             
             const searchInp = document.getElementById('searchInput');
             const clearBtn = document.getElementById('clearSearchBtn');
+            let searchTimer;
             searchInp.addEventListener('input', (e) => { 
                 currentState.search = e.target.value.toLowerCase().trim(); 
                 if(currentState.search.length > 0) clearBtn.classList.add('show');
                 else clearBtn.classList.remove('show');
-                renderTemples(); 
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(renderTemples, 100);
             });
 
             // Setup FAB Scroll
@@ -734,7 +736,7 @@
                 const fab = document.getElementById('fabUp');
                 if (window.scrollY > 300) fab.classList.add('show');
                 else fab.classList.remove('show');
-            });
+            }, {passive:true});
         });
 
         function clearSearch() {
@@ -771,9 +773,30 @@
             el.classList.add('active'); renderTemples();
         }
 
+        // Blogger URLs are already WebP except one original JPEG. Keep the original for zoom.
+        function thumbnailUrl(value) {
+            try {
+                const u=new URL(value);
+                if(u.hostname==='blogger.googleusercontent.com')u.pathname=u.pathname.replace(/\/s(\d+)\//,(match,size)=>Number(size)>480?'/s480/':match);
+                return u.href;
+            } catch { return value; }
+        }
+        let imageObservers=[];
+        function attachSlides(grid){
+            grid.querySelectorAll('.thumb-scroller').forEach(scroller=>{
+                const images=[...scroller.querySelectorAll('img[data-src]')];
+                const load=img=>{if(!img.dataset.src)return;img.src=img.dataset.src;delete img.dataset.src;};
+                if('IntersectionObserver' in window){
+                    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){load(entry.target);observer.unobserve(entry.target)}}),{root:scroller,threshold:0.01});
+                    images.forEach(img=>observer.observe(img));imageObservers.push(observer);
+                } else images.forEach(img=>{img.loading='lazy';load(img)});
+            });
+        }
         function renderTemples() {
             const grid = document.getElementById('gridTarget');
             const empty = document.getElementById('emptyState');
+            imageObservers.forEach(o=>o.disconnect());imageObservers=[];
+            grid.querySelectorAll('.temple-card').forEach(card=>scrollObserver.unobserve(card));
             
             const filtered = templesData.filter(t => {
                 if (currentState.filter === 'Favorites' && !favoriteTemples.includes(t.id)) return false;
@@ -789,13 +812,13 @@
             if(filtered.length === 0) { grid.innerHTML = ''; empty.style.display = 'block'; return; } 
             else { empty.style.display = 'none'; }
 
-            grid.innerHTML = filtered.map((temple) => {
+            grid.innerHTML = filtered.map((temple,cardIndex) => {
                 const isFav = favoriteTemples.includes(temple.id);
                 
                 const thumbSlides = temple.images.map((img, i) => `
                     <div class="thumb-slide" onclick="openGallery(${temple.id}, ${i})">
                         <div class="view-overlay"><i class="fas fa-search-plus"></i></div>
-                        <img src="${img}" loading="lazy" onload="this.classList.add('img-loaded')" alt="${temple.name[currentLang]}">
+                        <img ${i===0?'src':'data-src'}="${thumbnailUrl(img)}" ${i===0&&cardIndex===0?'fetchpriority="high"':'loading="lazy"'} decoding="async" width="480" height="260" onload="this.classList.add('img-loaded')" onerror="this.onerror=null;this.src='${img}'" alt="${temple.name[currentLang]}">
                     </div>
                 `).join('');
 
@@ -832,6 +855,7 @@
                 </article>`;
             }).join('');
             
+            attachSlides(grid);
             document.querySelectorAll('.temple-card').forEach(card => scrollObserver.observe(card));
             applyRippleEffect(); 
             initTiltEffect();
@@ -880,10 +904,11 @@
             const imgEl = document.getElementById('fsImage');
             
             imgEl.classList.remove('fs-loaded');
-            setTimeout(() => { 
-                imgEl.src = temple.images[currentState.imgIndex]; 
-                imgEl.onload = () => { imgEl.classList.add('fs-loaded'); }; 
-            }, 50);
+            const original=temple.images[currentState.imgIndex];
+            imgEl.onload=()=>imgEl.classList.add('fs-loaded');
+            imgEl.onerror=()=>{imgEl.classList.add('fs-loaded');};
+            imgEl.src=original;
+            if(imgEl.complete&&imgEl.naturalWidth)imgEl.classList.add('fs-loaded');
             
             document.getElementById('fsCounter').textContent = `${currentState.imgIndex + 1} / ${temple.images.length}`;
         }
@@ -1046,7 +1071,8 @@
             setTimeout(() => toast.classList.remove('show'), 3000); 
         }
 
-        function applyRippleEffect() { document.querySelectorAll('.ripple').forEach(btn => { btn.addEventListener('click', e => { const circle = document.createElement("span"); const d = Math.max(btn.clientWidth, btn.clientHeight); circle.style.width = circle.style.height = `${d}px`; circle.style.left = `${e.clientX - btn.getBoundingClientRect().left - d/2}px`; circle.style.top = `${e.clientY - btn.getBoundingClientRect().top - d/2}px`; circle.classList.add("ripple-effect"); const old = btn.querySelector('.ripple-effect'); if(old) old.remove(); btn.appendChild(circle); }); }); }
+        function applyRippleEffect() { document.querySelectorAll('.ripple:not([data-ripple-ready])').forEach(btn => { btn.dataset.rippleReady='1';btn.addEventListener('click', e => { const circle = document.createElement("span"); const d = Math.max(btn.clientWidth, btn.clientHeight); circle.style.width = circle.style.height = `${d}px`; circle.style.left = `${e.clientX - btn.getBoundingClientRect().left - d/2}px`; circle.style.top = `${e.clientY - btn.getBoundingClientRect().top - d/2}px`; circle.classList.add("ripple-effect"); const old = btn.querySelector('.ripple-effect'); if(old) old.remove(); btn.appendChild(circle); }); }); }
     </script>
+<script defer src="./temple-public-cache.js?v=1"></script>
 </body>
 </html>
