@@ -4,7 +4,7 @@
 <script defer src="./temple-analytics.js?v=1"></script>
 
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6b102f">
 <title>आरती एवं प्रार्थनाएँ • Sri Sri Radha Krishna Chandra Mandir</title>
 <style>
@@ -88,7 +88,7 @@ input{font:inherit;-webkit-user-select:text;user-select:text}
 @media(min-width:700px){.list{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*:before{transition:none!important;animation:none!important}}
 </style>
-</head>
+<script defer src="./temple-native-ui.js?v=1"></script></head>
 <body>
 <div id="splash"><div class="om">ॐ</div><b id="spName">श्री श्री राधाकृष्ण चंद्र मंदिर</b><small>HARE KRISHNA</small></div>
 <div id="app">
@@ -397,8 +397,7 @@ let sx=0,sy=0,edge=false;
 document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;edge=sx<28&&reader.classList.contains('open')},{passive:true});
 document.addEventListener('touchend',e=>{if(!edge)return;const p=e.changedTouches[0];if(p.clientX-sx>70&&Math.abs(p.clientY-sy)<60)closeReader();edge=false},{passive:true});
 /* block pinch/double-tap zoom and context menu outside text */
-document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('contextmenu',e=>{if(!e.target.closest('.vt'))e.preventDefault()});
+
 /* optional logo */
 let logoReady=Promise.resolve();
 if(CONFIG.logoUrl){logoReady=new Promise(res=>{const im=new Image();im.alt='Logo';

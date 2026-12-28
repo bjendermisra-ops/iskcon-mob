@@ -35,6 +35,11 @@
   if (root.TempleRuntime) return;
   var script = document.currentScript;
   var endpoint = new URL('version.json', script ? script.src : location.href);
+  // Shared mobile UI behavior is versioned independently and cached by the WebView.
+  var nativeUI = document.createElement('script');
+  nativeUI.src = new URL('temple-native-ui.js?v=1', endpoint.href).href;
+  nativeUI.async = true;
+  document.head.appendChild(nativeUI);
   var bridge = root.AndroidBridge || root.AndroidInterface || root.Android;
   var busy = false, lastCheck = 0, banner, dialog;
   root.TempleRuntime = { check: check, updateFor: updateFor, openLink: openLink };
