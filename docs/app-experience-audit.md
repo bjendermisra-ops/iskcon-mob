@@ -7,6 +7,7 @@ Scope: source-level review of all 50 root HTML documents in iskcon-mob; donation
 - Shared native UX: mobile/WebView long-press context menu and ordinary content selection suppressed; editable controls, explicit copy/share, media and pinch gestures retained. This is not DRM or a security boundary.
 - Existing shared runtime loads the native UX helper; standalone user screens load it directly. Administrative/test pages and redirect-only donation entry are intentionally untouched.
 - Donation website: general seva prominently available; amount presets only select, checkout requires an explicit Pay action. Category selections direct visitors to the form. Existing Razorpay/server validation, receipt and payment status flow remain intact.
+- Daily darshan and gallery: show cards progressively; prioritize first visible images, lazy load remaining images and avoid re-rendering identical live snapshots. Public update manifest reused for 30 seconds between navigations; explicit connection recovery bypasses cache.
 - Prior release already included course ordering, share routing, public temple image lazy loading/caching.
 
 ## Source review

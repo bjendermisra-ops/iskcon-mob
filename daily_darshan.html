@@ -187,9 +187,13 @@ const q = query(collection(db, "iskcon_images"), orderBy("timestamp", "desc"));
 onSnapshot(q, snapshot => {
   const fetched = [];
   snapshot.forEach(doc => fetched.push({...doc.data(),shareId:doc.id}));
-  allDarshanData = fetched;
-  try { localStorage.setItem(CACHE_KEY, JSON.stringify(allDarshanData)); } catch(e) {}
-  buildAndRenderList(true);
+  // Identical realtime snapshots must not destroy loaded cards or reset scrolling.
+  const next = JSON.stringify(fetched);
+  if (JSON.stringify(allDarshanData) !== next) {
+    allDarshanData = fetched;
+    try { localStorage.setItem(CACHE_KEY, next); } catch(e) {}
+    buildAndRenderList(true);
+  } else { checkAndHideLoader(true); }
   openSharedDarshan(!snapshot.metadata.fromCache);
   if(viewerOpen&&currentImage&&!currentImage.shareId){const matches=fetched.filter(x=>x.imageUrl===currentImage.url);if(matches.length===1){viewerItems[cur]={...viewerItems[cur],shareId:matches[0].shareId};updateActions(viewerItems[cur])}}
 }, err => { console.error('Gallery load error', err); checkAndHideLoader(true); if(!openSharedDarshan(false)&&sharedDarshanId&&!sharedDarshanConsumed)showSharedNotice("Unable to load this darshan. Check your connection."); });
@@ -268,9 +272,9 @@ function renderNextChunk() {
 
     const img = document.createElement('img');
     img.alt = 'Darshan';
-    img.loading = isInitialLoad ? 'eager' : 'lazy';
+    img.loading = renderIndex === 0 && chunk.indexOf(item) < 4 ? 'eager' : 'lazy';
+    img.decoding = 'async';
     img.draggable = false;
-    img.src = data.imageUrl;
 
     const cap = document.createElement('div');
     cap.className = 'caption-overlay';
@@ -290,16 +294,18 @@ function renderNextChunk() {
       img.onload = () => card.classList.add('loaded');
       img.onerror = () => card.classList.add('loaded');
     }
+    img.src = data.imageUrl;
   });
 
   galleryContainer.insertBefore(fragment, scrollTrigger);
   renderIndex += CHUNK_SIZE;
 
-  if (isInitialLoad && imagesToLoadForFirstBatch === 0) checkAndHideLoader(true);
-  if (isInitialLoad && !loaderFallbackTimeout) loaderFallbackTimeout = setTimeout(() => checkAndHideLoader(true), 6000);
+  // Show progressively loaded gallery cards; do not wait for every image.
+  if (isInitialLoad) checkAndHideLoader(true);
 }
 
 function checkAndHideLoader(force = false) {
+  if (!isInitialLoad) return;
   if (force || imagesLoadedForFirstBatch >= imagesToLoadForFirstBatch) {
     isInitialLoad = false;
     const loader = document.getElementById('super-loader');

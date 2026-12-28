@@ -98,9 +98,24 @@
       }
     });
   }
+  // Only the public, non-personal version manifest may be reused across navigations.
+  var manifestKey = 'temple-version-v1:' + endpoint.href;
+  function readManifest() {
+    try { var item = JSON.parse(sessionStorage.getItem(manifestKey));
+      if (item && item.at <= Date.now() && Date.now()-item.at < 30000 && Number.isSafeInteger(item.data && item.data.latestVersionCode)) return item.data;
+    } catch (_) {}
+    return null;
+  }
+  function applyManifest(data) {
+    showStatus('');
+    var installed = 0;
+    try { if (bridge && typeof bridge.getAppVersionCode === 'function') installed = Number(bridge.getAppVersionCode()); } catch (_) {}
+    var update = updateFor(data, installed); if (update) offer(update);
+  }
   async function check(force) {
     if (!banner || busy || document.hidden || (!force && Date.now() - lastCheck < 30000)) return;
     if (!navigator.onLine) { showStatus('No internet connection · इंटरनेट कनेक्शन जाँचें'); return; }
+    if (!force) { var cached = readManifest(); if (cached) { lastCheck=Date.now(); applyManifest(cached); return; } }
     busy = true; lastCheck = Date.now();
     var controller = typeof AbortController === 'function' ? new AbortController() : null, timer;
     try {
@@ -115,10 +130,10 @@
       ]);
       if (!response.ok) { showStatus('Update service unavailable. Your current page is still open.'); return; }
       var data = await response.json();
-      showStatus('');
-      var installed = 0;
-      try { if (bridge && typeof bridge.getAppVersionCode === 'function') installed = Number(bridge.getAppVersionCode()); } catch (_) {}
-      var update = updateFor(data, installed); if (update) offer(update);
+      if (Number.isSafeInteger(data && data.latestVersionCode)) {
+        try { sessionStorage.setItem(manifestKey, JSON.stringify({at:Date.now(),data:data})); } catch (_) {}
+      }
+      applyManifest(data);
     } catch (_) {
       showStatus(!navigator.onLine || nativeOffline()
         ? 'No working internet connection · Wi-Fi / mobile data जाँचें'
@@ -165,7 +180,7 @@
     root.addEventListener('pageshow', function () { check(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
     setInterval(function () { check(false); }, 60000);
-    check(true);
+    check(false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })(typeof window === 'undefined' ? globalThis : window);

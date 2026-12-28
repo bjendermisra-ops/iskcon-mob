@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../temple-runtime.js'), 'utf8');
-async function boot({installed=12, online=true, status=200, manifest, fail=false, native=false, noAbort=false}={}) {
+async function boot({installed=12, online=true, status=200, manifest, fail=false, native=false, noAbort=false, cachedManifest=null}={}) {
   const elements=[], events={}, requests=[], launches=[];
   function el(tag) {
     const e={tag,children:[],hidden:false,textContent:'',classList:{add(){}},setAttribute(){},
@@ -17,7 +17,7 @@ async function boot({installed=12, online=true, status=200, manifest, fail=false
   const window={addEventListener(name,fn){events[name]=fn},
     AndroidBridge:installed ? {getAppVersionCode(){return installed}, isInternetValidated(){return native},openExternal(url){launches.push(url)}} : undefined};
   const context={window,document,navigator:{onLine:online},location:{href:'https://example.test/iskcon-mob/dev.html'},
-    URL,AbortController:noAbort ? undefined : AbortController,setTimeout,clearTimeout,setInterval(){},sessionStorage:{getItem(){return null},setItem(){}},
+    URL,AbortController:noAbort ? undefined : AbortController,setTimeout,clearTimeout,setInterval(){},sessionStorage:{getItem(){return cachedManifest?JSON.stringify(cachedManifest):null},setItem(){}},
     async fetch(url){requests.push(url);if(fail)throw Error('network');return {ok:status===200,status,async json(){return manifest || {latestVersionCode:13,updateUrl:'https://play.google.com/store/apps/details?id=test'}}}}};
   vm.runInNewContext(source,context);await new Promise(resolve=>setImmediate(resolve));
   return {elements,requests,events,context,launches,byId(id){return elements.find(e=>e.id===id)}};
@@ -68,3 +68,6 @@ test('internal blank-target link stays in same WebView',async()=>{
 test('older WebView without AbortController still checks updates',async()=>{
  const b=await boot({noAbort:true});assert.ok(b.byId('temple-update'));
 });
+
+test('fresh public version manifest avoids a repeat request on page navigation; forced network recovery revalidates',async()=>{const data={latestVersionCode:13,updateUrl:'https://play.google.com/store/apps/details?id=test'};const b=await boot({cachedManifest:{at:Date.now(),data}});assert.equal(b.requests.length,0);assert.ok(b.byId('temple-update'));b.events.online();await new Promise(resolve=>setImmediate(resolve));assert.equal(b.requests.length,1);});
+test('expired manifest is fetched again',async()=>{const b=await boot({cachedManifest:{at:Date.now()-31000,data:{latestVersionCode:13,updateUrl:'https://play.google.com/store/apps/details?id=test'}}});assert.equal(b.requests.length,1);});

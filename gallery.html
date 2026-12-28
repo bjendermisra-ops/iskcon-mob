@@ -167,7 +167,7 @@
         allDarshanData=staticImages.slice();
         if (cachedData) {
             try {
-                allDarshanData = JSON.parse(cachedData);
+                const parsed=JSON.parse(cachedData);if(Array.isArray(parsed))allDarshanData=parsed;
                 buildAndRenderList(true);
             } catch(e) { console.error("Cache parsing error", e); }
         }
@@ -179,10 +179,12 @@
             let fetchedData = [];
             snapshot.forEach(doc => fetchedData.push(doc.data()));
             
-            allDarshanData = [...fetchedData, ...staticImages];
-            localStorage.setItem('iskcon_darshan_cache_v2', JSON.stringify(allDarshanData));
-            
-            buildAndRenderList(true); // Re-render with fresh data
+            const merged = [...fetchedData, ...staticImages], next=JSON.stringify(merged);
+            if(JSON.stringify(allDarshanData)!==next){
+                allDarshanData=merged;
+                try { localStorage.setItem('iskcon_darshan_cache_v2',next); } catch(_) {}
+                buildAndRenderList(true);
+            } else checkAndHideLoader(true);
         },()=>{if(!allDarshanData.length)allDarshanData=staticImages.slice();buildAndRenderList(true);});
 
         // Step 1: Filter & Group Data
@@ -202,6 +204,7 @@
             });
 
             if (filtered.length === 0) { 
+                flattenedList=[];
                 emptyState.style.display = 'block'; 
                 checkAndHideLoader(true);
                 return; 
@@ -257,7 +260,7 @@
                     a.dataset.title=title||'Darshan';
                     
                     const mark=document.createElement('div');mark.className='watermark-overlay';mark.textContent='RADHA KRISHNA CHANDRA MANDIR';
-                    const img=document.createElement('img');img.src=a.href;img.alt=title||'Darshan';img.loading=isInitialLoad?'eager':'lazy';
+                    const img=document.createElement('img');img.alt=title||'Darshan';img.loading=renderIndex===0&&chunk.indexOf(item)<4?'eager':'lazy';img.decoding='async';
                     const overlay=document.createElement('div');overlay.className='caption-overlay';const span=document.createElement('span');span.className='cap-title';span.textContent=title||'Darshan';overlay.append(span);a.append(mark,img,overlay);
                     fragment.appendChild(a);
 
@@ -268,7 +271,9 @@
                         imgEl.onerror = () => { a.classList.add('loaded'); imagesLoadedForFirstBatch++; checkAndHideLoader(); };
                     } else {
                         imgEl.onload = () => a.classList.add('loaded');
+                        imgEl.onerror = () => a.classList.add('loaded');
                     }
+                    imgEl.src=a.href;
                 }
             });
 
@@ -278,17 +283,13 @@
             try { lightbox.destroy(); } catch(e){}
             lightbox.init();
 
-            if (isInitialLoad && imagesToLoadForFirstBatch === 0) {
-                checkAndHideLoader(true);
-            }
-            
-            if(isInitialLoad && !loaderFallbackTimeout) {
-                loaderFallbackTimeout = setTimeout(() => checkAndHideLoader(true), 6000);
-            }
+            // Reveal the gallery immediately and let visible photos load progressively.
+            if(isInitialLoad)checkAndHideLoader(true);
         }
 
         // Loader Verification
         function checkAndHideLoader(force = false) {
+            if (!isInitialLoad) return;
             if (force || imagesLoadedForFirstBatch >= imagesToLoadForFirstBatch) {
                 isInitialLoad = false;
                 const loader = document.getElementById('super-loader');
