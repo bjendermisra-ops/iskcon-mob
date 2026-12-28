@@ -2,27 +2,27 @@
   "source": "managed",
   "isLive": true,
   "mode": "youtube",
-  "ytVideoId": "oXJ6m4toCuQ",
-  "streamTitle": "H.H loknath Swami Maharaj Ji",
+  "ytVideoId": "ZnERjljupls",
+  "streamTitle": "Bhagvad Katha",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": "2026-12-27T16:21:57.163Z",
-  "updatedAt": "2026-12-27T13:21:57.163Z",
+  "expiresAt": "2026-12-28T16:44:21.760Z",
+  "updatedAt": "2026-12-28T13:44:21.760Z",
   "events": [
     {
-      "id": "b6fceaf1-f558-4e1e-93aa-a7197ba7cb39",
+      "id": "d397ff20-34bd-4c62-8ee9-2577d9caf1bd",
       "category": "katha",
       "isLive": true,
       "mode": "youtube",
-      "ytVideoId": "oXJ6m4toCuQ",
-      "streamTitle": "H.H loknath Swami Maharaj Ji",
+      "ytVideoId": "ZnERjljupls",
+      "streamTitle": "Bhagvad Katha",
       "streamSubtitle": "",
       "speaker": "H.H loknath Swami Maharaj",
-      "description": "Bhosle Garden pune Hadapsar",
-      "theme": "saffron",
+      "description": "",
+      "theme": "teal",
       "buttonText": "Watch Live ›",
       "image": "",
-      "expiresAt": "2026-12-27T16:21:57.163Z",
-      "updatedAt": "2026-12-27T13:21:57.163Z"
+      "expiresAt": "2026-12-28T16:44:21.760Z",
+      "updatedAt": "2026-12-28T13:44:21.760Z"
     }
   ]
 }
