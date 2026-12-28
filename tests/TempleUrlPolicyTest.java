@@ -16,6 +16,8 @@ public class TempleUrlPolicyTest {
             expect(TempleUrlPolicy.resolve(s)==null,"Reject live route: "+s);
         expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1").equals(TempleUrlPolicy.HOME+"darshan.html?event=katha-1"),"Existing watch route to live event");
         expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/bhakti/watch?v=abcdefghijk&event=katha-1&event=katha-2")==null,"Reject duplicate live event");
+        expect((TempleUrlPolicy.HOME+"katha.html").equals(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=katha")),"Katha invitation");
+        expect(!TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=katha&id=other"),"Duplicate Katha ID");
         expect(TempleUrlPolicy.resolve("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=courses").equals(TempleUrlPolicy.HOME+"courses.html"),"Course registration App Link");
         expect(TempleUrlPolicy.isInternal("https://srisriradhakrishnachandra.online/open/content?id=courses&type=page"),"Course registration reversed parameters");
         expect(!TempleUrlPolicy.isInternal("https://www.srisriradhakrishnachandra.online/open/content?type=page&id=courses&id=another"),"Reject duplicate course ID");

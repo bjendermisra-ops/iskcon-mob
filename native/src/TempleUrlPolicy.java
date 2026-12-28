@@ -40,6 +40,9 @@ public final class TempleUrlPolicy {
                 "srisriradhakrishnachandra.online".equalsIgnoreCase(uri.getHost())) &&
                 (uri.getPort() == -1 || uri.getPort() == 443) && "/open/content".equals(uri.getRawPath())) {
                 String q = uri.getRawQuery();
+                if ("type=page&id=katha".equals(q) || "id=katha&type=page".equals(q)) {
+                    return uri.getRawFragment() == null ? HOME + "katha.html" : null;
+                }
                 if ("type=page&id=courses".equals(q) || "id=courses&type=page".equals(q)) {
                     if (uri.getRawFragment() != null) return null;
                     return HOME + "courses.html";

@@ -138,7 +138,7 @@ route.onclick=e=>{
 };
 const address=document.querySelector('address').textContent;
 const invite=[t('हरे कृष्ण! सपरिवार आमंत्रित हैं।','Hare Krishna! You and your family are invited.','हरे कृष्ण! आपल्याला सहकुटुंब आमंत्रण आहे.'),
- $('title').innerText.replace(/\n/g,' '),$('speaker').textContent,$('dates').textContent,$('time').textContent,address,route.href,'https://iskcon-mob.vercel.app/katha.html'].join('\n');
+ $('title').innerText.replace(/\n/g,' '),$('speaker').textContent,$('dates').textContent,$('time').textContent,address,'https://www.srisriradhakrishnachandra.online/open/content?type=page&id=katha',route.href].join('\n');
 let timer;
 async function copy(value){
  try{
@@ -152,6 +152,7 @@ async function copy(value){
 }
 $('copy').onclick=()=>copy(address);
 $('share').onclick=$('invite').onclick=async()=>{
+ try{const bridge=window.AndroidBridge||window.AndroidInterface;if(bridge&&typeof bridge.shareText==='function'){bridge.shareText(invite);return}}catch{}
  try{await navigator.share({text:invite})}catch(e){if(e.name!=='AbortError')copy(invite)}
 };
 const first=Date.parse('2026-12-25T00:00:00+05:30'),day=86400000;
