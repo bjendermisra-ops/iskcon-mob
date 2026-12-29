@@ -2,27 +2,27 @@
   "source": "managed",
   "isLive": true,
   "mode": "youtube",
-  "ytVideoId": "ZnERjljupls",
+  "ytVideoId": "xhM74s1PBn4",
   "streamTitle": "Bhagvad Katha",
   "streamSubtitle": "Sri Sri Radha Krishna Chandra Temple",
-  "expiresAt": "2026-12-28T16:44:21.760Z",
-  "updatedAt": "2026-12-28T13:44:21.760Z",
+  "expiresAt": "2026-12-29T18:00:14.002Z",
+  "updatedAt": "2026-12-29T16:00:14.002Z",
   "events": [
     {
-      "id": "d397ff20-34bd-4c62-8ee9-2577d9caf1bd",
+      "id": "9e9e92d0-6949-4fe4-940c-ba30d68b0c80",
       "category": "katha",
       "isLive": true,
       "mode": "youtube",
-      "ytVideoId": "ZnERjljupls",
+      "ytVideoId": "xhM74s1PBn4",
       "streamTitle": "Bhagvad Katha",
       "streamSubtitle": "",
       "speaker": "H.H loknath Swami Maharaj",
       "description": "",
-      "theme": "teal",
+      "theme": "red",
       "buttonText": "Watch Live ›",
       "image": "",
-      "expiresAt": "2026-12-28T16:44:21.760Z",
-      "updatedAt": "2026-12-28T13:44:21.760Z"
+      "expiresAt": "2026-12-29T18:00:14.002Z",
+      "updatedAt": "2026-12-29T16:00:14.002Z"
     }
   ]
 }
