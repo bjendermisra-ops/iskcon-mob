@@ -176,7 +176,7 @@ function render(top=true){
  if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
  html+='</div>';
  if(!day){
-  html+='<h2>'+tr('Hindi captions · No audio|हिन्दी में पढ़ें · बिना आवाज़|हिंदी मजकूर · आवाज नाही')+'</h2><video id="movie" controls playsinline preload="none" poster="'+art[0]+'" src="media/guide/bhakti-hi-v1.mp4"></video>';
+  html+='<h2>'+tr('Hindi video guide · 1:31|हिन्दी में सुनें और सीखें · 1:31|हिंदीत ऐका आणि शिका · 1:31')+'</h2><video id="movie" controls playsinline preload="none" poster="'+art[0]+'" src="media/guide/bhakti-voice-v1.mp4"></video>';
   html+='<select id="chapter" class="row" aria-label="'+tr('Video chapters|वीडियो के भाग|व्हिडिओचे भाग')+'"><option value="">'+tr('Jump to a lesson|वीडियो में पाठ चुनें|व्हिडिओतील धडा निवडा')+'</option>'+lessons.map((l,i)=>'<option value="'+[0,9,18,29,39,48,81][i]+'">'+(i+1)+' · '+tr(l[0])+'</option>').join('')+'</select>';
   html+='<h2>'+tr('Your lessons|आपके पाठ|तुमचे धडे')+'</h2>'+lessons.map((l,i)=>row(i+1,l)).join('');
  }else{
@@ -233,4 +233,3 @@ window.TempleApplySettings=(l,t)=>{
 render();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./temple-public-sw.js').catch(()=>{});
 </script></body></html>
-
