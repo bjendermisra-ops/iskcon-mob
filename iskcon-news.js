@@ -89,7 +89,14 @@ async function online(raw,locale){
   return data.responseData.translatedText;
  }finally{clearTimeout(timeout)}
 }
+const terms=new Map([
+ ['gita','गीता'],['gītā','गीता'],['bhagavad-gita','भगवद्गीता'],['bhagavad-gītā','भगवद्गीता'],
+ ['bhagavad gita','भगवद्गीता'],['krishna','कृष्ण'],['kṛṣṇa','कृष्ण'],['iskcon','इस्कॉन'],
+ ['hare krishna','हरे कृष्ण'],['srila prabhupada','श्रील प्रभुपाद'],['śrīla prabhupāda','श्रील प्रभुपाद']
+]);
 function translated(raw,locale){
+ const term=terms.get(raw.toLowerCase());
+ if(term)return Promise.resolve(term);
  const key='news.tr2.'+locale+':'+raw;
  if(pending.has(key))return pending.get(key);
  const task=(async()=>{
@@ -165,7 +172,7 @@ async function localize(root,notice){
  }
  await Promise.all([worker(),worker()]);
  if(!current())return;
- notice.textContent=failed?labels[5]:labels[4];
+ notice.textContent=failed?labels[4]+' '+labels[5]:labels[4];
  if(failed){
   const again=element('button',retry);
   again.onclick=()=>{quotaReached=false;switchLanguage(locale)};
