@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src https://iskconnews.org; connect-src 'self' https://iskcon-mob.vercel.app https://iskconnews.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<title>ISKCON News</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fffaf1;--ink:#152f32;--muted:#536564;--line:#dbdfd9;--accent:#04635d}
+.dark{--paper:#101f22;--ink:#fff7e6;--muted:#b3cbc6;--line:#344b4e;--accent:#78dfcb;color-scheme:dark}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+header{position:sticky;top:0;background:#093e40;color:white;z-index:2;border-bottom:3px solid #edbd69;padding-top:env(safe-area-inset-top)}
+nav,main{max-width:720px;margin:auto}
+nav{display:flex;align-items:center;justify-content:space-between;padding:10px 12px}
+h1{font:700 23px Georgia,serif;margin:0}
+button,input{color:inherit;font:inherit;border:0;background:none;min-height:46px}
+button{cursor:pointer;padding:0}
+nav button{font-size:25px;width:46px;border-radius:50%;background:#ffffff13;color:#ffda95}
+main{padding:18px 17px calc(48px + env(safe-area-inset-bottom))}
+input{width:100%;padding:10px 16px;border:1px solid var(--line);border-radius:25px}
+input::placeholder,small,#status{color:var(--muted)}
+#status{text-align:center;font-size:14px;margin:12px auto}
+.story{display:flex;align-items:center;width:100%;text-align:left;padding:17px 0;gap:14px;border-bottom:1px solid var(--line)}
+.story img{width:29%;aspect-ratio:1;object-fit:cover;border-radius:13px}
+strong{display:block;font:700 18px/1.28 Georgia,serif}
+small{display:block;margin-top:8px;font-size:12px;letter-spacing:.25px}
+.story:first-child{display:block;border-radius:20px;background:linear-gradient(135deg,#075b59,#062b35);overflow:hidden;color:white;padding:0;box-shadow:0 6px 16px #052f361a}
+.story:first-child img{display:block;width:100%;aspect-ratio:1.85;border-radius:0}
+.story:first-child span{display:block;padding:18px}
+.story:first-child strong{font-size:clamp(23px,5vw,32px)}
+.story:first-child small{color:#ffda95}
+.story:active{opacity:.78}
+#more:not([hidden]){display:block}
+article{font:19px/1.75 Georgia,serif}
+article h2{font-size:clamp(28px,6vw,40px);line-height:1.14;margin:10px 0 14px}
+article h3{line-height:1.3}
+article small,article figcaption{font:14px/1.5 system-ui;color:var(--accent);margin-bottom:16px}
+article img{width:100%;border-radius:14px;display:block;margin:16px 0 8px}
+#stories:empty.busy{height:340px;border-radius:18px;background:linear-gradient(120deg,var(--line),transparent,var(--line));background-size:250%}
+@media(prefers-reduced-motion:no-preference){.busy{animation:wave 1.4s infinite alternate}article{animation:enter .22s ease-out}}
+@keyframes wave{to{background-position:100%}}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}}
+article a{color:var(--accent)}article iframe{width:100%;aspect-ratio:16/9;border:0}article table{display:block;overflow:auto}article button,#more{color:white;background:#095652;border-radius:25px;padding:12px 20px;margin:16px auto}article:focus{outline:none}
+</style>
+<script defer src="iskcon-news.js"></script>
+</head>
+<body>
+<header><nav><button id="back">←</button><h1>ISKCON News</h1><button id="refresh">↻</button></nav></header>
+<main>
+<section id="feed">
+<input type="search" id="search" maxlength="90">
+<div id="status" role="status"></div>
+<div id="stories" class="busy" lang="en"></div>
+<button id="more" hidden></button>
+</section>
+<article hidden lang="en" tabindex="-1"></article>
+</main>
+</body></html>

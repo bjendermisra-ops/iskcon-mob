@@ -534,7 +534,8 @@ window.templeOpenExternal = function(url) {
         <!-- Menu Navigation Links -->
         <div class="menu-list mt-3">
             <a href="index.html" class="menu-item"><i class="fas fa-home"></i> <span data-key="home">Home</span></a>
-            <a href="daily_darshan.html" class="menu-item"><i class="fas fa-images" style="color: #FF9933;"></i> <span data-key="daily_darshan_menu">Daily Darshan & Seva</span></a>
+            <a href="news.html" class="menu-item"><i class="fas fa-newspaper" style="color:#128079"></i> <span id="newsMenu">ISKCON News</span></a>
+        <a href="daily_darshan.html" class="menu-item"><i class="fas fa-images" style="color: #FF9933;"></i> <span data-key="daily_darshan_menu">Daily Darshan & Seva</span></a>
             
             <a href="courses.html" class="menu-item"><i class="fas fa-book-open-reader" style="color:#00897B;"></i> <span id="ccMenu">Gita Course Registration</span></a>
 <!--WS:START--><a href="stickers.html" class="menu-item" data-ws><i class="fab fa-whatsapp" style="color:#25D366;"></i> <span id="wsM">WhatsApp Stickers</span><span class="ws-new" id="wsMb">NEW</span></a><!--WS:END-->
@@ -706,6 +707,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     </div>
 </a>
 
+<style>
+#newsCard{display:flex;align-items:center;gap:13px;margin:0 15px 13px;padding:17px 15px;color:#fff!important;border-radius:20px;background:radial-gradient(circle at 92% 110%,#218880 0 21%,transparent 21.5%),linear-gradient(115deg,#073438,#09635f);box-shadow:0 5px 14px #07343826;text-decoration:none;transition:transform .18s}
+#newsCard svg{width:46px;flex:none;color:#ffda8e}
+#newsCard strong{display:block;font-size:19px;color:white;line-height:1.35}
+#newsCard small{display:block;font-size:13px;color:#dcfffa;margin-top:3px}
+#newsCard b{margin-left:auto;flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#ffdf9d;color:#063637;font-size:20px}
+@media(prefers-reduced-motion:no-preference){#newsCard:active{transform:scale(.98)}}
+</style>
+<a id="newsCard" href="news.html">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h7v24a3.5 3.5 0 0 1-7 0ZM8 40.5h31q5 0 5-5V6H11v7M17 13h21M17 20h9v8h-9zM31 20h7m-7 7h7m-21 7h21"/></svg>
+<span><strong id="newsTitle">ISKCON News</strong><small id="newsSubtitle">Read the latest stories</small></span><b aria-hidden="true">→</b>
+</a>
+<script>
+(function(){
+ function labelNews(){
+ const labels={hi:['इस्कॉन समाचार','ताज़ा खबरें पढ़ें'],mr:['इस्कॉन बातम्या','ताज्या बातम्या वाचा']};
+ const [title,sub]=labels[document.documentElement.lang]||['ISKCON News','Read the latest stories'];
+ for(const id of ['newsMenu','newsTitle'])document.getElementById(id).textContent=title;
+ document.getElementById('newsSubtitle').textContent=sub;
+ }
+ window.addEventListener('temple-language-change',labelNews);
+ window.addEventListener('DOMContentLoaded',labelNews);
+})();
+</script>
 <a href="courses.html" class="course-entry" id="coursesCard">
   <div class="course-entry-main"><span class="course-entry-icon" aria-hidden="true"><i class="fas fa-book-open-reader"></i></span><div class="course-entry-copy"><span id="ccBadge" class="course-entry-badge">LEVEL 1</span><h2 id="ccTitle">Bhagavad Gita Course</h2><p id="ccSub">Courses &amp; training · Begin with Level 1</p></div></div>
   <span class="course-entry-action"><span id="ccBtn">View &amp; register</span><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
