@@ -3,7 +3,42 @@
 <head>
 <script defer src="./temple-analytics.js?v=31"></script>
 
-<style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}</style>
+<script>
+(function(){
+ const root=document.documentElement;
+ let fallback='light';
+ const get=()=>{try{return localStorage.getItem('theme')||fallback}catch{return fallback}};
+ function apply(value){
+  const dark=value==='dark', mode=dark?'dark':'light';
+  root.dataset.theme=mode;
+  root.style.colorScheme=mode;
+  if(!document.body)return;
+  document.body.dataset.theme=mode;
+  document.body.classList.toggle('dark-mode',dark);
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=dark?'#24191e':'#fff8ee';
+  const lang=root.lang;
+  const label=dark?(lang==='hi'?'दिन मोड':lang==='mr'?'दिवस मोड':'Use light mode'):(lang==='hi'?'रात मोड':lang==='mr'?'रात्र मोड':'Use dark mode');
+  document.querySelectorAll('#headerThemeBtn,#guideTheme,#modeMenu').forEach(b=>{
+   b.setAttribute('aria-label',label);b.title=label;
+   const icon=b.querySelector('i');if(icon)icon.className=dark?'fas fa-sun':'fas fa-moon';
+   const text=b.querySelector('span');if(text)text.textContent=label;
+   if(b.id==='guideTheme')b.textContent=dark?'☀':'☾';
+  });
+ }
+ window.applyTempleMode=apply;window.syncTempleMode=()=>apply(get());
+ window.toggleTheme=()=>{
+  fallback=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',fallback)}catch{}
+  apply(fallback);
+ };
+ apply(get());
+ addEventListener('pageshow',window.syncTempleMode);
+ addEventListener('storage',e=>{if(e.key==='theme')window.syncTempleMode()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.syncTempleMode()});
+ document.addEventListener('DOMContentLoaded',window.syncTempleMode);
+})();
+</script>
 <script defer src="temple-runtime.js?v=15-native-ui"></script>
 <script src="temple-live-language.js?v=1"></script>
 <script>
@@ -486,8 +521,27 @@ window.templeOpenExternal = function(url) {
 .course-entry-main{display:flex;align-items:center;gap:12px}.course-entry-icon{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:16px;background:#ffffff18;color:#ffe4a0;font-size:24px}.course-entry-copy{min-width:0}.course-entry-badge{display:inline-block;color:#ffe0a0;font-size:11px;font-weight:800;letter-spacing:.55px}.course-entry h2{font-family:inherit;font-size:clamp(19px,5vw,24px);font-weight:800;color:inherit;margin:2px 0;line-height:1.25}.course-entry p{margin:0;color:#f6dfdc;font-size:12px;line-height:1.4}.course-entry-action{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:8px 14px;margin-top:12px;background:#fff1ce;color:#68192d;border-radius:12px;font-size:14px;font-weight:800}.course-entry:active{opacity:.88}.course-entry:focus-visible{outline:3px solid #bc8226;outline-offset:3px}
 .mini-row{grid-template-columns:1fr}.mini-row .mc.w{min-height:55px;flex-direction:row;justify-content:flex-start;padding:12px 16px;gap:10px;text-align:left}.mini-row .mc.w h4{font-size:14px}.mini-row .mc.w .bd{display:none}.mini-row .mc.w>i{font-size:21px}
 .app-end{margin:18px 15px 22px;padding:18px 12px;background:#fff8ed;color:#5c3222;border:1px solid #e9d9c3;border-radius:19px;text-align:center}.app-end-mantra{font-size:14px;line-height:1.6;font-weight:600;margin:0 0 15px;color:inherit}.app-end-social{display:flex;justify-content:center;gap:12px;margin:0 0 10px}.app-end-social .f-icon{width:42px!important;height:42px!important;font-size:19px!important;margin:0!important}.app-end-links{display:grid;grid-template-columns:1fr 1fr;gap:4px}.app-end-links a{display:grid;place-items:center;min-height:44px;padding:6px;color:inherit;font-size:13px;font-weight:650;text-decoration:none;border-radius:10px;background:#f2e6d4}.app-end-credit{display:block;margin-top:11px;padding:8px 4px;font-size:12px;color:inherit;text-decoration:none}.app-end-credit .dev-name{font-size:inherit;color:inherit;font-family:inherit}body.dark-mode .app-end{background:#28211e;color:#f2d8be;border-color:#594535}body.dark-mode .app-end-links a{background:#3b2b25}
-</style><style>.app-end .sevak-signature{position:relative;display:grid;gap:6px;margin:15px 0 0;padding:18px 21px;border:1px solid #d2a35c;border-radius:15px;background:radial-gradient(ellipse at top,#92334a,transparent 80%),#490f23;color:#ffe3a7;text-decoration:none;box-shadow:inset 0 0 0 4px #540f26,inset 0 0 0 5px #eec27a55}.sevak-signature small{font:600 10px/1.5 system-ui;letter-spacing:1.3px;text-transform:uppercase}.sevak-signature strong{font:700 clamp(19px,5.5vw,27px)/1.22 Georgia,serif;color:#fff6db}.sevak-signature span{font-size:12px;letter-spacing:1px}.sevak-signature i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:24px Georgia}.sevak-signature:active{opacity:.9}</style></head>
-<body>
+</style><style>.app-end .sevak-signature{position:relative;display:grid;gap:6px;margin:15px 0 0;padding:18px 21px;border:1px solid #d2a35c;border-radius:15px;background:radial-gradient(ellipse at top,#92334a,transparent 80%),#490f23;color:#ffe3a7;text-decoration:none;box-shadow:inset 0 0 0 4px #540f26,inset 0 0 0 5px #eec27a55}.sevak-signature small{font:600 10px/1.5 system-ui;letter-spacing:1.3px;text-transform:uppercase}.sevak-signature strong{font:700 clamp(19px,5.5vw,27px)/1.22 Georgia,serif;color:#fff6db}.sevak-signature span{font-size:12px;letter-spacing:1px}.sevak-signature i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font:24px Georgia}.sevak-signature:active{opacity:.9}</style><style>
+html[data-theme]{background:var(--bg-color)}
+html[data-theme=light]{--bg-color:#fff9f0}
+html[data-theme=dark] .navbar{background:#351e29;animation:none}
+html[data-theme=dark] .offcanvas{--bs-offcanvas-bg:var(--card-bg);--bs-offcanvas-color:var(--text-color);background:var(--card-bg);color:var(--text-color)}
+html[data-theme=dark] .btn-close{filter:invert(1)}
+html[data-theme=dark] .feature-card{background-color:var(--card-bg)!important;color:var(--text-color)!important}
+#modeMenu{width:100%;color:var(--text-color)}
+#headerThemeBtn{width:44px;height:44px;touch-action:manipulation}
+#firstSteps{display:flex;align-items:center;gap:13px;margin:12px 15px 0;padding:13px 16px;background:linear-gradient(110deg,#fff1d7,#ffdfbf);border:1px solid #f0c797;border-radius:19px;color:#771634;box-shadow:0 5px 14px #732b1812;text-decoration:none;touch-action:manipulation}
+#firstSteps svg{flex:none;color:#b54a13}
+#firstSteps strong,#firstSteps small{display:block;line-height:1.4}
+#firstSteps strong{font-size:19px;font-weight:750}
+#firstSteps small{font-size:13px;margin-top:2px}
+#firstSteps b{margin-left:auto;border-radius:50%;background:#771634;color:#fff;width:34px;height:34px;flex:none;display:grid;place-items:center;font-size:21px}
+[data-theme=dark] #firstSteps{background:linear-gradient(120deg,#401d2c,#291d20);border-color:#704035;color:#ffe3bf}
+[data-theme=dark] #firstSteps svg{color:#ffb469}
+@media(prefers-reduced-motion:no-preference){#firstSteps{transition:transform .16s ease}#firstSteps:active{transform:scale(.975)}}
+@media(prefers-reduced-motion:reduce){.navbar,.ticker-span,.mantra-ticker *,#app-splash{animation:none!important;transition:none!important}}
+</style></head>
+<body><script>syncTempleMode()</script>
 
 <!-- Ultra-Fast Loading Splash Screen -->
 <div id="app-splash">
@@ -534,6 +588,7 @@ window.templeOpenExternal = function(url) {
         <!-- Menu Navigation Links -->
         <div class="menu-list mt-3">
             <a href="index.html" class="menu-item"><i class="fas fa-home"></i> <span data-key="home">Home</span></a>
+            <a href="guide.html" class="menu-item"><i class="fas fa-seedling"></i><span id="guideMenu">New to ISKCON?</span></a>
             <a href="news.html" class="menu-item"><i class="fas fa-newspaper" style="color:#128079"></i> <span id="newsMenu">ISKCON News</span></a>
         <a href="daily_darshan.html" class="menu-item"><i class="fas fa-images" style="color: #FF9933;"></i> <span data-key="daily_darshan_menu">Daily Darshan & Seva</span></a>
             
@@ -574,7 +629,7 @@ window.templeOpenExternal = function(url) {
             
             <a href="#" onclick="shareAppNative(); return false;" class="menu-item"><i class="fas fa-share-nodes"></i> <span data-key="share">Share Application</span></a>
             <a href="dev.html" class="menu-item"><i class="fas fa-heart" style="color:#e91e63;"></i> <span data-key="contact_dev">Contact Developer</span></a>
-            <div class="menu-item" onclick="toggleTheme()"><i class="far fa-moon"></i> <span data-key="dark">Toggle Dark Mode</span></div>
+            <button class="menu-item" type="button" id="modeMenu" onclick="toggleTheme()"><i class="fas fa-moon"></i> <span>Use dark mode</span></button>
         </div>
     </div>
 </div>
@@ -591,7 +646,7 @@ window.templeOpenExternal = function(url) {
             </a>
         </div>
         <div class="nav-right-group">
-            <button class="theme-toggle-btn shadow-sm" onclick="toggleTheme()" id="headerThemeBtn"><i class="fas fa-moon" id="headerThemeIcon"></i></button>
+            <button class="theme-toggle-btn shadow-sm" onclick="toggleTheme()" id="headerThemeBtn" type="button" aria-label="Toggle theme"><i class="fas fa-moon" id="headerThemeIcon"></i></button>
         </div>
     </div>
 </nav>
@@ -603,6 +658,23 @@ window.templeOpenExternal = function(url) {
         <span class="ticker-span"><i class="fas fa-sun"></i> Hare Krishna Hare Krishna Krishna Krishna Hare Hare <span style="opacity:0.6;margin:0 10px;">|</span> Hare Rama Hare Rama Rama Rama Hare Hare <i class="fas fa-sun"></i></span>
     </div>
 </div>
+<a id="firstSteps" href="guide.html">
+<svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M24 34Q9 24 24 5Q39 24 24 34ZM17 17L6 12Q5 31 24 34Q43 31 42 12L31 17M6 24L2 25Q6 41 24 36Q42 41 46 25L42 24M14 42H34"/></svg>
+<span><strong id="firstTitle">New to ISKCON?</strong><small id="firstSub">Start here · 7 simple lessons</small></span><b aria-hidden="true">→</b></a>
+<script>
+(function(){
+function updateGuide(){
+ const lang=document.documentElement.lang;
+ const labels=({hi:['इस्कॉन में नए हैं?','यहाँ से शुरू करें · ७ सरल पाठ'],mr:['इस्कॉनमध्ये नवीन आहात?','इथून सुरू करा · ७ सोपे धडे']})[lang]||['New to ISKCON?','Start here · 7 simple lessons'];
+ for(const id of ['guideMenu','firstTitle'])document.getElementById(id).textContent=labels[0];
+ document.getElementById('firstSub').textContent=labels[1];
+ syncTempleMode();
+}
+addEventListener('temple-language-change',updateGuide);
+addEventListener('pageshow',e=>{updateGuide()});
+updateGuide();
+})();
+</script>
 <a id="katha26" href="katha.html?v=invite27" aria-label="श्रीमद् भागवत कथा · 25–31 दिसंबर 2026 · Bhosale Garden, Hadapsar · कार्यक्रम और रास्ता" style="display:block;position:relative;overflow:hidden;margin:14px 15px 0;max-width:700px;aspect-ratio:702/575;border-radius:21px;background:#690e15;box-shadow:0 5px 18px #7130072e"><img fetchpriority="high" alt="श्रीमद् भागवत कथा • 25–31 दिसंबर 2026" src="katha26-home.webp?v=26" style="position:absolute;top:-41.56%;left:-1.995%;width:103.846%;max-width:none;height:auto;color:#fff"></a>
 <script>if(Date.now()>=Date.parse('2027-01-01T00:00:00+05:30'))document.getElementById('katha26').style.display='none'</script>
 <!-- JAPA-CARD:START -->
@@ -976,7 +1048,11 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
         }
         function startLegacyLive(){ defaultLiveCards(); if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
         function showManaged(data){const events=activeEvents(data);renderEventCards(events);showLive(events.length>0);}
-        async function refreshLiveStatus(){if(document.hidden)return;try{const r=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit'});if(!r.ok)throw Error('Status unavailable');const data=await r.json();if(data.source==='managed'){liveMode='managed';managedLast=data;if(stopLegacyLive){stopLegacyLive();stopLegacyLive=null;if(mainLiveDB)goOffline(mainLiveDB);}showManaged(data);}else if(data.source==='legacy'){liveMode='legacy';managedLast=null;startLegacyLive();}else throw Error('Invalid mode');}catch(e){if(liveMode==='managed'&&managedLast)showManaged(managedLast);else if(liveMode===null)startLegacyLive();}}
+        let checkingLive=false,lastCheck=0;
+        async function refreshLiveStatus(){if(document.hidden||checkingLive||Date.now()-lastCheck<5000)return;
+        checkingLive=true;lastCheck=Date.now();
+        const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
+        try{const r=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit',signal:ctrl.signal});if(!r.ok)throw Error('Status unavailable');const data=await r.json();if(data.source==='managed'){liveMode='managed';managedLast=data;if(stopLegacyLive){stopLegacyLive();stopLegacyLive=null;if(mainLiveDB)goOffline(mainLiveDB);}showManaged(data);}else if(data.source==='legacy'){liveMode='legacy';managedLast=null;startLegacyLive();}else throw Error('Invalid mode');}catch(e){if(liveMode==='managed'&&managedLast)showManaged(managedLast);else if(liveMode===null)startLegacyLive();}finally{clearTimeout(timeout);checkingLive=false}}
         window.addEventListener('temple-language-change',()=>{if(liveMode==='managed'&&managedLast)showManaged(managedLast)});window.addEventListener('storage',e=>{if(e.key==='lang'){if(liveMode==='managed'&&managedLast)showManaged(managedLast)}});refreshLiveStatus();setInterval(refreshLiveStatus,35000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveStatus();});
 
         window.sliderDataList = []; window.dateWidgetOrder = 1; window.divineMessageData = null;
@@ -1388,21 +1464,6 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
         }
     };
 
-    function updateThemeIcon(isDark) {
-        const icon = document.getElementById('headerThemeIcon');
-        if (icon) { 
-            icon.className = isDark ? 'fas fa-sun' : 'fas fa-moon'; 
-            icon.style.color = isDark ? '#FFD54F' : '#FFF'; 
-        }
-    }
-
-    function toggleTheme() { 
-        const isDark = document.body.getAttribute('data-theme') === 'dark'; 
-        document.body.setAttribute('data-theme', isDark ? 'light' : 'dark'); 
-        localStorage.setItem('theme', isDark ? 'light' : 'dark'); 
-        updateThemeIcon(!isDark);
-    }
-
     function setLanguage(lang) {
         localStorage.setItem('lang', lang); document.documentElement.lang=lang; window.dispatchEvent(new CustomEvent('temple-language-change',{detail:lang}));
         try { if(window.AndroidBridge && AndroidBridge.setReminderLanguage) AndroidBridge.setReminderLanguage(lang); } catch(e) {}
@@ -1428,9 +1489,7 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
     const savedLang = localStorage.getItem('lang') || 'en';
     setLanguage(savedLang);
 
-    const isDarkTheme = localStorage.getItem('theme') === 'dark';
-    if(isDarkTheme) document.body.setAttribute('data-theme', 'dark');
-    updateThemeIcon(isDarkTheme);
+    syncTempleMode();
 
     setInterval(() => { 
         if(document.getElementById('clock')) { 
@@ -1515,5 +1574,5 @@ r(localStorage.getItem("lang")||"en")})();
     window.updateDivineMessageUI=function(){var l=L();if(window.divineMessageData&&window.divineMessageData[l]){if(o)o.apply(this,arguments);return}R()};
     window.updateDivineMessageUI();
     setInterval(function(){if(!document.hidden&&dy()!==ld)window.updateDivineMessageUI()},60000)})([["2.47","कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।","You have the right to act, never to the fruits of action.","कर्म करना ही तुम्हारा अधिकार है, फल पर कभी नहीं।","कर्म करणेच तुझा अधिकार, फळावर कधीही नाही."],["2.20","न जायते म्रियते वा कदाचिन् ।","The soul is never born and never dies.","आत्मा न कभी जन्म लेती है, न कभी मरती है।","आत्मा कधी जन्मत नाही, कधी मरत नाही."],["2.14","आगमापायिनोऽनित्यास्तांस्तितिक्षस्व भारत ।","Joy and sorrow come and go; learn to tolerate them.","सुख-दुःख आते-जाते हैं, उन्हें सहना सीखो।","सुख-दुःख येतात-जातात, ते सहन करायला शिका."],["2.38","सुखदुःखे समे कृत्वा लाभालाभौ जयाजयौ ।","Treat pleasure and pain, gain and loss, victory and defeat alike.","सुख-दुःख, लाभ-हानि, जय-पराजय में समान रहो।","सुख-दुःख, लाभ-हानी, जय-पराजयात समान राहा."],["2.22","वासांसि जीर्णानि यथा विहाय नवानि गृह्णाति नरोऽपराणि ।","As one changes worn-out clothes, the soul accepts new bodies.","जैसे मनुष्य पुराने वस्त्र छोड़कर नए पहनता है, वैसे आत्मा नया शरीर लेती है।","जसा माणूस जुनी वस्त्रे टाकून नवी घेतो, तशी आत्मा नवे शरीर घेते."],["3.21","यद्यदाचरति श्रेष्ठस्तत्तदेवेतरो जनः ।","Whatever a great person does, others follow.","श्रेष्ठ व्यक्ति जैसा आचरण करता है, लोग वैसा ही करते हैं।","श्रेष्ठ व्यक्ती जसे वागते, इतर लोक तसेच वागतात."],["4.7","यदा यदा हि धर्मस्य ग्लानिर्भवति भारत ।","Whenever dharma declines, I appear.","जब-जब धर्म की हानि होती है, मैं प्रकट होता हूँ।","जेव्हा जेव्हा धर्माची हानी होते, तेव्हा मी प्रकट होतो."],["4.39","श्रद्धावाँल्लभते ज्ञानं तत्परः संयतेन्द्रियः ।","The faithful, with controlled senses, attain knowledge.","श्रद्धावान और संयमी मनुष्य ज्ञान प्राप्त करता है।","श्रद्धावान आणि संयमी माणूस ज्ञान मिळवतो."],["6.5","उद्धरेदात्मनात्मानं नात्मानमवसादयेत् ।","Lift yourself by your own mind; never let yourself down.","अपने मन से स्वयं का उद्धार करो, स्वयं को गिरने मत दो।","स्वतःचा उद्धार स्वतः करा, स्वतःला खचू देऊ नका."],["6.6","बन्धुरात्मात्मनस्तस्य येनात्मैवात्मना जितः ।","The mind is a friend to one who has conquered it.","जिसने मन को जीता, उसके लिए मन मित्र है।","ज्याने मन जिंकले, त्याचे मन त्याचा मित्र असते."],["6.35","अभ्यासेन तु कौन्तेय वैराग्येण च गृह्यते ।","The restless mind is controlled by practice and detachment.","चंचल मन अभ्यास और वैराग्य से वश में होता है।","चंचल मन सराव आणि वैराग्याने ताब्यात येते."],["9.22","तेषां नित्याभियुक्तानां योगक्षेमं वहाम्यहम् ।","For My constant devotees, I carry what they lack and protect what they have.","नित्य भक्तों की आवश्यकताएँ मैं पूरी करता हूँ और उनकी रक्षा करता हूँ।","नित्य भक्तांच्या गरजा मी पूर्ण करतो आणि त्यांचे रक्षण करतो."],["9.26","पत्रं पुष्पं फलं तोयं यो मे भक्त्या प्रयच्छति ।","A leaf, flower, fruit or water offered with love, I accept.","प्रेम से अर्पित पत्र, पुष्प, फल या जल मैं स्वीकार करता हूँ।","प्रेमाने अर्पण केलेले पान, फूल, फळ किंवा पाणी मी स्वीकारतो."],["9.27","यत्करोषि यदश्नासि यज्जुहोषि ददासि यत् ।","Whatever you do, eat, offer or give, do it as an offering to Me.","जो करो, खाओ, अर्पण करो या दान दो, सब मुझे समर्पित करो।","जे करा, खा, अर्पण करा वा दान द्या, ते सर्व मला समर्पित करा."],["9.34","मन्मना भव मद्भक्तो मद्याजी मां नमस्कुरु ।","Think of Me, be My devotee, worship Me and bow to Me.","मेरा चिंतन करो, मेरे भक्त बनो, मेरी पूजा करो, मुझे प्रणाम करो।","माझे चिंतन करा, माझे भक्त व्हा, माझी पूजा करा, मला नमस्कार करा."],["18.66","सर्वधर्मान्परित्यज्य मामेकं शरणं व्रज ।","Surrender unto Me alone. Do not fear.","केवल मेरी शरण में आ जाओ। डरो मत।","फक्त माझ्या शरणात या. भिऊ नका."],["18.78","यत्र योगेश्वरः कृष्णो यत्र पार्थो धनुर्धरः ।","Where Krishna is, there is victory and good fortune.","जहाँ श्रीकृष्ण हैं, वहीं विजय और कल्याण है।","जिथे श्रीकृष्ण आहेत, तिथे विजय आणि कल्याण आहे."],["12.13","अद्वेष्टा सर्वभूतानां मैत्रः करुण एव च ।","One who hates none, and is friendly and kind, is dear to Me.","जो किसी से द्वेष नहीं करता, मित्र और करुणामय है, वह मुझे प्रिय है।","जो कोणाचा द्वेष करत नाही, मित्र आणि करुणामय आहे, तो मला प्रिय."],["2.62","ध्यायतो विषयान्पुंसः सङ्गस्तेषूपजायते ।","Dwelling on sense objects creates attachment.","विषयों का चिंतन करने से उनमें आसक्ति पैदा होती है।","विषयांचे चिंतन केल्याने त्यांच्यात आसक्ती निर्माण होते."],["2.63","क्रोधाद्भवति सम्मोहः सम्मोहात्स्मृतिविभ्रमः ।","Anger leads to delusion, and delusion to loss of memory.","क्रोध से मोह होता है और मोह से स्मृति भ्रमित हो जाती है।","रागातून मोह होतो आणि मोहातून स्मृती भ्रमित होते."],["3.35","श्रेयान्स्वधर्मो विगुणः परधर्मात्स्वनुष्ठितात् ।","Better to do your own duty imperfectly than another's perfectly.","अपना धर्म अधूरा भी हो तो दूसरे के सुंदर धर्म से श्रेष्ठ है।","स्वतःचा धर्म अपूर्ण असला तरी दुसऱ्याच्या उत्तम धर्मापेक्षा श्रेष्ठ."],["5.18","विद्याविनयसम्पन्ने ब्राह्मणे गवि हस्तिनि ।","The wise see all beings with an equal eye.","ज्ञानी सभी प्राणियों को समान दृष्टि से देखते हैं।","ज्ञानी सर्व प्राण्यांना समान दृष्टीने पाहतात."],["6.17","युक्ताहारविहारस्य युक्तचेष्टस्य कर्मसु ।","Balance in eating, rest, work and sleep removes suffering.","संतुलित आहार, विहार, कर्म और निद्रा से दुःख दूर होता है।","संतुलित आहार, विहार, कर्म आणि झोपेने दुःख दूर होते."],["7.14","मामेव ये प्रपद्यन्ते मायामेतां तरन्ति ते ।","Those who surrender to Me cross over this illusion.","जो मेरी शरण लेते हैं, वे इस माया को पार कर जाते हैं।","जे माझी शरण घेतात, ते या मायेतून तरून जातात."],["10.8","अहं सर्वस्य प्रभवो मत्तः सर्वं प्रवर्तते ।","I am the source of everything; all flows from Me.","मैं सबका उद्गम हूँ, सब कुछ मुझसे ही प्रवृत्त होता है।","मी सर्वांचा उगम आहे, सर्व काही माझ्यापासूनच चालते."],["12.8","मय्येव मन आधत्स्व मयि बुद्धिं निवेशय ।","Fix your mind and intellect on Me alone.","अपना मन और बुद्धि केवल मुझमें लगाओ।","आपले मन आणि बुद्धी फक्त माझ्यात लावा."],["15.15","सर्वस्य चाहं हृदि सन्निविष्टः ।","I am seated in the heart of every living being.","मैं सभी प्राणियों के हृदय में स्थित हूँ।","मी सर्व प्राण्यांच्या हृदयात स्थित आहे."],["18.58","मच्चित्तः सर्वदुर्गाणि मत्प्रसादात्तरिष्यसि ।","With your mind on Me, you will cross every difficulty by My grace.","मुझमें चित्त लगाने से मेरी कृपा से सब संकट पार कर लोगे।","माझ्यात चित्त लावल्यास माझ्या कृपेने सर्व संकटे पार कराल."],["5.29","सुहृदं सर्वभूतानां ज्ञात्वा मां शान्तिमृच्छति ।","Knowing Me as the friend of all beings, one attains peace.","मुझे सब प्राणियों का मित्र जानकर मनुष्य शांति पाता है।","मला सर्व प्राण्यांचा मित्र जाणून माणूस शांती मिळवतो."],["2.40","स्वल्पमप्यस्य धर्मस्य त्रायते महतो भयात् ।","Even a little devotion protects from great fear.","इस धर्म का थोड़ा सा पालन भी महान भय से बचाता है।","या धर्माचे थोडे पालनही मोठ्या भयापासून वाचवते."],["4.11","ये यथा मां प्रपद्यन्ते तांस्तथैव भजाम्यहम् ।","As people surrender to Me, so I respond to them.","जो जैसे मेरी शरण लेते हैं, मैं उन्हें वैसे ही फल देता हूँ।","जे ज्या भावाने माझी शरण घेतात, मी त्यांना त्याच भावाने फळ देतो."]])</script>
-<script>(function(){if(!/RadhaKrishnaSmart\/2\b/.test(navigator.userAgent))return;var e=document.getElementById('smartDaily');if(!e)return;var labels={en:['Daily reminders','Ad privacy'],hi:['दैनिक सूचनाएँ','विज्ञापन गोपनीयता'],mr:['दैनिक सूचना','जाहिरात गोपनीयता']};var p=document.createElement('a');p.className='menu-item';p.href='/iskcon-mob/__native_action__/ad-privacy';p.id='smartPrivacy';p.innerHTML='<i class="fas fa-shield-alt"></i><span></span>';e.parentNode.insertBefore(p,e.nextSibling);function render(l){var x=labels[l]||labels.en;e.style.display='flex';e.querySelector('span').textContent=x[0];p.querySelector('span').textContent=x[1]}var old=window.setLanguage;window.setLanguage=function(l){if(old)old.apply(this,arguments);render(l)};render(localStorage.getItem('lang')||'en');})();</script><script>(function(){window.TempleApplySettings=function(l,t){if(/^(en|hi|mr)$/.test(l)&&typeof window.setLanguage==='function')window.setLanguage(l);if(/^(light|dark)$/.test(t)){localStorage.setItem('theme',t);document.body.dataset.theme=t;document.documentElement.dataset.theme=t;if(typeof updateThemeIcon==='function')updateThemeIcon(t==='dark')}};window.addEventListener('pageshow',function(){try{var l=localStorage.getItem('lang'),t=localStorage.getItem('theme');window.TempleApplySettings(l||'en',t||'light')}catch(e){}});})();</script><script>(function(){if(!/RadhaKrishnaNative\/3\b/.test(navigator.userAgent))return;var a=document.getElementById('nativeCalendarMenu');if(a)a.href='/iskcon-mob/__native_action__/calendar';})();</script></body>
+<script>(function(){if(!/RadhaKrishnaSmart\/2\b/.test(navigator.userAgent))return;var e=document.getElementById('smartDaily');if(!e)return;var labels={en:['Daily reminders','Ad privacy'],hi:['दैनिक सूचनाएँ','विज्ञापन गोपनीयता'],mr:['दैनिक सूचना','जाहिरात गोपनीयता']};var p=document.createElement('a');p.className='menu-item';p.href='/iskcon-mob/__native_action__/ad-privacy';p.id='smartPrivacy';p.innerHTML='<i class="fas fa-shield-alt"></i><span></span>';e.parentNode.insertBefore(p,e.nextSibling);function render(l){var x=labels[l]||labels.en;e.style.display='flex';e.querySelector('span').textContent=x[0];p.querySelector('span').textContent=x[1]}var old=window.setLanguage;window.setLanguage=function(l){if(old)old.apply(this,arguments);render(l)};render(localStorage.getItem('lang')||'en');})();</script><script>(function(){window.TempleApplySettings=function(l,t){if(/^(en|hi|mr)$/.test(l)&&l!==document.documentElement.lang&&typeof window.setLanguage==='function')window.setLanguage(l);if(/^(light|dark)$/.test(t)){try{localStorage.setItem('theme',t)}catch{}window.applyTempleMode(t)}};window.addEventListener('pageshow',function(){try{var l=localStorage.getItem('lang'),t=localStorage.getItem('theme');window.TempleApplySettings(l||'en',t||'light')}catch(e){}});})();</script><script>(function(){if(!/RadhaKrishnaNative\/3\b/.test(navigator.userAgent))return;var a=document.getElementById('nativeCalendarMenu');if(a)a.href='/iskcon-mob/__native_action__/calendar';})();</script></body>
 </html>

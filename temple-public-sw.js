@@ -1,11 +1,14 @@
 /* Public asset cache. Never cache registration/auth/API/payment requests. */
-const PREFIX='temple-public-cache-', CACHE=PREFIX+'v1', MAX_IMAGES=24;
+const PREFIX='temple-public-cache-', CACHE=PREFIX+'v2', MAX_IMAGES=24;
 const root=new URL(self.registration.scope);
+const guide=new URL('guide.html',root);
+const poses=new Set(['pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
 const pune=new URL('pune.html',root).pathname;
 const academyAssets=new URL('academy/assets/',root).pathname;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{try{
     const cache=await caches.open(CACHE);
+    await cache.add(new Request(guide,{credentials:'omit',cache:'reload'})).catch(()=>{});
     const page=await fetch(new URL('pune.html',root),{cache:'reload',credentials:'omit'});
     if(page.ok)await cache.put(new URL('pune.html',root),page);
   }catch{} await self.skipWaiting()})());
@@ -35,20 +38,22 @@ async function imageResponse(event){
   if(response.ok||response.type==='opaque')event.waitUntil(remember(request,response.clone()));
   return response;
 }
-async function publicPage(event){
+async function publicPage(event,key=new URL('pune.html',root)){
   const request=event.request;
   try{
     const response=await fetch(request);
-    if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(new URL('pune.html',root),copy)).catch(()=>{}))}
+    if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(key,copy)).catch(()=>{}))}
     return response;
   }catch{
-    try{const cache=await caches.open(CACHE);const saved=await cache.match(new URL('pune.html',root));if(saved)return saved}catch{}
+    try{const cache=await caches.open(CACHE);const saved=await cache.match(key);if(saved)return saved}catch{}
     return new Response('Offline. Open this page once while connected.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}});
   }
 }
 self.addEventListener('fetch',event=>{
   const r=event.request,u=new URL(r.url);
   if(r.method!=='GET'||u.protocol!=='https:'||r.headers.has('Authorization'))return;
+  if(r.mode==='navigate'&&u.origin===root.origin&&u.pathname===guide.pathname&&!u.search){event.respondWith(publicPage(event,guide));return}
+  if(r.destination==='image'&&u.origin===root.origin&&poses.has(u.pathname)&&!u.search){event.respondWith(imageResponse(event));return}
   if(r.mode==='navigate'&&u.origin===root.origin&&u.pathname===pune&&!u.search){event.respondWith(publicPage(event));return}
   if(r.destination!=='image'||u.search)return;
   if(u.origin===root.origin&&u.pathname.startsWith(academyAssets)){event.respondWith(imageResponse(event));return}

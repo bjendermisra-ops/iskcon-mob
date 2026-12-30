@@ -16,6 +16,9 @@
     if (history.state?.templeHome) location.replace(home.href);
   });
 })();
+</script><style>html[data-theme="dark"]{--bg:#18141a;--s:#271f27;--t:#fff8ee;--m:#d9c7b9;--l:#604746;--p:#8b2343;--g:#f3ac8b;--o:#ffce89;background:var(--bg)}html[data-theme="dark"] body.learner,html[data-theme="dark"] .brand,html[data-theme="dark"] .nav,html[data-theme="dark"] .pair section{background:var(--bg);color:var(--t)}html[data-theme="dark"] :is(h1,h2,h3,.brand b,.coursecard b,.track b,.learning h3,.level h3){color:#ffd6a4}html[data-theme="dark"] .coursecard,html[data-theme="dark"] .track,html[data-theme="dark"] .level{background:var(--s);color:var(--t)}html[data-theme="dark"] .nav button:not([aria-current=page]){color:#ffe7cc}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
 </script></head><body class="learner"><header class="brand"><a id="academyBack" href="./index.html" aria-label="Back" style="color:inherit;text-decoration:none;padding:8px;font-size:1.4rem">←</a><img src="./academy/assets/temple.svg" alt=""><div><b>श्री श्री राधा कृष्ण चंद्र मंदिर</b><small>Shree Shree Radha Krishna Chandra Mandir</small></div><div id="langs"></div></header><main class="w" id="v" aria-live="polite"><section class="hero"><div><h1>Bhagavad Gita Course</h1><p>Begin your spiritual learning journey.</p></div></section><section class="course-skeleton" aria-busy="true"><span></span><div><i></i><i></i><i></i></div></section><p class="initial-status" role="status">Loading courses…</p></main><nav class="nav" id="n"></nav><dialog id="dg"></dialog><div class="ts" id="ts" role="status" hidden></div>
 <script type="module">
 import {canApply} from "./academy/curriculum.mjs";

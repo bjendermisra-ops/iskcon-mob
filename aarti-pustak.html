@@ -293,7 +293,7 @@ const prayerText=a=>a.title[lang]+'\n\n'+a.v.map((_,i)=>`${t().verse} ${i+1}\n${
 let lang=get('lang','en');if(!T[lang])lang='en';
 let script=get('srkcm_aarti_script',lang==='en'?'roman':'dev');if(script!=='roman'&&script!=='dev')script='dev';
 let font=Math.max(15,Math.min(35,Number(get('srkcm_aarti_font','21'))||21));
-let theme=get('srkcm_aarti_theme','light')==='dark'?'dark':'light';
+let theme=get('theme',get('srkcm_aarti_theme','light'))==='dark'?'dark':'light';
 let showMean=get('srkcm_aarti_mean','1')==='1';
 let favs=[];try{const s=JSON.parse(get('srkcm_aarti_favourites','[]'));if(Array.isArray(s))favs=s.filter(x=>typeof x==='string')}catch{}
 let filter='all',tab='home',query='',current=null,wakeWanted=false,wakeLock=null,toastTimer;
@@ -312,7 +312,7 @@ function applyUI(){
  $('rBack').setAttribute('aria-label',tx.back);$('rShare').setAttribute('aria-label',tx.share);
  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
  document.querySelectorAll('[data-script]').forEach(b=>b.classList.toggle('on',b.dataset.script===script));
- document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===theme));
+ document.querySelectorAll('button[data-theme]').forEach(b=>b.classList.toggle('on',b.dataset.theme===theme));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===(tab==='saved'?'saved':'home')));
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content='#6b102f';
 }
@@ -362,7 +362,7 @@ function toggleFav(id){const on=favs.includes(id);favs=on?favs.filter(x=>x!==id)
 function setFont(v){font=Math.max(15,Math.min(35,v));put('srkcm_aarti_font',font);applyUI()}
 function setLang(l){lang=l;put('lang',l);script=l==='en'?'roman':'dev';put('srkcm_aarti_script',script);renderHome();if(current)renderReader(true)}
 function setScript(s){script=s;put('srkcm_aarti_script',s);applyUI();if(current)renderReader(true)}
-function setTheme(x){theme=x;put('srkcm_aarti_theme',x);applyUI()}
+function setTheme(x){theme=x;put('theme',x);put('srkcm_aarti_theme',x);applyUI()}
 function setTab(x){tab=x;if(x==='saved')filter='all';renderHome();$('homeScroll').scrollTop=0}
 async function refreshWake(){if(!wakeWanted||document.visibilityState!=='visible'||!navigator.wakeLock)return;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{wakeWanted=false;toast(t().nowake);applyUI()}}
 /* ====== EVENTS ====== */
@@ -388,7 +388,7 @@ $('rScroll').addEventListener('scroll',()=>{const s=$('rScroll'),m=s.scrollHeigh
 $('scrim').onclick=closeSheet;
 document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
 document.querySelectorAll('[data-script]').forEach(b=>b.onclick=()=>setScript(b.dataset.script));
-document.querySelectorAll('[data-theme]').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
+document.querySelectorAll('button[data-theme]').forEach(b=>b.onclick=()=>setTheme(b.dataset.theme));
 $('wakeBtn').onclick=async()=>{if(wakeWanted){wakeWanted=false;if(wakeLock){try{await wakeLock.release()}catch{}wakeLock=null}applyUI();return}
  if(!navigator.wakeLock){toast(t().nowake);return}wakeWanted=true;await refreshWake();applyUI()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&wakeWanted&&!wakeLock)refreshWake()});

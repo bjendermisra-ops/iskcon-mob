@@ -204,7 +204,10 @@
             bottom: 50px; /* Slides up slightly */
         }
     </style>
-</head>
+<style>html[data-theme="dark"] body{--bg-color:#19151b;background:#19151b;color:#fff1df}html[data-theme="dark"] .mantra-card,html[data-theme="dark"] .floating-font-control,html[data-theme="dark"] .category-select,html[data-theme="dark"] .modal-content,html[data-theme="dark"] .bg-white,html[data-theme="dark"] .modal-body,html[data-theme="dark"] .modal-footer,html[data-theme="dark"] .form-control{background:#2a2228!important;color:#fff1df!important}html[data-theme="dark"] .text-dark:not(.badge),html[data-theme="dark"] .text-muted,html[data-theme="dark"] .text-secondary,html[data-theme="dark"] .mantra-card h3,html[data-theme="dark"] .form-control::placeholder{color:#ffedda!important}html[data-theme="dark"] .text-danger,html[data-theme="dark"] .sanskrit-text{color:#ffae98!important}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
+</script></head>
 <body>
 
     <!-- Background Animation Canvas -->

@@ -75,7 +75,10 @@ body { background-color:var(--bg-dark); background-image:radial-gradient(circle 
 .v-action[aria-disabled=true]{opacity:.5;pointer-events:none}.v-feedback{font:12px/1.4 system-ui;color:#d7bda4;margin:8px 0 0;min-height:16px}
 @media(max-height:440px){#viewer .v-bottom{max-height:50%;padding:7px}.v-action{min-height:44px;flex-direction:row}.v-title{margin-bottom:4px!important}}
 </style>
-</head>
+<style>html[data-theme="light"],html[data-theme="light"] body{background:#fff9ee;color:#3e2430}html[data-theme="light"] .premium-header,html[data-theme="light"] .super-loader{background:#fff6e9;color:#571336}html[data-theme="light"] .header-title,html[data-theme="light"] .date-header-row,html[data-theme="light"] .empty-state,html[data-theme="light"] .premium-header button,html[data-theme="light"] .premium-header a,html[data-theme="light"] .premium-header i{color:#771635!important}html[data-theme="light"] .filter-chip:not(.active),html[data-theme="light"] .date-filter-input,html[data-theme="light"] .lang-select,html[data-theme="light"] .lang-select option{background:white;color:#572135;border:1px solid #d7b896;color-scheme:light}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
+</script></head>
 <body>
 
 <div id="super-loader" class="super-loader">

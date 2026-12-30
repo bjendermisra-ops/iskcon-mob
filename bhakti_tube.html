@@ -301,7 +301,10 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .share-opt-btn:active .share-icon-wrap{transform:scale(.9)}
 @media(orientation:landscape){.top{padding:6px 12px 22px}.ctrl{padding-top:22px}.gt{bottom:70px}}
 </style>
-</head>
+<style>html[data-theme="dark"],html[data-theme="dark"] body{--ink:#fff1e3;--mut:#d8c4ac;background:#17131b;color:#fff1e3}html[data-theme="dark"] .hdr,html[data-theme="dark"] .card,html[data-theme="dark"] .tab:not(.on),html[data-theme="dark"] .search-input,html[data-theme="dark"] .layout-switch{background:#29212a;color:#ffefd8}html[data-theme="dark"] .cname,html[data-theme="dark"] .htitle,html[data-theme="dark"] .feed-title,html[data-theme="dark"] .hi,html[data-theme="dark"] .hb{color:#fff1e3}html[data-theme="dark"] .cwho,html[data-theme="dark"] .search-input::placeholder,html[data-theme="dark"] .status-msg{color:#d6bfa9}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
+</script></head>
 <body>
 
 <div class="hdr">

@@ -1,0 +1,211 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff8ee">
+<title>New to ISKCON? · Hadapsar</title>
+<script>
+(function(){
+ const root=document.documentElement;
+ let fallback='light';
+ const get=()=>{try{return localStorage.getItem('theme')||fallback}catch{return fallback}};
+ function apply(value){
+  const dark=value==='dark', mode=dark?'dark':'light';
+  root.dataset.theme=mode;
+  root.style.colorScheme=mode;
+  if(!document.body)return;
+  document.body.dataset.theme=mode;
+  document.body.classList.toggle('dark-mode',dark);
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=dark?'#24191e':'#fff8ee';
+  const lang=root.lang;
+  const label=dark?(lang==='hi'?'दिन मोड':lang==='mr'?'दिवस मोड':'Use light mode'):(lang==='hi'?'रात मोड':lang==='mr'?'रात्र मोड':'Use dark mode');
+  document.querySelectorAll('#headerThemeBtn,#guideTheme,#modeMenu').forEach(b=>{
+   b.setAttribute('aria-label',label);b.title=label;
+   const icon=b.querySelector('i');if(icon)icon.className=dark?'fas fa-sun':'fas fa-moon';
+   const text=b.querySelector('span');if(text)text.textContent=label;
+   if(b.id==='guideTheme')b.textContent=dark?'☀':'☾';
+  });
+ }
+ window.syncTempleMode=()=>apply(get());
+ window.toggleTheme=()=>{
+  fallback=root.dataset.theme==='dark'?'light':'dark';
+  try{localStorage.setItem('theme',fallback)}catch{}
+  apply(fallback);
+ };
+ apply(get());
+ addEventListener('pageshow',window.syncTempleMode);
+ addEventListener('storage',e=>{if(e.key==='theme')window.syncTempleMode()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.syncTempleMode()});
+ document.addEventListener('DOMContentLoaded',window.syncTempleMode);
+})();
+</script>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#fff9ee;--card:#fffefa;--ink:#32222a;--mut:#725c52;--brand:#751333;--edge:#ecdcc8;--soft:#ffedd3;--accent:#a34708}
+:root[data-theme=dark]{--bg:#171318;--card:#251e24;--ink:#fff6ee;--mut:#dfc8b6;--brand:#ffb4bc;--edge:#54404a;--soft:#412a2b;--accent:#ffc17e}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,sans-serif;margin:auto;max-width:720px;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;background:var(--bg);padding:calc(9px + env(safe-area-inset-top)) 0 10px}
+button,a,select{font:inherit;color:var(--brand);border:none;background:none;cursor:pointer;min-height:46px;touch-action:manipulation;text-decoration:none}
+header a,header button{display:grid;place-items:center;width:45px;border-radius:50%;font-size:24px;background:var(--soft);flex-shrink:0}
+header b{margin-right:auto;line-height:1.25;font:700 16px Georgia,serif;color:var(--brand)}
+select{font-size:15px;max-width:91px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:700 clamp(26px,6.5vw,36px)/1.38 Georgia,serif}
+h2{color:var(--brand);font-size:24px;margin:24px 0 10px}
+.hero{background:radial-gradient(ellipse at 100% 0,#b64a22,transparent 65%),linear-gradient(125deg,#4b0b29,#84193d);color:white;padding:22px;border-radius:24px;box-shadow:0 7px 18px #50102321}
+.hero p,.hero small{font-size:14px;color:#ffe0b1}
+.hero small{font-weight:700;letter-spacing:1px}
+.hero h1{margin:6px 0}
+.bar{display:flex;gap:6px;margin:18px 0 10px}
+.bar i{height:6px;background:#ffffff45;border-radius:8px;flex:1}
+.bar i.yes{background:#ffcd72}
+.row,.step{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--edge);border-radius:17px;padding:15px;margin:10px 0;text-align:start;width:100%;font-weight:650;line-height:1.45}
+.row b,.step b{background:var(--soft);color:var(--accent);font-size:16px;display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%}
+.row em{margin-left:auto;font:26px Georgia;color:var(--accent)}
+.row.done b{background:#146348;color:white}
+.step{align-items:flex-start;font-weight:400;line-height:1.7}
+.go{display:block;background:#801736;color:white;border-radius:14px;text-align:center;font-weight:700;padding:13px;width:100%;margin:15px 0}
+.hero .go{background:#ffe0a3;color:#551831;margin-bottom:0}
+figure{margin:17px 0;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--edge)}
+img{display:block;width:100%;height:auto;background:var(--soft)}
+figure button{display:block;width:100%;padding:0}
+figcaption,.prayer{padding:16px}
+figcaption strong{display:block;color:var(--brand)}
+.prayer{white-space:pre-line;background:var(--soft);border-left:4px solid #d68228;border-radius:12px;margin:12px 0;font-size:18px}
+small,.note{font-size:14px;color:var(--mut)}
+aside a{display:block;text-decoration:underline;padding:9px 0}
+dialog{padding:0;border:0;width:min(95vw,900px);background:var(--card);border-radius:14px;color:var(--ink)}
+dialog::backdrop{background:#090309da}
+dialog button{width:100%}
+@media(prefers-reduced-motion:no-preference){button:active,a:active{transform:scale(.975)}main{animation:arrive .23s ease-out}@keyframes arrive{from{opacity:.45;transform:translateY(6px)}}}
+</style></head>
+<body><header><a id="back" href="index.html">←</a><b>ISKCON<br>Hadapsar</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
+<main id="main"></main><dialog id="zoom"><button id="closeZoom">×</button><img id="big" alt=""></dialog>
+<script>
+'use strict';
+const lessons=[
+ [
+  "Meet Krishna|कृष्ण को जानें|कृष्णांना जाणून घ्या",
+  "In the bhakti tradition, Krishna is the Supreme Lord. Bhakti means serving him with love.|भक्ति परंपरा में श्रीकृष्ण परम भगवान हैं। प्रेम से उनकी सेवा करना भक्ति है।|भक्ती परंपरेत श्रीकृष्ण परम भगवान आहेत. प्रेमाने त्यांची सेवा करणे म्हणजे भक्ती.",
+  "Start with a quiet moment. Look at a picture of Krishna or open today’s darshan. Say “Hare Krishna” and listen to the sound.|शांत बैठें। श्रीकृष्ण का चित्र देखें या आज के दर्शन खोलें। “हरे कृष्ण” बोलें और ध्यान से सुनें।|शांत बसा. श्रीकृष्णांचे चित्र पाहा किंवा आजचे दर्शन उघडा. “हरे कृष्ण” म्हणा आणि लक्ष देऊन ऐका.",
+  "Read Bhagavad Gita 9.26. Think about one simple thing you could offer with love today.|भगवद्गीता ९.२६ पढ़ें। सोचें कि आज आप प्रेम से क्या अर्पित कर सकते हैं।|भगवद्गीता ९.२६ वाचा. आज प्रेमाने काय अर्पण करू शकाल याचा विचार करा."
+ ],
+ [
+  "The Hare Krishna mantra|हरे कृष्ण महामंत्र|हरे कृष्ण महामंत्र",
+  "Before japa, you can ask for the mercy of the Pancha-tattva with the first prayer below.|जप से पहले नीचे दिए पहले मंत्र से पंचतत्त्व की कृपा माँग सकते हैं।|जपापूर्वी खालील पहिल्या मंत्राने पंचतत्त्वाची कृपा मागू शकता.",
+  "Then chant the complete maha-mantra softly enough to hear yourself. There is no need to rush.|फिर पूरा महामंत्र इतनी आवाज़ में बोलें कि आप स्वयं सुन सकें। जल्दबाज़ी न करें।|नंतर संपूर्ण महामंत्र स्वतःला ऐकू येईल इतक्या आवाजात म्हणा. घाई करू नका.",
+  "When the mind wanders, return to the next name. Try it now, even without beads.|मन भटके तो अगले नाम पर ध्यान लौटाएँ। अभी बिना माला के भी अभ्यास कर सकते हैं।|मन भटकले तर पुढच्या नामाकडे लक्ष द्या. आत्ता माळ नसली तरी सराव करू शकता."
+ ],
+ [
+  "Chanting on beads|माला पर जप|माळेवर जप",
+  "Hold the first bead beside the large head bead between your right thumb and middle finger. Keep your index finger off the beads.|सुमेरु के पास का पहला मनका दाएँ हाथ के अंगूठे और मध्यमा के बीच पकड़ें। तर्जनी को मनकों से अलग रखें।|सुमेरूजवळचा पहिला मणी उजव्या हाताचा अंगठा आणि मधले बोट यांच्यात धरा. तर्जनी मण्यांपासून दूर ठेवा.",
+  "Chant the entire maha-mantra on one bead, then move to the next. Keep the mala clean and off the floor.|एक मनके पर पूरा महामंत्र बोलें। फिर अगले पर जाएँ। माला साफ़ रखें और ज़मीन पर न रखें।|एका मण्यावर पूर्ण महामंत्र म्हणा. मग पुढच्या मण्यावर जा. माळ स्वच्छ ठेवा आणि जमिनीवर ठेवू नका.",
+  "108 beads make one round. Do not cross or chant on the head bead. Reverse direction for the next round.|१०८ मनकों पर एक माला पूरी होती है। सुमेरु पर जप न करें और उसे पार न करें। अगली माला उलटी दिशा में करें।|१०८ मण्यांवर एक माळ पूर्ण होते. सुमेरूवर जप करू नका किंवा तो ओलांडू नका. पुढची माळ उलट दिशेने करा."
+ ],
+ [
+  "Applying tilak|वैष्णव तिलक|वैष्णव टिळा",
+  "After bathing, mix a little gopi-chandan with clean water in your palm to make a smooth paste.|स्नान के बाद हथेली पर थोड़ा गोपीचंदन स्वच्छ जल से घिसकर लेप बनाएँ।|स्नानानंतर तळहातावर थोडे गोपीचंदन स्वच्छ पाण्यात उगाळा.",
+  "Use your right ring finger. Draw two upright lines on the forehead from between the eyebrows towards the hairline. Join them at the base and leave the centre clear.|दाएँ हाथ की अनामिका से भौंहों के बीच से केशरेखा की ओर दो खड़ी रेखाएँ बनाएँ। नीचे दोनों को मिलाएँ, बीच का भाग खाली रखें।|उजव्या हाताच्या अनामिकेने भुवयांच्या मधून केसांच्या रेषेपर्यंत दोन उभ्या रेषा काढा. त्या खाली जोडा आणि मधली जागा मोकळी ठेवा.",
+  "Shape a tulasi leaf below the lines on the bridge of the nose. For the forehead, say “Om Keshavaya Namah”. Ask a devotee to demonstrate the other markings.|नीचे नाक के ऊपरी भाग पर तुलसी पत्र का आकार बनाएँ। माथे के लिए “ॐ केशवाय नमः” कहें। बाकी स्थानों की विधि किसी अनुभवी भक्त से सीखें।|खाली नाकाच्या वरच्या भागावर तुळशीच्या पानाचा आकार द्या. कपाळासाठी “ॐ केशवाय नमः” म्हणा. इतर ठिकाणची पद्धत अनुभवी भक्ताकडून शिका."
+ ],
+ [
+  "Offering food|भोग कैसे लगाएँ|नैवेद्य कसा दाखवावा",
+  "Begin with washed fruit or fresh vegetarian food without onion, garlic or eggs. Keep utensils clean and do not taste the food before offering.|धुले फल या बिना प्याज़, लहसुन और अंडे के बने ताज़े शाकाहारी भोजन से शुरुआत करें। बर्तन साफ़ रखें और अर्पण से पहले न चखें।|धुतलेले फळ किंवा कांदा, लसूण आणि अंडी न वापरता बनवलेले ताजे शाकाहारी अन्न घ्या. भांडी स्वच्छ ठेवा. अर्पण करण्यापूर्वी चव पाहू नका.",
+  "Serve a portion on a plate reserved for Krishna, with water. Place it before his picture. Ask him to accept it with love.|श्रीकृष्ण के लिए अलग रखी थाली में थोड़ा भोजन और जल रखें। उनके चित्र के सामने रखकर प्रेम से स्वीकार करने की प्रार्थना करें।|श्रीकृष्णांसाठी राखलेल्या ताटात थोडे अन्न व पाणी ठेवा. त्यांच्या चित्रासमोर ठेवून प्रेमाने स्वीकारण्याची प्रार्थना करा.",
+  "Recite the three prayers below in order, three times each. After a few minutes, remove the plate and share the prasadam.|नीचे की तीन प्रार्थनाएँ क्रम से तीन-तीन बार बोलें। कुछ मिनट बाद थाली उठाएँ और प्रसाद बाँटें।|खालील तीन प्रार्थना क्रमाने प्रत्येकी तीन वेळा म्हणा. काही मिनिटांनी ताट उचला आणि प्रसाद वाटा."
+ ],
+ [
+  "Pranam at the temple|मंदिर में प्रणाम|मंदिरात प्रणाम",
+  "Leave shoes outside. Find space away from the walkway. First offer pranam to Srila Prabhupada, then to the Deities.|जूते बाहर उतारें। रास्ते से हटकर जगह चुनें। पहले श्रील प्रभुपाद को, फिर ठाकुरजी को प्रणाम करें।|पादत्राणे बाहेर काढा. वाटेतून बाजूला जागा निवडा. प्रथम श्रील प्रभुपादांना आणि नंतर भगवानांना प्रणाम करा.",
+  "For each bow, stand so your own left shoulder is towards the person you are honouring. If facing them, turn a quarter turn to your right before bowing.|हर बार अपने बाएँ कंधे को उनकी ओर रखें। यदि आप ठीक सामने खड़े हैं तो प्रणाम से पहले अपनी दाईं ओर एक चौथाई घूमें।|प्रत्येक वेळी तुमचा डावा खांदा त्यांच्याकडे ठेवा. तुम्ही समोर पाहत असाल तर प्रणामापूर्वी स्वतःच्या उजवीकडे पाव वळण घ्या.",
+  "Recite the appropriate prayer as you bow. If kneeling is difficult, fold your hands and bow your head. Follow the local pujari’s guidance.|झुकते समय संबंधित प्रणाम मंत्र कहें। घुटनों के बल बैठना कठिन हो तो हाथ जोड़कर सिर झुकाएँ। मंदिर के पुजारी का मार्गदर्शन लें।|वाकताना संबंधित प्रणाम मंत्र म्हणा. गुडघ्यावर बसणे कठीण असल्यास हात जोडून मान झुकवा. मंदिरातील पुजाऱ्यांचे मार्गदर्शन घ्या."
+ ],
+ [
+  "Bhakti at home|घर में भक्ति|घरी भक्ती",
+  "Choose a clean, quiet place and a regular morning time. Begin with a prayer and a few minutes of attentive chanting.|एक साफ़, शांत स्थान और सुबह का एक समय चुनें। प्रार्थना और कुछ मिनट ध्यान से जप करें।|स्वच्छ, शांत जागा आणि सकाळची वेळ ठरवा. प्रार्थना करून काही मिनिटे लक्षपूर्वक जप करा.",
+  "Offer fruit or water before your meal. Read one verse of the Gita with its meaning and share one thought with your family.|भोजन से पहले फल या जल अर्पित करें। गीता का एक श्लोक अर्थ सहित पढ़ें और परिवार से उसकी एक बात साझा करें।|जेवणापूर्वी फळ किंवा पाणी अर्पण करा. गीतेचा एक श्लोक अर्थासह वाचा आणि घरच्यांशी त्याबद्दल बोला.",
+  "In the evening, sing together or listen to kirtan. Pick one practice to repeat tomorrow. If you miss a day, simply begin again.|शाम को साथ गाएँ या कीर्तन सुनें। कल के लिए एक अभ्यास चुनें। एक दिन छूटे तो फिर शुरू करें।|संध्याकाळी एकत्र गा किंवा कीर्तन ऐका. उद्यासाठी एक सराव निवडा. एखादा दिवस चुकला तर पुन्हा सुरुवात करा."
+ ]
+];
+const prayers=[
+['Pancha-tattva|पंचतत्त्व|पंचतत्त्व','Śrī Kṛṣṇa Caitanya Prabhu Nityānanda\nŚrī Advaita Gadādhara Śrīvāsādi Gaura Bhakta Vṛnda','श्रीकृष्ण चैतन्य प्रभु नित्यानन्द\nश्रीअद्वैत गदाधर श्रीवासादि गौर भक्तवृन्द'],
+['Maha-mantra|महामंत्र|महामंत्र','Hare Krishna Hare Krishna\nKrishna Krishna Hare Hare\nHare Rama Hare Rama\nRama Rama Hare Hare','हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे।\nहरे राम हरे राम\nराम राम हरे हरे॥'],
+['Srila Prabhupada|श्रील प्रभुपाद|श्रील प्रभुपाद','nama oṁ viṣṇu-pādāya kṛṣṇa-preṣṭhāya bhū-tale\nśrīmate bhaktivedānta-svāmin iti nāmine\nnamas te sārasvate deve gaura-vāṇī-pracāriṇe\nnirviśeṣa-śūnyavādi-pāścātya-deśa-tāriṇe','नम ॐ विष्णुपादाय कृष्णप्रेष्ठाय भूतले।\nश्रीमते भक्तिवेदान्तस्वामिन् इति नामिने॥\nनमस्ते सारस्वते देवे गौरवाणीप्रचारिणे।\nनिर्विशेषशून्यवादिपाश्चात्यदेशतारिणे॥'],
+['Sri Chaitanya|श्री चैतन्य महाप्रभु|श्री चैतन्य महाप्रभू','namo mahā-vadānyāya kṛṣṇa-prema-pradāya te\nkṛṣṇāya kṛṣṇa-caitanya-nāmne gaura-tviṣe namaḥ','नमो महावदान्याय कृष्णप्रेमप्रदाय ते।\nकृष्णाय कृष्णचैतन्यनाम्ने गौरत्विषे नमः॥'],
+['Sri Krishna|श्रीकृष्ण|श्रीकृष्ण','namo brahmaṇya-devāya go-brāhmaṇa-hitāya ca\njagad-dhitāya kṛṣṇāya govindāya namo namaḥ','नमो ब्रह्मण्यदेवाय गोब्राह्मणहिताय च।\nजगद्धिताय कृष्णाय गोविन्दाय नमो नमः॥']];
+const refs=['https://vedabase.io/en/library/bg/9/26/','https://iskcon.org/meditation/','https://krishna.com/how-to-chant-on-beads/','https://ebooks.iskcondesiretree.com/pdf/Vaishnava_Etiquette/Vaishnava_Etiquette_Manual.pdf#page=41','https://www.iskconbangalore.org/blog/bhoga-offering-mantra/','https://iskconeducation.org/media_library_old/Devotional20Practices20-20Part20120-20WB.pdf#page=52','https://vedabase.io/en/library/bg/9/27/'];
+const actions=[
+['daily_darshan.html','Daily darshan|आज के दर्शन|आजचे दर्शन'],
+['mantras.html','Mantras|मंत्र|मंत्र'],
+['global_jap.html','Japa counter|जप काउंटर|जप मोजा'],
+['aarti-pustak.html','Prayers|प्रार्थनाएँ|प्रार्थना'],
+['mantras.html','Mantras|मंत्र|मंत्र'],
+['schedule.html','Temple timings|मंदिर का समय|मंदिराच्या वेळा'],
+['my_sadhana.html','My Sadhana|मेरी साधना|माझी साधना']];
+const $=id=>document.getElementById(id);
+function get(k){try{return localStorage.getItem(k)}catch{return null}}
+function save(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
+let lang=get('lang')||'en',done=get('bhakti.done.v1')||'',day=0;
+const tr=s=>s.split('|')[{en:0,hi:1,mr:2}[lang]]||s.split('|')[0];
+const title=()=>tr('New to ISKCON?|इस्कॉन में नए हैं?|इस्कॉनमध्ये नवीन आहात?');
+const row=(n,i)=>'<a class="row '+(done.includes(n)?'done':'')+'" href="#day-'+n+'"><b>'+(done.includes(n)?'✓':n)+'</b>'+tr(i[0])+'<em>›</em></a>';
+const picture=(file,title,caption)=>'<figure><button data-photo="'+file+'" aria-label="'+tr(title)+'"><img width="1100" height="825" loading="lazy" decoding="async" src="'+file+'" alt="'+tr(title)+'"></button><figcaption><strong>'+tr(title)+' ⤢</strong>'+tr(caption)+'</figcaption></figure>';
+function render(top=true){
+ day=Number((location.hash.match(/^#day-([1-7])$/)||[])[1]||0);
+ document.documentElement.lang=lang;
+ $('language').value=lang;
+ syncTempleMode();
+ $('back').href=day?'#lessons':'index.html';
+ $('back').ariaLabel=day?title():tr('Home|होम|मुख्यपृष्ठ');
+ $('closeZoom').textContent=tr('Close|बंद करें|बंद करा')+' ×';
+ const count=lessons.filter((_,i)=>done.includes(i+1)).length;
+ const next=lessons.findIndex((_,i)=>!done.includes(i+1))+1;
+ const heading=day?tr(lessons[day-1][0]):title();
+ document.title=heading+' · ISKCON Hadapsar';
+ let html='<div class="hero"><small>✦ '+(day?tr('DAY|दिन|दिवस')+' '+day+' / 7':tr('YOUR FIRST 7 DAYS|भक्ति के पहले ७ दिन|भक्तीचे पहिले ७ दिवस'))+'</small><h1>'+heading+'</h1>';
+ if(!day)html+='<p>'+tr('Go at your own pace. Open any lesson.|अपनी गति से सीखें। कोई भी पाठ खोलें।|तुमच्या गतीने शिका. कोणताही धडा उघडा.')+'</p>';
+ html+='<div class="bar">'+lessons.map((_,i)=>'<i class="'+(done.includes(i+1)?'yes':'')+'"></i>').join('')+'</div><p>'+count+' / 7 '+tr('completed|पूरे हुए|पूर्ण झाले')+'</p>';
+ if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
+ html+='</div>';
+ if(!day){
+  html+='<h2>'+tr('Your lessons|आपके पाठ|तुमचे धडे')+'</h2>'+lessons.map((l,i)=>row(i+1,l)).join('');
+ }else{
+  html+=lessons[day-1].slice(1).map((v,i)=>'<div class="step"><b>'+(i+1)+'</b><p>'+tr(v)+'</p></div>').join('');
+  if(day===6){
+   html+=picture('pranam-full-v1.webp','Dandavat|दण्डवत प्रणाम|दंडवत प्रणाम','Lie face down, body straight, both arms extended and forehead on the floor.|पेट के बल शरीर सीधा रखें। दोनों हाथ आगे फैलाएँ और माथा भूमि पर रखें।|पालथे झोपून शरीर सरळ ठेवा. दोन्ही हात पुढे पसरून कपाळ जमिनीवर टेकवा.');
+   html+=picture('pranam-kneel-v1.webp','Panchanga pranam|पंचांग प्रणाम|पंचांग प्रणाम','Kneel and bow, resting the forehead and both forearms on the floor.|घुटनों के बल बैठकर झुकें। माथा और दोनों अग्रबाहु भूमि पर टिकाएँ।|गुडघे टेकून वाका. कपाळ आणि कोपरापासून पुढे दोन्ही हात जमिनीवर टेकवा.');
+   html+='<p class="note">'+tr('Illustrations of the two postures. Both show the devotee’s left side towards the shrine.|दोनों मुद्राओं के उदाहरण चित्र हैं। दोनों में भक्त का बायाँ भाग आराध्य की ओर है।|दोन्ही मुद्रा दाखवणारी ही उदाहरणे आहेत. दोन्हीत भक्ताची डावी बाजू आराध्याकडे आहे.')+'</p>';
+  }
+  for(const k of ({2:[0,1],3:[1],5:[2,3,4],6:[2]}[day]||[])){
+   const p=prayers[k];html+='<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div>';
+  }
+  const [url,text]=actions[day-1];
+  html+='<a class="row" href="'+url+'">'+tr(text)+'<em>›</em></a>';
+  html+='<button class="go" id="complete">'+(done.includes(day)?tr('✓ Completed · Undo|✓ पूरा हुआ · हटाएँ|✓ पूर्ण · मागे घ्या'):tr('Mark as complete|पाठ पूरा किया|धडा पूर्ण केला'))+'</button>';
+  html+='<p class="note" role="status" id="status"></p>';
+  if(day<7)html+='<a class="row" href="#day-'+(day+1)+'">'+tr('Next|अगला पाठ|पुढचा धडा')+' · '+tr(lessons[day][0])+'<em>→</em></a>';
+  html+='<aside><a href="#lessons">'+title()+'</a><a href="'+refs[day-1]+'" rel="noopener noreferrer" target="_blank">'+tr('Reference|संदर्भ|संदर्भ')+' · '+new URL(refs[day-1]).hostname+' ↗</a></aside>';
+ }
+ $('main').innerHTML=html;
+ if(top)window.scrollTo(0,0);
+}
+$('main').onclick=e=>{
+ const photo=e.target.closest('[data-photo]');
+ if(photo){if(!$('zoom').showModal){location.href=photo.dataset.photo;return}
+ $('big').src=photo.dataset.photo;$('big').alt=photo.ariaLabel;$('zoom').showModal();return}
+ if(e.target.id!=='complete')return;
+ done=done.includes(day)?done.replace(String(day),''):done+day;
+ const ok=save('bhakti.done.v1',done);render(false);
+ $('complete').focus({preventScroll:true});$('complete').disabled=true;
+ setTimeout(()=>{if($('complete'))$('complete').disabled=false},450);
+ if(!ok)$('status').textContent=tr('Progress available for this visit only.|प्रगति सिर्फ इस बार उपलब्ध है।|प्रगती फक्त या भेटीपुरती उपलब्ध आहे.');
+};
+$('closeZoom').onclick=()=>$('zoom').close();
+$('language').onchange=e=>{lang=e.target.value;save('lang',lang);render(false)};
+addEventListener('hashchange',()=>render());
+addEventListener('pageshow',e=>{if(e.persisted){lang=get('lang')||lang;done=get('bhakti.done.v1')??done;render(false)}});
+window.TempleApplySettings=(l,t)=>{
+ if(['light','dark'].includes(t)){save('theme',t);syncTempleMode()}
+ if(['en','hi','mr'].includes(l)&&l!==lang){lang=l;save('lang',l);render(false)}
+};
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./temple-public-sw.js').catch(()=>{});
+</script></body></html>

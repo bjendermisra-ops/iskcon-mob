@@ -597,7 +597,10 @@
     <meta http-equiv="Content-Security-Policy" content="frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
     <link rel="stylesheet" href="global-japa-live.css?v=1">
     <script src="global-japa-live.js?v=1" defer></script>
-</head>
+<style>html[data-theme="light"],html[data-theme="light"] body{--bg-dark:#fff7ec;--card-bg:#fff;--gold:#904100;background:#fff7ec;color:#43222a}html[data-theme="light"] .clock-container,html[data-theme="light"] .info-card,html[data-theme="light"] .novice-guide-banner,html[data-theme="light"] .japa-counter-wrapper,html[data-theme="light"] .lang-switcher-container,html[data-theme="light"] .custom-input{background:#fff;border-color:#e5c9ab;color:#41202a}html[data-theme="light"] :is(.title,.subtitle,.digital-clock,.date-display,.status-message,.guide-title,.guide-steps,.guide-steps span,.info-label,.info-value,.btn-helper-text,.round-display,.counter-display,.reset-link,.lang-btn:not(.active),html[data-theme="light"] .copy-icon){color:#702339!important;text-shadow:none}html[data-theme="light"] .brand-badge,html[data-theme="light"] .go-home-btn{background:#64223a;color:white}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
+</script></head>
 <body>
 
 

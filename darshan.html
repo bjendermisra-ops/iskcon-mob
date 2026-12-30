@@ -175,7 +175,10 @@ body.slow-net .float-emoji{display:none}
 @media(max-width:360px){.r-btn{width:40px;height:40px}.mantra{font-size:1.3rem}}
 @media(prefers-reduced-motion:reduce){.mandala i,.lotus,.mantra{animation:none}}
 </style>
-</head>
+<style>html[data-theme="light"] #screen-offline{--saffron:#94410b;--bg:#fff7ed;--card:#fff;--mid:#502039;--dim:#654f46;--muted:#744230;--border-hard:#dbb384;background:linear-gradient(#ffeacd,var(--bg));color:#311827}html[data-theme="light"] #screen-offline :is(.off-temple,.mantra,.shloka-text,.shloka-mean,.off-tag,.bead-num,.bead-reset,.card-label){color:#7b2435;text-shadow:none}html[data-theme="light"] #screen-offline .act-btn:not(.yt){color:#642237;background:#fff}</style><script>
+(function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
+mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
+</script></head>
 <body>
 
 <div id="reconnect-banner"><div class="rspin"></div><span id="reconnect-text"><span data-live-text="सर्वर से जुड़ रहा है...">सर्वर से जुड़ रहा है...</span></span></div>
