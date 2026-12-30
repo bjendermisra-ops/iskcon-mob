@@ -30,8 +30,8 @@ const endpoint=location.protocol==='https:' && !['localhost','127.0.0.1'].includ
  ? '/api/iskcon-news' : 'https://iskcon-mob.vercel.app/api/iskcon-news';
 const strings={
  en:['Original article','Copyright notice','Content and photos belong to ISKCON News and the respective rights holders.','','','','English original','Source'],
- hi:['मूल लेख','कॉपीराइट सूचना','लेख और तस्वीरों के अधिकार इस्कॉन न्यूज़ और संबंधित अधिकारधारकों के पास हैं।','अनुवाद हो रहा है…','Google का स्वचालित अनुवाद। त्रुटियाँ संभव हैं।','कुछ अंशों का अनुवाद नहीं हो पाया। अंग्रेज़ी मूल दिखाया गया है।','अंग्रेज़ी मूल पढ़ें','स्रोत'],
- mr:['मूळ लेख','कॉपीराइट सूचना','लेख आणि छायाचित्रांचे हक्क इस्कॉन न्यूज व संबंधित हक्कधारकांकडे आहेत.','भाषांतर सुरू आहे…','Google चे स्वयंचलित भाषांतर. चुका असू शकतात.','काही भागांचे भाषांतर झाले नाही. मूळ इंग्रजी मजकूर दाखवला आहे.','मूळ इंग्रजी वाचा','स्रोत']
+ hi:['मूल लेख','कॉपीराइट सूचना','लेख और तस्वीरों के अधिकार इस्कॉन न्यूज़ और संबंधित अधिकारधारकों के पास हैं।','अनुवाद हो रहा है…','स्वचालित अनुवाद। त्रुटियाँ संभव हैं।','कुछ अंशों का अनुवाद नहीं हो पाया। अंग्रेज़ी मूल दिखाया गया है।','अंग्रेज़ी मूल पढ़ें','स्रोत'],
+ mr:['मूळ लेख','कॉपीराइट सूचना','लेख आणि छायाचित्रांचे हक्क इस्कॉन न्यूज व संबंधित हक्कधारकांकडे आहेत.','भाषांतर सुरू आहे…','स्वयंचलित भाषांतर. चुका असू शकतात.','काही भागांचे भाषांतर झाले नाही. मूळ इंग्रजी मजकूर दाखवला आहे.','मूळ इंग्रजी वाचा','स्रोत']
 };
 function attribution(post){
  const box=element('aside');
@@ -60,35 +60,72 @@ function attribution(post){
 
 // Translate public story text only. Never send searches, markup, user data or attribution.
 const pending=new Map();
-function translated(lines,locale){
- const raw=lines.join('\n');
- const key='news.translation.'+locale+':'+raw;
+const devices=new Map();
+let quotaReached=false;
+function device(locale){
+ if(!devices.has(locale)){
+  devices.set(locale,(async()=>{
+   if(!window.Translator)return null;
+   const options={sourceLanguage:'en',targetLanguage:locale};
+   if(await Translator.availability(options)!=='available')return null;
+   return Translator.create(options);
+  })().catch(()=>null));
+ }
+ return devices.get(locale);
+}
+async function online(raw,locale){
+ if(quotaReached)throw Error();
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const url=new URL('https://api.mymemory.translated.net/get');
+  url.search=new URLSearchParams({langpair:'en|'+locale,q:raw});
+  const res=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  if(res.status===429)quotaReached=true;
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(data.quotaFinished || Number(data.responseStatus)===429)quotaReached=true;
+  if(Number(data.responseStatus)!==200 || quotaReached)throw Error();
+  return data.responseData.translatedText;
+ }finally{clearTimeout(timeout)}
+}
+function translated(raw,locale){
+ const key='news.tr2.'+locale+':'+raw;
  if(pending.has(key))return pending.get(key);
  const task=(async()=>{
   const cached=read(key);
-  if(cached){
-   try{const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length===lines.length)return parsed}catch{}
-  }
-  const abort=new AbortController();
-  const timeout=setTimeout(()=>abort.abort(),12500);
+  if(cached)return cached;
+  const local=await device(locale);
+  let result=local && await local.translate(raw).catch(()=>null);
+  if(!result)result=await online(raw,locale);
+  if(!/[\u0900-\u097f]/.test(result))throw Error();
   try{
-   const u=new URL('https://translate.googleapis.com/translate_a/single');
-   u.search=new URLSearchParams({client:'gtx',sl:'en',tl:locale,dt:'t',q:raw});
-   const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
-   if(!r.ok)throw Error();
-   const data=await r.json();
-   const result=data[0].map(item=>item[0]).join('').trim().split(/\s*\n\s*/);
-   if(result.length!==lines.length || result.some(t=>!t.trim()) || !/[\u0900-\u097f]/.test(result.join('')))throw Error();
-   try{
-    const keys=Object.keys(localStorage).filter(k=>k.startsWith('news.translation.'));
-    if(keys.length>=65)localStorage.removeItem(keys[0]);
-    localStorage.setItem(key,JSON.stringify(result));
-   }catch{}
-   return result;
-  }finally{clearTimeout(timeout)}
+   const keys=Object.keys(localStorage).filter(k=>k.startsWith('news.tr2.'));
+   if(keys.length>=250)localStorage.removeItem(keys[0]);
+   localStorage.setItem(key,result);
+  }catch{}
+  return result;
  })().finally(()=>pending.delete(key));
  pending.set(key,task);
  return task;
+}
+function segments(text){
+ const parts=[];
+ const encoder=new TextEncoder();
+ let chunk='';
+ for(const word of text.split(/\s+/)){
+  if(encoder.encode(word).length>480)throw Error();
+  if(encoder.encode(chunk+' '+word).length>480){
+   const end=chunk.lastIndexOf('. ');
+   if(end>chunk.length/2){
+    parts.push(chunk.slice(0,end+1));
+    chunk=chunk.slice(end+2);
+   }else{parts.push(chunk);chunk=''}
+  }
+  chunk=(chunk+' '+word).trim();
+ }
+ if(chunk)parts.push(chunk);
+ return parts;
 }
 async function localize(root,notice){
  const locale=lang;
@@ -110,28 +147,19 @@ async function localize(root,notice){
  if(!nodes.length){if(root.querySelector('[data-done]'))notice.textContent=labels[4];return;}
  notice.textContent=labels[3];
  let failed=false;
- const groups=[];
- for(const node of nodes){
-  const text=node.data.trim().replace(/\s+/g,' ');
-  let group=groups[groups.length-1];
-  if(!group || group.size+text.length>1100){
-   group={items:[],size:0};
-   groups.push(group);
-  }
-  group.items.push({node,text});
-  group.size+=text.length+1;
- }
  async function worker(){
-  while(groups.length && current()){
-   const {items}=groups.shift();
+  while(nodes.length && current()){
+   const node=nodes.shift();
    try{
-    const output=await translated(items.map(i=>i.text),locale);
+    const output=[];
+    for(const part of segments(node.data.trim())){
+     if(!current())return;
+     output.push(await translated(part,locale));
+    }
     if(!current())return;
-    items.forEach(({node},i)=>{
-     node.data=node.data.replace(/\S[\s\S]*\S|\S/,()=>output[i]);
-     node.parentElement.lang=locale;
-     node.parentElement.dataset.done='1';
-    });
+    node.data=node.data.replace(/\S[\s\S]*\S|\S/,()=>output.join(' '));
+    node.parentElement.lang=locale;
+    node.parentElement.dataset.done='1';
    }catch{failed=true}
   }
  }
@@ -140,7 +168,7 @@ async function localize(root,notice){
  notice.textContent=failed?labels[5]:labels[4];
  if(failed){
   const again=element('button',retry);
-  again.onclick=()=>switchLanguage(locale);
+  again.onclick=()=>{quotaReached=false;switchLanguage(locale)};
   notice.append(again);
  }
  const original=element('button',labels[6]);
