@@ -55,6 +55,15 @@
           "value": "public, max-age=0, s-maxage=10, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/media/guide/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
     }
   ]
 }

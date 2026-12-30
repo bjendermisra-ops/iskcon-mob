@@ -2,7 +2,7 @@
 const PREFIX='temple-public-cache-', CACHE=PREFIX+'v2', MAX_IMAGES=24;
 const root=new URL(self.registration.scope);
 const guide=new URL('guide.html',root);
-const poses=new Set(['pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
+const poses=new Set(['media/guide/krishna-v1.webp','media/guide/kirtan-v1.webp','media/guide/japa-v1.webp','media/guide/tilak-v1.webp','media/guide/bhoga-v1.webp','media/guide/family-v1.webp','media/guide/gaura-dandavat-v1.webp','media/guide/gaura-panchanga-v1.webp','media/guide/guru-panchanga-v1.webp','media/guide/radha-dandavat-v1.webp','pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
 const pune=new URL('pune.html',root).pathname;
 const academyAssets=new URL('academy/assets/',root).pathname;
 self.addEventListener('install',event=>{
@@ -20,7 +20,7 @@ let trimQueue=Promise.resolve();
 function remember(request,response){
   trimQueue=trimQueue.catch(()=>{}).then(async()=>{
     const cache=await caches.open(CACHE);
-    const keys=(await cache.keys()).filter(k=>k.destination==='image'||new URL(k.url).origin!==root.origin||new URL(k.url).pathname.startsWith(academyAssets));
+    const keys=(await cache.keys()).filter(k=>poses.has(new URL(k.url).pathname)||k.destination==='image'||new URL(k.url).origin!==root.origin||new URL(k.url).pathname.startsWith(academyAssets));
     // Keep storage bounded, including opaque third-party responses.
     if(keys.length>=MAX_IMAGES&&!keys.some(k=>k.url===request.url))await cache.delete(keys[0]);
     await cache.put(request,response);
@@ -65,3 +65,4 @@ self.addEventListener('fetch',event=>{
     })());
   }
 });
+
