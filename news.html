@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src https://iskconnews.org; connect-src 'self' https://iskcon-mob.vercel.app https://iskconnews.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src https://iskconnews.org; connect-src https://translate.googleapis.com 'self' https://iskcon-mob.vercel.app https://iskconnews.org; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <title>ISKCON News</title>
 <style>
 *{box-sizing:border-box}
@@ -43,15 +43,30 @@ article img{width:100%;border-radius:14px;display:block;margin:16px 0 8px}
 @keyframes wave{to{background-position:100%}}
 @keyframes enter{from{opacity:0;transform:translateY(8px)}}
 article a{color:var(--accent)}article iframe{width:100%;aspect-ratio:16/9;border:0}article table{display:block;overflow:auto}article button,#more{color:white;background:#095652;border-radius:25px;padding:12px 20px;margin:16px auto}article:focus{outline:none}
+
+#credits,.attribution{font:14px/1.5 system-ui;color:var(--muted);padding:12px 14px;border-radius:14px;border:1px solid var(--line);margin-bottom:14px}
+#credits{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:space-between}
+#credits a,.attribution a{color:var(--accent);text-underline-offset:3px;font-weight:600}
+#credits select{font:inherit;background:var(--paper);border:1px solid var(--line);color:var(--ink);padding:9px;border-radius:12px;min-height:44px}
+.attribution a{display:block;margin:5px 0}
+.attribution span{display:block;font-size:12px}
+.trans{font:13px/1.6 system-ui;color:var(--muted);margin:6px 0 14px}
+.trans button{display:inline;padding:5px 10px;margin:0 6px;background:transparent;color:var(--accent);font:inherit;text-decoration:underline}
+:lang(hi) strong,:lang(mr) strong,article:lang(hi),article:lang(mr){font-family:system-ui,sans-serif;line-height:1.55}
+article:lang(hi) h2,article:lang(mr) h2{line-height:1.4}
+.sourceLink{font:600 14px system-ui;display:inline-block;padding:5px 0 10px}
 </style>
-<script defer src="iskcon-news.js"></script>
+<script defer src="iskcon-news.js?v=3"></script>
 </head>
 <body>
 <header><nav><button id="back">←</button><h1>ISKCON News</h1><button id="refresh">↻</button></nav></header>
 <main>
+<div id="credits"><div><a href="https://iskconnews.org/" target="_blank" rel="noopener noreferrer">ISKCON News ↗</a><br><span>iskconnews.org</span></div>
+<select id="language" aria-label="News language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></div>
 <section id="feed">
 <input type="search" id="search" maxlength="90">
 <div id="status" role="status"></div>
+<div class="trans" id="translation" role="status"></div>
 <div id="stories" class="busy" lang="en"></div>
 <button id="more" hidden></button>
 </section>

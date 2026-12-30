@@ -3,10 +3,14 @@ const $ = id => document.getElementById(id);
 const article = document.querySelector('article');
 const cacheKey = 'temple.news.v1';
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
-const lang = ['hi','mr'].includes(read('lang')) ? read('lang') : 'en';
+let lang = ['hi','mr'].includes(read('lang')) ? read('lang') : 'en';
+let currentPost=null,dateFormat;
+let title,search,back,refresh,loading,more,retry,offline,empty,failed,play;
+function applyLanguage(){
+$('language').value=lang;
 document.documentElement.lang = lang;
 document.documentElement.classList.toggle('dark',read('theme')==='dark');
-const [title,search,back,refresh,loading,more,retry,offline,empty,failed,play] = {
+[title,search,back,refresh,loading,more,retry,offline,empty,failed,play] = {
  en:['ISKCON News','Search all stories','Back','Refresh','Loading stories…','More stories','Try again','Showing saved stories','No stories found','Could not load news','Play video'],
  hi:['इस्कॉन समाचार','सभी खबरें खोजें','वापस','ताज़ा करें','खबरें आ रही हैं…','और खबरें','फिर कोशिश करें','सहेजी हुई खबरें','कोई खबर नहीं मिली','खबरें लोड नहीं हुईं','वीडियो चलाएँ'],
  mr:['इस्कॉन बातम्या','सर्व बातम्या शोधा','मागे','रिफ्रेश करा','बातम्या येत आहेत…','आणखी बातम्या','पुन्हा प्रयत्न करा','जतन केलेल्या बातम्या','बातम्या सापडल्या नाहीत','बातम्या लोड झाल्या नाहीत','व्हिडिओ पहा']
@@ -16,10 +20,160 @@ $('search').placeholder=search;
 $('search').setAttribute('aria-label',search);
 $('back').setAttribute('aria-label',back);
 $('refresh').setAttribute('aria-label',refresh);
+$('more').textContent=more;
+$('status').textContent='';
+dateFormat=new Intl.DateTimeFormat(lang+'-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+applyLanguage();
 const source='https://iskconnews.org';
 const endpoint=location.protocol==='https:' && !['localhost','127.0.0.1'].includes(location.hostname) && !location.hostname.endsWith('.github.io')
  ? '/api/iskcon-news' : 'https://iskcon-mob.vercel.app/api/iskcon-news';
-const dateFormat=new Intl.DateTimeFormat(lang+'-IN',{day:'numeric',month:'short',year:'numeric'});
+const strings={
+ en:['Original article','Copyright notice','Content and photos belong to ISKCON News and the respective rights holders.','','','','English original','Source'],
+ hi:['मूल लेख','कॉपीराइट सूचना','लेख और तस्वीरों के अधिकार इस्कॉन न्यूज़ और संबंधित अधिकारधारकों के पास हैं।','अनुवाद हो रहा है…','Google का स्वचालित अनुवाद। त्रुटियाँ संभव हैं।','कुछ अंशों का अनुवाद नहीं हो पाया। अंग्रेज़ी मूल दिखाया गया है।','अंग्रेज़ी मूल पढ़ें','स्रोत'],
+ mr:['मूळ लेख','कॉपीराइट सूचना','लेख आणि छायाचित्रांचे हक्क इस्कॉन न्यूज व संबंधित हक्कधारकांकडे आहेत.','भाषांतर सुरू आहे…','Google चे स्वयंचलित भाषांतर. चुका असू शकतात.','काही भागांचे भाषांतर झाले नाही. मूळ इंग्रजी मजकूर दाखवला आहे.','मूळ इंग्रजी वाचा','स्रोत']
+};
+function attribution(post){
+ const box=element('aside');
+ box.className='attribution';
+ box.lang=lang;
+ const labels=strings[lang];
+ box.append(element('b',labels[7]+' · ISKCON News'));
+ function link(text,url){
+  const a=element('a',text+' ↗');
+  a.href=url;
+  a.target='_blank';
+  a.rel='noopener noreferrer';
+  box.append(a);
+ }
+ try{
+  const url=new URL(post.link);
+  if(url.origin===source && !url.username && !url.password){
+   link(labels[0],url.href);
+   box.append(element('span',url.href));
+  }
+ }catch{}
+ box.append(element('p',labels[2]));
+ link(labels[1],source+'/copyright-notice/');
+ return box;
+}
+
+// Translate public story text only. Never send searches, markup, user data or attribution.
+const pending=new Map();
+function translated(lines,locale){
+ const raw=lines.join('\n');
+ const key='news.translation.'+locale+':'+raw;
+ if(pending.has(key))return pending.get(key);
+ const task=(async()=>{
+  const cached=read(key);
+  if(cached){
+   try{const parsed=JSON.parse(cached);if(Array.isArray(parsed)&&parsed.length===lines.length)return parsed}catch{}
+  }
+  const abort=new AbortController();
+  const timeout=setTimeout(()=>abort.abort(),12500);
+  try{
+   const u=new URL('https://translate.googleapis.com/translate_a/single');
+   u.search=new URLSearchParams({client:'gtx',sl:'en',tl:locale,dt:'t',q:raw});
+   const r=await fetch(u,{credentials:'omit',referrerPolicy:'no-referrer',signal:abort.signal});
+   if(!r.ok)throw Error();
+   const data=await r.json();
+   const result=data[0].map(item=>item[0]).join('').trim().split(/\s*\n\s*/);
+   if(result.length!==lines.length || result.some(t=>!t.trim()) || !/[\u0900-\u097f]/.test(result.join('')))throw Error();
+   try{
+    const keys=Object.keys(localStorage).filter(k=>k.startsWith('news.translation.'));
+    if(keys.length>=65)localStorage.removeItem(keys[0]);
+    localStorage.setItem(key,JSON.stringify(result));
+   }catch{}
+   return result;
+  }finally{clearTimeout(timeout)}
+ })().finally(()=>pending.delete(key));
+ pending.set(key,task);
+ return task;
+}
+async function localize(root,notice){
+ const locale=lang;
+ const token=Symbol();
+ notice.job=token;
+ notice.lang=locale;
+ notice.replaceChildren();
+ if(locale==='en')return;
+ const labels=strings[locale];
+ const current=()=>notice.job===token && notice.isConnected && lang===locale;
+ const nodes=[];
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ while(walker.nextNode()){
+  const node=walker.currentNode;
+  if(!node.parentElement.hasAttribute('data-done') && !node.parentElement.closest('small,.sourceLink,aside,.trans,button:not(.story),script,style') && /[A-Za-z]/.test(node.data) && !/^(https?:|www\.)/i.test(node.data.trim())){
+   nodes.push(node);
+  }
+ }
+ if(!nodes.length){if(root.querySelector('[data-done]'))notice.textContent=labels[4];return;}
+ notice.textContent=labels[3];
+ let failed=false;
+ const groups=[];
+ for(const node of nodes){
+  const text=node.data.trim().replace(/\s+/g,' ');
+  let group=groups[groups.length-1];
+  if(!group || group.size+text.length>1100){
+   group={items:[],size:0};
+   groups.push(group);
+  }
+  group.items.push({node,text});
+  group.size+=text.length+1;
+ }
+ async function worker(){
+  while(groups.length && current()){
+   const {items}=groups.shift();
+   try{
+    const output=await translated(items.map(i=>i.text),locale);
+    if(!current())return;
+    items.forEach(({node},i)=>{
+     node.data=node.data.replace(/\S[\s\S]*\S|\S/,()=>output[i]);
+     node.parentElement.lang=locale;
+     node.parentElement.dataset.done='1';
+    });
+   }catch{failed=true}
+  }
+ }
+ await Promise.all([worker(),worker()]);
+ if(!current())return;
+ notice.textContent=failed?labels[5]:labels[4];
+ if(failed){
+  const again=element('button',retry);
+  again.onclick=()=>switchLanguage(locale);
+  notice.append(again);
+ }
+ const original=element('button',labels[6]);
+ original.onclick=()=>switchLanguage('en');
+ notice.append(original);
+}
+function switchLanguage(next){
+ if(!['en','hi','mr'].includes(next))return;
+ lang=next;
+ applyLanguage();
+ const selected=currentPost;
+ const y=window.scrollY;
+ const old=posts.slice();
+ draw(old,true);
+ if(selected){
+  const card=$('stories').children[posts.findIndex(p=>p.id===selected.id)];
+  const prior=scroll;
+  display(selected,card,false);
+  scroll=prior;
+ }
+ window.scrollTo(0,y);
+}
+$('language').onchange=e=>switchLanguage(e.target.value);
+let appLang=lang;
+function syncLanguage(){
+ const next=read('lang')||'en';
+ if(next!==appLang){appLang=next;switchLanguage(next)}
+}
+window.addEventListener('pageshow',syncLanguage);
+window.addEventListener('storage',syncLanguage);
+window.addEventListener('temple-language-change',syncLanguage);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncLanguage()});
+
 let posts=[], page=0, active, timer, scroll=0, lastCard, query='';
 
 function element(tag,text){
@@ -94,16 +248,27 @@ function renderContent(node,parent){
  for(const child of node.childNodes)renderContent(child,target);
 }
 function display(post,card,push=true){
+ currentPost=post;
  lastCard=card;
  scroll=window.scrollY;
  if(push)history.pushState({reader:true},'','#story-'+post.id);
  $('feed').hidden=$('refresh').hidden=true;
  article.replaceChildren(element('h2',post.headline),element('small',post.credit));
+ const notice=element('div');
+ notice.className='trans';
+ notice.setAttribute('role','status');
+ const credit=attribution(post);
+ const original=credit.querySelector('a');
+ if(original){const top=original.cloneNode(true);top.className='sourceLink';article.append(top)}
+ article.append(notice);
  const hero=image(post.photo,'',false);
  if(hero)article.append(hero);
  const content=parse(post.content.rendered);
  for(const child of content.childNodes)renderContent(child,article);
+ article.append(credit);
+ article.lang=lang;
  article.hidden=false;
+ localize(article,notice);
  article.focus({preventScroll:true});
  window.scrollTo(0,0);
 }
@@ -114,6 +279,7 @@ window.onpopstate=()=>{
   const post=posts.find(p=>'#story-'+p.id===location.hash);
   if(post){display(post,lastCard,false);return}
  }
+ currentPost=null;
  article.hidden=true;
  article.replaceChildren();
  $('feed').hidden=$('refresh').hidden=false;
@@ -130,7 +296,7 @@ function draw(items,replace){
   if(!p.title?.rendered || !p.content?.rendered || p.content.protected || posts.some(x=>x.id===p.id))continue;
   const date=new Date(p.date_gmt+'Z');
   p.headline=parse(p.title.rendered).textContent.trim();
-  p.credit=[p.yoast_head_json?.author||'ISKCON News',isNaN(date)?'':dateFormat.format(date)].filter(Boolean).join('  ·  ');
+  p.credit=['ISKCON News',p.yoast_head_json?.author,isNaN(date)?'':dateFormat.format(date)].filter(Boolean).join('  ·  ');
   p.photo=p.yoast_head_json?.og_image?.[0]?.url || parse(p.content.rendered).querySelector('img')?.getAttribute('src');
   const card=element('button');
   card.className='story';
@@ -143,6 +309,7 @@ function draw(items,replace){
   $('stories').append(card);
   posts.push(p);
  }
+ localize($('stories'),$('translation'));
 }
 async function load(number){
  active?.abort();
