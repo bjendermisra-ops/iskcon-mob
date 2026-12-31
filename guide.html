@@ -85,6 +85,18 @@ video{aspect-ratio:1;object-fit:contain;display:block;width:100%;border-radius:1
 .demo video{aspect-ratio:16/9;border-radius:0}
 .demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .demo small{white-space:nowrap}
+.coach{background:var(--card);border:1px solid var(--edge);padding:12px;border-radius:22px;margin:15px 0;box-shadow:0 8px 22px #5d183210}
+.coachhead,.modes,.gControls{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.coachhead{padding:4px 5px 10px;color:var(--brand)}
+.coachhead span{font-size:13px;color:var(--mut)}
+.modes{background:var(--soft);border-radius:14px;padding:4px;margin-bottom:8px}
+.modes button,.gControls button{flex:1;border-radius:11px;font-weight:700;font-size:15px;padding:5px}
+.modes [aria-pressed=true],#gPlay{background:#80183c;color:white}
+.coach canvas{display:block;margin:auto;width:100%;max-width:min(465px,44vh);border-radius:15px}
+.gControls{margin-top:10px}
+#gReset{background:var(--soft)}
+#gSlider{width:calc(100% - 88px);accent-color:#bf5932;vertical-align:middle;height:32px}
+#gTime{padding-left:6px;color:var(--mut);font-size:13px}
 </style></head>
 <body><header><a id="back" href="index.html">←</a><b>ISKCON<br>Hadapsar</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
 <main id="main"></main><dialog id="zoom"><button id="closeZoom">×</button><img id="big" alt=""></dialog>
@@ -163,7 +175,364 @@ const shrines=[
  ['Sri Sri Gaura Nitai|श्री श्री गौर निताई|श्री श्री गौर निताई',art[6],art[7]],
  ['Sri Sri Radha Krishna|श्री श्री राधा कृष्ण|श्री श्री राधा कृष्ण',art[9],'pranam-kneel-v1.webp']
 ];
+let disposeGuide=()=>{};
+function guideCard(){
+ const mode=tr('Choose your guide|अपना अभ्यास चुनें|सराव निवडा')
+ return '<section class="coach"><div class="coachhead"><strong>'+tr('Guided practice|साथ में अभ्यास|सोबत सराव')+'</strong><span>'+tr('Hindi audio|हिन्दी आवाज़|हिंदी आवाज')+'</span></div>'+
+ '<div class="modes" role="group" aria-label="'+mode+'"><button id="gMale">'+tr('Male|पुरुष|पुरुष')+'</button><button id="gFemale">'+tr('Female|महिला|महिला')+'</button></div>'+
+ (day===6?'<div class="modes"><button id="gGuru">'+tr(shrines[0][0])+'</button><button id="gGaura">'+tr('Gaura Nitai|गौर निताई|गौर निताई')+'</button></div>':'')+
+ '<canvas id="gCanvas" width="720" height="960" role="img" aria-label="'+tr(lessons[day-1][0])+'"></canvas>'+
+ '<div class="gControls"><button id="gPlay"></button><button id="gReset">↻ '+tr('Replay|दोहराएँ|पुन्हा')+'</button></div>'+
+ '<input type="range" id="gSlider" min="0" step=".1" aria-label="'+tr('Position|समय|वेळ')+'"><output id="gTime"></output>'+
+ '<p class="note" id="gInfo" role="status"></p></section>'
+}
+function mountGuide(d){
+ const x=$('gCanvas').getContext('2d'),play=$('gPlay'),bar=$('gSlider'),msg=$('gInfo'),clock=$('gTime')
+ let female=get('bhakti.voice')==='f',shrine=0,photo=new Image(),sound,paused=true,duration,t=0,frame,epoch=0,alive=true,last=-1
+
+const steps=[
+ ['शांत बैठें।','श्रीकृष्ण के दर्शन करें।','हाथ जोड़कर सेवा का संकल्प लें।'],
+ ['पहले पंचतत्त्व मंत्र पढ़ें।','फिर हरे कृष्ण महामंत्र बोलें।','हर नाम ध्यान से सुनें।'],
+ ['दायाँ हाथ · तर्जनी अलग','अँगूठे और मध्यमा से मनका पकड़ें।','एक मनका · पूरा महामंत्र'],
+ ['गोपीचन्दन का लेप बनाएँ।','अनामिका से दो रेखाएँ बनाएँ।','नीचे तुलसी पत्र का आकार दें।'],
+ ['धुले हुए फल थाली में रखें।','बिना चखे कृष्ण को अर्पित करें।','प्रसाद सबको बाँटें।'],
+ ['','',''],
+ ['सुबह जप करें।','गीता का एक श्लोक पढ़ें।','परिवार के साथ कीर्तन करें।']
+]
+
+const {cos,sin,PI}=Math, gold='#ffd180',milk='#fff7da',wine='#401532',dark='#391827',skin='#d7814b',edge='#8f3d2c',saff='#ffb334',red='#cc4f23'
+const smooth=v=>(v=Math.min(1,Math.max(0,v)),v*v*(3-2*v)),mix=(a,b,k)=>a+(b-a)*k
+function grad(a,b,c,d,...stops){let g=x.createLinearGradient(a,b,c,d);stops.forEach((s,i)=>g.addColorStop(i/(stops.length-1),s));return g}
+function rect(a,b,w,h,f,r=0){x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fillStyle=f;x.fill()}
+function dot(a,b,r,h,f){x.beginPath();x.ellipse(a,b,r,h,0,0,7);x.fillStyle=f;x.fill()}
+function line(p,q,w,f){x.lineCap='round';x.beginPath();x.moveTo(...p);x.lineTo(...q);x.strokeStyle=f;x.lineWidth=w;x.stroke()}
+function txt(s,a,b,z,f=milk,max=664){x.font='bold '+z+'px "Noto Sans Devanagari",sans-serif';x.fillStyle=f;x.textAlign='center';x.fillText(s,a,b,max)}
+function path(f,...pts){x.beginPath();x.moveTo(...pts.shift());for(let p of pts)p.length===2?x.lineTo(...p):x.bezierCurveTo(...p);x.fillStyle=f;x.fill()}
+function bead(a,b,r){
+ let g=x.createRadialGradient(a-r*.38,b-r*.49,r*.03,a,b,r)
+ ;['#fff0b4','#e09b4a','#90461e','#542514'].forEach((s,i)=>g.addColorStop([0,.43,.85,1][i],s));dot(a,b,r,r,g)
+}
+function bg(t){
+ rect(0,0,720,960,grad(0,0,0,960,'#26102c','#6a243e','#291222'))
+ rect(0,94,720,552,grad(0,94,0,646,'#ffca83','#fff0c2','#fccc8c'))
+ for(let i=0;i<3;i++){
+ let a=110+i*250
+ rect(a-105,230,210,335,'#fff2ce',100)
+ for(let side of [-1,1]){
+ let b=a+side*123
+ rect(b-17,108,34,425,grad(b-17,0,b+17,0,'#d88b52','#ffe6ad','#d58b48'))
+ for(let y of [130,145,495,508,520])rect(b-29,y,58,10,'#cd7842',4)
+ }
+ for(let j=-12;j<=12;j++){let u=j/12;dot(a+u*10*12,120+48*(1-u*u),8,9,j%4?'#ef851d':'#b6342b')}
+ }
+ rect(0,532,720,114,grad(0,532,0,645,'#ebb771','#fff1c8'))
+ for(let j=-4;j<5;j++)line([360+j*94,532],[360+j*165,646],1,'#d9a269')
+ for(let a of [49,671]){
+ rect(a-5,413,10,119,'#9a4c27');dot(a,529,32,6,'#ae6025')
+ dot(a,411,29,9,'#ac5123');dot(a,393,8,17+sin(t*7+a)*3,'#fc8722');dot(a,398,5,12,'#fffbcc')
+ }
+}
+function pose(t){
+ let keys=[
+ [0, [278,578,278,471,278,366,276,216,301,298,356,240,0]],
+ [4.6,[278,578,278,471,278,366,276,216,301,298,356,240,0]],
+ [5.35,[251,578,334,510,236,462,276,318,293,399,345,340,.15]],
+ [6.1,[192,580,297,580,242,490,252,341,278,424,332,363,.05]],
+ [6.65,[192,580,297,580,264,481,350,359,400,421,470,456,.54]],
+ [7.55,[192,580,297,580,319,478,448,551,525,571,604,591,1.65]],
+ [8.6,[110,586,215,579,315,540,462,568,541,578,620,592,1.57]],
+ [9.6,[97,586,203,583,309,579,458,577,537,583,616,592,1.57]]]
+ if(female)keys.splice(5,3,
+ [7.5,[172,580,274,580,208,505,329,465,369,538,440,562,1]],
+ [8.6,[163,580,266,580,202,523,340,515,376,583,464,590,1.79]],
+ [9.6,[158,580,268,580,198,526,340,536,373,595,471,597,1.96]])
+ let a=t<31?t:9.6-(t-31)*1.94,j=1;while(j<keys.length-1&&keys[j][0]<a)j++
+ let p=keys[j-1],q=keys[j],k=smooth((a-p[0])/(q[0]-p[0])),v=p[1].map((n,i)=>mix(n,q[1][i],k))
+ let [A,K,H,S,E,W]=Array.from({length:6},(_,i)=>v.slice(2*i,2*i+2)),r=v[12],bend=smooth((a-4.6)/1.5)
+ dot(357,609,Math.min(320,105+Math.max(0,a-4)*55),14,'#90392031')
+ if(female){
+ let [h,y]=H,[k,b]=K
+ path(red,[h-28,y-7],[h-66,y+20,A[0]-35,554,A[0]-14,600],[k+18,602],[k+58,b-16,k+17,b-56,h+28,y-9])
+}
+ let toe=[A[0]+mix(42,-45,bend),599]
+ line(A,toe,21,edge);line(A,toe,17,skin)
+ for(let [u,b,z] of [[A,K,42],[K,H,60],[H,S,69]]){
+ line(u,b,z+6,red);line(u,b,z,grad(u[0],u[1]-30,u[0]+20,u[1]+27,'#ffdf73','#f69a25','#df5e1a'))
+ line([u[0]+3,u[1]+8],[b[0]+4,b[1]+9],4,'#ffe49879')
+ }
+ if(female){
+ let [h,y]=H,[k,b]=S
+ line(H,S,80,'#d4561a')
+ line(H,S,72,grad(h,y-36,k,b+22,'#ffda7d','#f18b28','#dc5922'))
+ line([h-17,y-12],[k-19,b-17],6,gold)
+}
+x.save();x.translate(...S);x.rotate(r)
+ line([0,0],[0,-38],33,edge)
+ dot(1,-62,41,46,edge);dot(1,-63,39,44,grad(-32,-92,31,-30,'#f8b578',skin))
+ if(female){
+ path('#9e2a25',[-45,28],[-70,-56,-47,-148,28,-105],[32,-85],[0,-94,-34,-47,-17,21])
+ path('#f99633',[-41,27],[-61,-63,-45,-137,24,-103],[26,-94],[-14,-89,-37,-48,-22,20])
+ dot(-6,-43,5,7,gold)
+}else dot(-35,-72,8,12,dark);if(!female)path(dark,[-37,-72],[-52,-58,-43,-42,-59,-49],[-42,-33,-36,-57,-35,-66])
+ dot(-6,-55,10,12,edge);dot(-4,-54,8,9,skin)
+ path(skin,[34,-68],[47,-51],[31,-49]);line([15,-74],[28,-76],3,dark)
+ line([19,-64],[29,-65],3,dark);line([24,-39],[32,-40],2,edge)
+ line([24,-95],[34,-76],4,milk);line([32,-91],[35,-76],2,milk)
+ for(let i=-4;i<=4;i++)bead(i*5,-18+3*cos(i*.4),3.4)
+ x.restore()
+ if(female){
+ let [h,y]=H,[k,b]=S
+ let px=k-56*cos(r)+74*sin(r),py=b-56*sin(r)-74*cos(r)
+ path('#f7a13b',[h-27,y-8],[h-42,y-50,k-32,b-82,px,py],[k-14,b-8],[h-22,y+5])
+ line([h-20,y-23],[k-27,b-36],6,'#ac3322')
+}
+line(S,E,35,edge);line(S,E,29,skin)
+ line(S,S.map((n,i)=>mix(n,E[i],.54)),47,red);line(S,S.map((n,i)=>mix(n,E[i],.48)),44,saff)
+ line(E,W,24,edge);line(E,W,20,'#e59256')
+ let ang=mix(-1.48,.12,smooth((a-6.1)/1.3))
+ if(female)dot(W[0]-6,W[1],5,13,gold);x.save();x.translate(...W);x.rotate(ang)
+ line([0,0],[34,0],16,edge);line([0,-1],[34,-1],12,'#eea467')
+ line([5,-4],[18,-13],8,skin);x.restore()
+ if(false){txt('बायाँ कंधा वेदी की ओर',501,315,27,wine,300);line([302,221],[420,289],2,edge);dot(302,221,5,5,red)}
+}
+function hand(t){
+ let grab=smooth((t-40)/4),shift=smooth((t-61.8)/1.25)+smooth((t-81)/.85)+smooth((t-92)/.85)
+ let open=1-grab+.47*Math.sin(shift*PI)**2,roll=6*sin(t*3.5)*grab
+ let u=t<62?0:t<81.45?1:2
+ let rev=smooth((t-93)/2),back=smooth((t-98)/2)
+ let palm=grad(217,221,471,598,'#ffcb91','#df8552','#ae5135')
+ path(palm,[287,647],[304,595,316,562,269,498],[180,388,268,278,340,291],[438,259,549,366,533,487],[510,574,477,589,493,647])
+ function finger(p,q,r,w){
+ for(let [size,f] of [[w+5,edge],[w,palm],[w*.55,'#ffb67d']]){
+ line(p,q,size,f);line(q,r,size,f)}
+ }
+ finger([302,379],[238,255],[200,191],46)
+ finger([497,452],[539,375],[508,330],37)
+ finger([454,402],[475,317],[420,283],45)
+ let mx=294+open*69,my=314-open*28+roll
+ finger([370,353],[396,257],[mx,my],51)
+ let head=t<94?-shift:1+back
+ function point(n){let d=n*56;return [274+d,350+d*d*.00167]}
+ let [sx,sy]=point(head)
+ let seed=rev>.5?4:0
+ for(let j=-9;j<=10;j++){
+ let n=rev>.5?head+j:head+j
+ line(point(n),point(n+1),9,'#87361e')
+ }
+ for(let j=-9;j<=10;j++){
+ let [a,b]=point(head+j)
+ if(!j){
+ for(let k=-6;k<=6;k++)line([a,b+32],[a+k*4+7*sin(t*3),b+125+3*cos(k)],5,k%2?red:'#f58914')
+ rect(a-14,b+46,28,10,gold,3);bead(a,b,37)
+ }else bead(a,b,24)
+ }
+ let tx=238-68*open+9*Math.sin(shift*PI)**2
+ finger([297,513],[214-42*open,451],[tx,369+open*48-roll],60)
+ dot(tx-3,375+open*48-roll,17,19,'#ffca9c')
+ if(t<40.1||t>=94){
+ let a=t>=94?570:Math.min(600,Math.max(sx,132))
+ line([a,254],[sx,sy-45],3,wine);dot(sx,sy-45,6,6,wine)
+ rect(a-75,202,150,54,wine,27);txt('सुमेरु',a,240,29)
+ }else if(t<48.6){
+ let i=t<41.5?0:t<44?1:2
+ let p=[[tx-20,381],[mx+10,my-31],[196,165]][i],b=i===0?[108,301]:i===1?[479,202]:[360,186]
+ line(p,b,3,wine);dot(...p,6,6,wine)
+ rect(b[0]-101,b[1]-26,202,52,wine,26);txt(['अँगूठा','मध्यमा','तर्जनी दूर'][i],b[0],b[1]+10,27)
+ }else if(t>=62&&t<94){
+ rect(165,169,218,56,wine,28);txt('मनका  '+['०','१','२','३'][u]+'  /  १०८',274,207,26)
+ if(t>63.2&&t<92)dot(274,352,6,6,'#fff4ae')
+ }else {rect(170,185,380,52,wine,26);txt('हर माला से पहले',360,222,28)}
+}
+
+function backdrop(t){
+ bg(t)
+ if([1,5,6,7].includes(d)){
+  const pic=photo
+  if(pic.complete&&pic.naturalWidth){
+   const h=d===6?pic.naturalHeight*.57:pic.naturalHeight
+   x.drawImage(pic,0,0,pic.naturalWidth,h,0,94,720,d===6?276:440)
+   if(d===6){
+    rect(0,370,720,276,grad(0,370,0,646,'#ebc49b','#fff5da','#edbd88'))
+    for(let y of [408,482,600])line([0,y],[720,y],2,'#ad753846')
+   }
+  }
+ }
+}
+function drop(a,b,s,f){path(f,[a,b],[a-s,b-s,a-s,b-s*1.7,a,b-s*2],[a+s,b-s*1.7,a+s,b-s,a,b])}
+function teacher(t,tilak=false){
+ const y=329+3*sin(t*2),hair='#321c26',cloth=female?'#ab2c50':'#ce5617'
+ x.save();x.translate(360,y)
+ dot(0,292,214,131,cloth)
+ dot(0,295,196,123,grad(-175,250,162,280,female?'#ea6581':'#ffcc5a',cloth))
+ rect(-44,84,88,120,skin,32)
+ if(female)dot(0,18,161,206,cloth)
+ for(let side of [-1,1]){
+  dot(120*side,26,24,36,skin)
+  if(female)dot(125*side,60,11,16,gold)
+ }
+ dot(0,0,125,154,grad(-114,-62,88,99,'#ffc489','#c77446'))
+ if(female){
+ path(hair,[-122,7],[-130,-202,109,-224,124,3],[101,-79,58,-53,0,-118],[-60,-54,-98,-80,-122,7])
+ x.beginPath();x.ellipse(0,8,150,185,0,PI*.98,PI*2.03);x.lineWidth=9;x.strokeStyle=gold;x.stroke()
+ }
+ for(let side of [-1,1]){
+ let a=side*55
+ line([a-24,-24],[a+23,-24],8,hair)
+ let blink=t%3.7<.17||d===1&&t>4.6
+ if(!blink){dot(a,5,24,13,'#fff7e5');dot(a,5,12,13,hair);dot(a-3,2,4,4,'white')}
+ else line([a-19,6],[a+19,6],4,hair)
+ dot(a*1.44,47,22,10,'#dc653c55')
+ }
+ path('#b65b38',[0,8],[-12,49],[12,49])
+ dot(0,86,26,5+(!paused&&t<9?7*Math.abs(sin(t*11)):0),'#802c2a')
+ for(let i=-8;i<=8;i++)bead(i*11,188-i*i*.62,6)
+ const a=tilak?smooth((t-2)/2.1):1,b=tilak?smooth((t-4.3)/2.1):1
+ if(a)line([-12,-41],[-12,-41-64*a],6,milk)
+ if(b)line([12,-41],[12,-41-64*b],6,milk)
+ if(b===1){line([-12,-41],[12,-41],6,milk);drop(0,-8,tilak?15*smooth((t-6.4)/1.55):15,milk)}
+ if(tilak){
+ let h=smooth(t/2),q=smooth((t-4.1)/.25),w=smooth((t-6.4)/.45),off=smooth((t-8)/1.65)
+ let p=[mix(-184,mix(-12,12,q)*(1-w),h)-155*off,mix(200,-40-64*mix(a,b,q)*(1-w)+30*w,h)+265*off]
+ line([-154,320],[p[0]-51,p[1]+137],64,skin)
+ dot(p[0]-23,p[1]+108,45,53,skin)
+ for(let i=-1;i<3;i++){
+ const z=[p[0]-i*20,p[1]+(i===0?0:60+Math.abs(i)*7)]
+ line([p[0]-i*20-12,p[1]+109],z,17,'#ae5232')
+ line([p[0]-i*20-10,p[1]+109],z,14,'#eb985f')
+ }
+ dot(...p,8,9,milk)
+ }else{
+ let off=104*(1-smooth(t/3)),h=130+off
+ for(let side of [-1,1]){
+ line([side*140,312],[side*(19+off),h+98],52,skin)
+ line([side*(19+off),h+98],[side*(18+off),h],36,edge)
+ line([side*(19+off),h+98],[side*(18+off),h],30,'#eda367')
+ }
+ }
+ x.restore()
+}
+function offer(t){
+ let b=585-117*smooth((t-2)/4)
+ dot(360,b+24,197,28,'#62281845')
+ dot(360,b,206,44,edge);dot(360,b-6,203,40,gold);dot(360,b-9,184,31,milk)
+ for(let i=0;i<3;i++){
+ let a=360+(i-1)*80,y=b-41-155*(1-smooth((t-i*.54)/1.1))
+ dot(a,y,44,40,['#b82034','#ff9c16','#d6323a'][i]);dot(a-17,y-16,11,6,'#ffffff70');drop(a,y-27,14,'#5c8330')
+ }
+ for(let q of [-1,1]){
+ let k=smooth((t-6)/2)
+ let a=360+q*mix(178,22,k),y=mix(b,544,k)
+ line([360+q*219,678],[a,y+39],51,skin);line([a,y+39],[a-q*33*(1-k),y-52*k],36,'#ed9f64')
+ if(female)dot(a,y+45,23,7,gold)
+ }
+}
+function book(t){
+ let p=smooth((t-2)/3),a=360-244*p
+ for(let j of [-1,1]){
+ x.save();x.translate(360,571);x.scale(j,1)
+ rect(-3,-154,244,205,wine,12)
+ path(milk,[0,-145],[54,-176,163,-161,230,-153],[230,38],[152,28,65,13,0,42])
+ for(let k=0;k<6;k++)line([32,-121+k*24],[192,-124+k*24],5,k===Math.floor(t)%6?red:'#b78462')
+ x.restore()
+ }
+ let s=cos((t%5)/5*PI),h=sin((t%5)/5*PI)*67
+ path('#ffedbe',[360,613],[360,426],[360+s*225,418-h],[360+s*225,604-h])
+}
+function paint(t){
+ x.save();backdrop(t);x.beginPath();x.rect(0,94,720,552);x.clip()
+ if(d===6){
+  x.save();x.translate(0,89);x.scale(.91,.855);x.translate(35-170*(1-smooth((Math.min(t,duration-t+1)-3)/3)),0)
+  pose(t<=10?t:t<duration-4?10:31+(t-duration+4)*1.24)
+  x.restore()
+ }else if(d===3)hand(t<6?36+t*2:t<32?(t<10?48+(t-6)*3.75:t<21?63:81+Math.min(1,(t-21)*1.5)):94+(t-32))
+ else if(d===5)offer(t)
+ else if(d===7)book(t)
+ else if(d===1){
+  x.save();x.translate(-31,355);x.scale(.48,.46);teacher(t);x.restore()
+ }else teacher(t,d===4)
+ x.restore()
+ txt(d===6?(shrine?'श्री श्री गौर निताई':'श्रील प्रभुपाद'):lessons[d-1][0].split('|')[1],360,64,40,gold)
+ let lines=steps[d-1],active=Math.min(lines.length-1,Math.floor(t/10*lines.length)),reading=false
+ if(d===6){active=t<4?0:t<7?1:2;lines=[shrine?'गौर निताई को बाईं ओर रखें।':'श्रील प्रभुपाद को बाईं ओर रखें।',female?'घुटने टेकें और झुकें।':'दोनों हाथ आगे फैलाएँ।','माथा भूमि पर टिकाएँ।']}
+ if(t>=10&&[2,3,6].includes(d)){
+ let k=d===6?(shrine?0:2):d===2&&t<21?0:1
+ lines=prayers[k][2].split('\n')
+ if(k===0)lines=['श्रीकृष्ण चैतन्य','प्रभु नित्यानन्द','श्रीअद्वैत गदाधर','श्रीवासादि गौर भक्तवृन्द']
+ let start=d===2&&k===1?21:d===3?(t<21?10:21):10
+ let len=d===6?(shrine?11:20):11
+ active=Math.min(lines.length-1,Math.floor((t-start)/len*lines.length));reading=true
+ if(d===6&&t>=duration-4){lines=['धीरे से उठें।','हाथ जोड़ें।'];active=t<duration-2?0:1}
+ }
+ if(d===3&&t>=32){lines=['१०८ मनकों के बाद रुकें।','सुमेरु को पार न करें।','माला की दिशा बदलें।'];active=Math.min(2,Math.floor((t-32)/2))}
+ let gap=56
+ lines.forEach((s,i)=>{let y=794+(i-(lines.length-1)/2)*gap;if(i===active)rect(20,y-39,680,52,'#813249',22);txt(s,360,y,reading?34:36,i===active?gold:milk,650)})
+ rect(38,924,644,6,'#975b66',3);rect(38,924,644*t/duration,6,gold,3)
+}
+
+ const mantra=[2,3,6].includes(d)
+ const notice=mantra?tr('Hindi instructions. Read the highlighted prayer aloud during the pause.|हिन्दी में निर्देश सुनें। आवाज़ रुकने पर रंगीन पंक्ति के साथ मंत्र पढ़ें।|हिंदी सूचना ऐका. आवाज थांबल्यावर रंगीत ओळ वाचा.'):''
+ function update(){
+  paint(t);bar.value=t;clock.textContent=Math.floor(t)+' / '+duration+' s'
+  play.textContent=!paused?tr('Ⅱ Pause|Ⅱ रोकें|Ⅱ थांबा'):t>=duration?tr('↻ Replay|↻ दोहराएँ|↻ पुन्हा'):tr('▶ Play|▶ चलाएँ|▶ सुरू करा')
+ }
+ function pause(){
+  paused=true;cancelAnimationFrame(frame);if(sound)sound.pause();update()
+ }
+ function tick(now){
+  if(paused||!alive)return
+  if(now-last>40){
+   if(t<10&&!sound.paused&&!sound.ended)epoch=now-sound.currentTime*1000
+   last=now
+   t=Math.min(duration,Math.max(0,(now-epoch)/1000))
+   if(t>=duration){pause();return}
+   update()
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ function run(){
+  if(t>=duration)t=0
+  paused=false;epoch=performance.now()-1000*t
+  document.querySelectorAll('video').forEach(v=>v.pause())
+  if(t<10){
+   const clip=sound
+   try{clip.currentTime=t}catch{}
+   clip.play().catch(()=>{if(clip===sound&&!paused)msg.textContent=tr('Audio unavailable. Follow the text.|आवाज़ उपलब्ध नहीं है। नीचे पढ़ें।|आवाज उपलब्ध नाही. मजकूर वाचा.')})
+  }
+  update();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
+ }
+ function init(){
+  if(sound){sound.pause();sound.removeAttribute('src');sound.load()}
+  paused=true;cancelAnimationFrame(frame);t=0
+  duration=d===6?(shrine?25:34):d===2?32:d===3?38:10
+  bar.max=duration;msg.textContent=notice
+  const index=d===6?5+shrine:d===7?7:d-1
+  sound=new Audio();sound.preload='none'
+  sound.src='media/guide/lesson-'+(female?0:1)+'-'+index+'-v1.mp3'
+  photo=new Image()
+  photo.onload=()=>{if(alive)update()}
+  if([1,5,6,7].includes(d))photo.src=art[d===6?(shrine?7:8):d===7?5:d-1]
+  for(const [id,v] of [['gMale',!female],['gFemale',female],['gGuru',!shrine],['gGaura',!!shrine]])if($(id))$(id).setAttribute('aria-pressed',String(v))
+  update()
+ }
+ $('gMale').onclick=()=>{female=false;save('bhakti.voice','m');init()}
+ $('gFemale').onclick=()=>{female=true;save('bhakti.voice','f');init()}
+ if(d===6){
+  $('gGuru').onclick=()=>{shrine=0;init()}
+  $('gGaura').onclick=()=>{shrine=1;init()}
+ }
+ play.onclick=()=>paused?run():pause()
+ $('gReset').onclick=()=>{pause();t=0;run()}
+ bar.oninput=()=>{const n=Number(bar.value);sound.pause();paused=true;cancelAnimationFrame(frame);t=n;update()}
+ bar.onchange=run
+ function hidden(){if(document.hidden)pause()}
+ document.addEventListener('visibilitychange',hidden)
+ $('main').addEventListener('play',pause,true)
+ disposeGuide=()=>{alive=false;cancelAnimationFrame(frame);sound.pause();photo.onload=null;document.removeEventListener('visibilitychange',hidden);$('main').removeEventListener('play',pause,true)}
+ init()
+}
+
 function render(top=true){
+ disposeGuide();disposeGuide=()=>{};
  day=Number((location.hash.match(/^#day-([1-7])$/)||[])[1]||0);
  document.documentElement.lang=lang;
  $('language').value=lang;
@@ -180,7 +549,9 @@ function render(top=true){
  html+='<div class="bar">'+lessons.map((_,i)=>'<i class="'+(done.includes(i+1)?'yes':'')+'"></i>').join('')+'</div><p>'+count+' / 7 '+tr('completed|पूरे हुए|पूर्ण झाले')+'</p>';
  if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
  html+='</div>';
- if([0,2,3,6].includes(day)){
+ if(day)html+=guideCard();
+ if([2,3,6].includes(day)){
+  html+='<details><summary>'+tr('More video examples|और वीडियो देखें|आणखी व्हिडिओ पाहा')+'</summary>';
   const demos=[
    ['dandavat','Men · Dandavat|पुरुष · दण्डवत प्रणाम|पुरुष · दंडवत प्रणाम'],
    ['panchanga','Women · Panchanga|महिलाएँ · पंचांग प्रणाम|महिला · पंचांग प्रणाम'],
@@ -194,18 +565,14 @@ function render(top=true){
    const base='media/guide/'+key+'-v1';
    html+='<figure class="demo"><figcaption><strong>'+tr(label)+'</strong><small>0:08</small></figcaption><video controls playsinline preload="none" aria-label="'+tr(label)+'" poster="'+base+'.webp" src="'+base+'.mp4"></video></figure>';
   }
-  html+='<details><summary>'+tr('Read along · Mantras & animation|मंत्र और एनिमेशन के साथ अभ्यास|मंत्र आणि अ‍ॅनिमेशनसह सराव')+'</summary>';
-  const start=day===2?48:day===3?36:0;
-  const parts=[[0,'Dandavat|दण्डवत प्रणाम|दंडवत प्रणाम'],[10,'Prabhupada prayer|श्रील प्रभुपाद प्रणाम मंत्र|श्रील प्रभुपाद प्रणाम मंत्र'],[36,'Holding the mala|माला कैसे पकड़ें|माळ कशी धरावी'],[51,'Pancha-tattva|पंचतत्त्व मंत्र|पंचतत्त्व मंत्र'],[62,'First bead|पहला मनका|पहिला मणी'],[81,'Next bead|अगला मनका|पुढील मणी'],[92,'Reverse direction|दिशा बदलें|दिशा बदला']];
-  html+='<h2>'+tr('Pranam & japa · 1:42|प्रणाम और जप · 1:42|प्रणाम आणि जप · 1:42')+'</h2><p class="note">'+tr('Animated guide in Hindi. Read the highlighted lines aloud during the silent prayer breaks.|हिन्दी में देखकर सीखें। मंत्र के समय आवाज़ रुकेगी। रंगीन पंक्ति के साथ मंत्र बोलें।|हिंदी मार्गदर्शन. मंत्राच्या वेळी आवाज थांबेल. रंगीत ओळ सोबत म्हणा.')+'</p>';
-  html+='<video id="practice" playsinline controls preload="none" poster="media/guide/practice-v1.webp" src="media/guide/practice-v1.mp4'+(start?'#t='+start:'')+'"></video>';
-  html+='<select class="row" id="practiceJump" aria-label="'+tr('Practice|अभ्यास|सराव')+'"><option value="">'+tr('Practice a step|अभ्यास चुनें|सराव निवडा')+'</option>'+parts.map(([sec,label])=>'<option value="'+sec+'">'+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+tr(label)+'</option>').join('')+'</select></details>';
+  html+='</details>';
  }
  if(!day){
+  html+='<h2>'+tr('Seven guided practices|सात अभ्यास|सात सराव')+'</h2><p class="note">'+tr('Open a lesson and choose a male or female Hindi guide.|पाठ खोलें और पुरुष या महिला की आवाज़ में निर्देश सुनें।|धडा उघडा आणि पुरुष किंवा महिला आवाजात हिंदी सूचना ऐका.')+'</p>'+lessons.map((l,i)=>row(i+1,l)).join('');
   html+='<details><summary>'+tr('Seven-day overview|सात दिनों की झलक|सात दिवसांची ओळख')+'</summary>';
   html+='<h2>'+tr('Hindi video guide · 1:31|हिन्दी में सुनें और सीखें · 1:31|हिंदीत ऐका आणि शिका · 1:31')+'</h2><video id="movie" controls playsinline preload="none" poster="'+art[0]+'" src="media/guide/bhakti-voice-v1.mp4"></video>';
   html+='<select id="chapter" class="row" aria-label="'+tr('Video chapters|वीडियो के भाग|व्हिडिओचे भाग')+'"><option value="">'+tr('Jump to a lesson|वीडियो में पाठ चुनें|व्हिडिओतील धडा निवडा')+'</option>'+lessons.map((l,i)=>'<option value="'+[0,9,18,29,39,48,81][i]+'">'+(i+1)+' · '+tr(l[0])+'</option>').join('')+'</select>';
-  html+='</details><h2>'+tr('Your lessons|आपके पाठ|तुमचे धडे')+'</h2>'+lessons.map((l,i)=>row(i+1,l)).join('');
+  html+='</details>';
  }else{
   if(day!==6)html+=picture(art[day===7?5:day-1],lessons[day-1][0],'Illustration · Tap to enlarge|उदाहरण चित्र · बड़ा देखने के लिए छुएँ|उदाहरण चित्र · मोठे पाहण्यासाठी स्पर्श करा');
   html+=lessons[day-1].slice(1).map((v,i)=>'<div class="step"><b>'+(i+1)+'</b><p>'+tr(v)+'</p></div>').join('');
@@ -218,7 +585,7 @@ function render(top=true){
    }
    html+='<p class="note">'+tr('These examples show the devotee’s left side towards the shrine.|दोनों मुद्राओं के उदाहरण चित्र हैं। हर चित्र में भक्त का बायाँ भाग आराध्य की ओर है।|दोन्ही मुद्रा दाखवणारी ही उदाहरणे आहेत. प्रत्येक चित्रात भक्ताची डावी बाजू आराध्याकडे आहे.')+'</p>';
   }
-  for(const k of ({2:[0,1],3:[1],5:[2,3,4],6:[2]}[day]||[])){
+  for(const k of ({2:[0,1],3:[1],5:[2,3,4],6:[2,0]}[day]||[])){
    const p=prayers[k];html+='<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div>';
   }
   const [url,text]=actions[day-1];
@@ -231,16 +598,8 @@ function render(top=true){
  $('main').innerHTML=html;
  const players=Array.from($('main').querySelectorAll('video'));
  for(const player of players)player.onplay=()=>{for(const other of players)if(other!==player&&!other.paused)other.pause()};
- const practice=$('practice');
- if(practice){
-  $('practiceJump').onchange=e=>{
-   if(!e.target.value)return;
-   practice.currentTime=Number(e.target.value);
-   practice.play().catch(()=>practice.focus());
-   e.target.value='';
-  };
+ if(day)mountGuide(day);
 
- }
  if(!day)$('chapter').onchange=e=>{
    if(!e.target.value)return;
    const video=$('movie'),time=Number(e.target.value);
