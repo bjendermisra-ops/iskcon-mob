@@ -2,7 +2,7 @@
 const PREFIX='temple-public-cache-', CACHE=PREFIX+'v2', MAX_IMAGES=24;
 const root=new URL(self.registration.scope);
 const guide=new URL('guide.html',root);
-const poses=new Set(['media/guide/krishna-v1.webp','media/guide/kirtan-v1.webp','media/guide/japa-v1.webp','media/guide/tilak-v1.webp','media/guide/bhoga-v1.webp','media/guide/family-v1.webp','media/guide/gaura-dandavat-v1.webp','media/guide/gaura-panchanga-v1.webp','media/guide/guru-panchanga-v1.webp','media/guide/radha-dandavat-v1.webp','pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
+const poses=new Set(['media/guide/pancha-v1.webp','media/guide/nama-v1.webp','media/guide/seva-v1.webp','media/guide/krishna-small-v1.webp','media/guide/pancha-small-v1.webp','media/guide/japa-small-v1.webp','media/guide/tilak-small-v1.webp','media/guide/bhoga-small-v1.webp','media/guide/gaura-panchanga-small-v1.webp','media/guide/family-small-v1.webp','media/guide/nama-small-v1.webp','media/guide/seva-small-v1.webp','media/guide/krishna-v1.webp','media/guide/kirtan-v1.webp','media/guide/japa-v1.webp','media/guide/tilak-v1.webp','media/guide/bhoga-v1.webp','media/guide/family-v1.webp','media/guide/gaura-dandavat-v1.webp','media/guide/gaura-panchanga-v1.webp','media/guide/guru-panchanga-v1.webp','media/guide/radha-dandavat-v1.webp','pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
 const pune=new URL('pune.html',root).pathname;
 const academyAssets=new URL('academy/assets/',root).pathname;
 self.addEventListener('install',event=>{

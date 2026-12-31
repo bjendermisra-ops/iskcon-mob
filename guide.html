@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff8ee">
-<title>New to ISKCON? · Hadapsar</title>
+<title>First steps in bhakti · Shree Shree Radha Krishna Chandra Mandir</title>
 <script>
 (function(){
  const root=document.documentElement;
@@ -75,16 +75,31 @@ aside a{display:block;text-decoration:underline;padding:9px 0}
 dialog{padding:0;border:0;width:min(95vw,900px);background:var(--card);border-radius:14px;color:var(--ink)}
 dialog::backdrop{background:#090309da}
 dialog button{width:100%}
-@media(prefers-reduced-motion:no-preference){button:active,a:active{transform:scale(.975)}main{animation:arrive .23s ease-out}@keyframes arrive{from{opacity:.45;transform:translateY(6px)}}}
+@media(prefers-reduced-motion:no-preference){button:active,a:active{transform:scale(.975)}}
 details{margin:12px 0;border:1px solid var(--edge);background:var(--card);border-radius:18px;overflow:hidden}
 summary{font-size:18px;color:var(--brand);font-weight:700;padding:16px;cursor:pointer}
 details figure{margin:0;border:0;border-radius:0;border-top:1px solid var(--edge)}
-video{aspect-ratio:1;object-fit:contain;display:block;width:100%;border-radius:16px;background:#261320}
-#practice{aspect-ratio:3/4;max-height:66vh;margin:12px auto}
-#practiceJump{display:block;color:var(--ink)}
-.demo video{aspect-ratio:16/9;border-radius:0}
-.demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.demo small{white-space:nowrap}
+header b{font:700 clamp(14px,4vw,17px)/1.3 Georgia,serif;flex:1;min-width:0}
+header select{width:76px;padding:0 3px}
+@media(max-width:390px){header{gap:3px}header a,header button{width:40px}header select{width:65px}}
+body{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
+.hero{border:1px solid #ffde9440;background:radial-gradient(ellipse at top right,#b96121,transparent 64%),linear-gradient(130deg,#48122c,#8a1937);box-shadow:0 6px 18px #4a112a1a}
+.hero h1{letter-spacing:-.02em}
+.hero .go{border-radius:14px;background:#ffe7ae}
+.lesson{padding:8px 14px 8px 8px;box-shadow:0 3px 10px #50152309;gap:12px}
+.lesson img{width:24%;max-width:100px;aspect-ratio:1.1;object-fit:cover;border-radius:12px;flex:none}
+.lesson small{font-size:12px;display:block;font-weight:700;color:var(--accent);margin-bottom:3px}
+.lesson span{flex:1}
+.offence summary{display:flex;gap:12px;align-items:center;line-height:1.45}
+.offence summary span{font:700 16px Georgia;color:var(--accent)}
+.offence summary:after{content:'+';margin-left:auto}
+.offence[open] summary:after{content:'−'}
+.offence p{padding:0 18px 18px}
+.offence[open]{background:var(--soft)}
+.inside{padding:1px 15px 14px}
+.prayer{overflow-wrap:anywhere;line-height:1.85}
+#big{max-height:79vh;object-fit:contain}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .coach{background:var(--card);border:1px solid var(--edge);padding:12px;border-radius:22px;margin:15px 0;box-shadow:0 8px 22px #5d183210}
 .coachhead,.modes,.gControls{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .coachhead{padding:4px 5px 10px;color:var(--brand)}
@@ -97,8 +112,13 @@ video{aspect-ratio:1;object-fit:contain;display:block;width:100%;border-radius:1
 #gReset{background:var(--soft)}
 #gSlider{width:calc(100% - 88px);accent-color:#bf5932;vertical-align:middle;height:32px}
 #gTime{padding-left:6px;color:var(--mut);font-size:13px}
+
+#tracks label{display:block;border-top:1px solid var(--edge);padding:10px 0;font-size:15px}
+#tracks input{width:100%;display:block;padding:6px 0}
+#tracks button{background:var(--soft);border-radius:12px;padding:6px 12px}
+#practice{scroll-margin-top:85px}
 </style></head>
-<body><header><a id="back" href="index.html">←</a><b>ISKCON<br>Hadapsar</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
+<body><header><a id="back" href="index.html">←</a><b id="temple">Shree Shree Radha Krishna Chandra Mandir</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
 <main id="main"></main><dialog id="zoom"><button id="closeZoom">×</button><img id="big" alt=""></dialog>
 <script>
 'use strict';
@@ -117,6 +137,7 @@ const lessons=[
  ],
  [
   "Chanting on beads|माला पर जप|माळेवर जप",
+  "Before each round, recite the Pancha-tattva prayer once. The large bead with a tassel is the head bead (Krishna Bead). It marks the start and is not counted.|हर माला शुरू करने से पहले एक बार पंचतत्त्व मंत्र बोलें। फुँदने वाला बड़ा मनका सुमेरु (Krishna Bead) है। इसे गिनते नहीं हैं।|प्रत्येक माळेपूर्वी एकदा पंचतत्त्व मंत्र म्हणा. गोंडा असलेला मोठा मणी सुमेरू (Krishna Bead) आहे. तो मोजू नका.",
   "Hold the first bead beside the large head bead between your right thumb and middle finger. Keep your index finger off the beads.|सुमेरु के पास का पहला मनका दाएँ हाथ के अंगूठे और मध्यमा के बीच पकड़ें। तर्जनी को मनकों से अलग रखें।|सुमेरूजवळचा पहिला मणी उजव्या हाताचा अंगठा आणि मधले बोट यांच्यात धरा. तर्जनी मण्यांपासून दूर ठेवा.",
   "Chant the entire maha-mantra on one bead, then move to the next. Keep the mala clean and off the floor.|एक मनके पर पूरा महामंत्र बोलें। फिर अगले पर जाएँ। माला साफ़ रखें और ज़मीन पर न रखें।|एका मण्यावर पूर्ण महामंत्र म्हणा. मग पुढच्या मण्यावर जा. माळ स्वच्छ ठेवा आणि जमिनीवर ठेवू नका.",
   "108 beads make one round. Do not cross or chant on the head bead. Reverse direction for the next round.|१०८ मनकों पर एक माला पूरी होती है। सुमेरु पर जप न करें और उसे पार न करें। अगली माला उलटी दिशा में करें।|१०८ मण्यांवर एक माळ पूर्ण होते. सुमेरूवर जप करू नका किंवा तो ओलांडू नका. पुढची माळ उलट दिशेने करा."
@@ -147,7 +168,7 @@ const lessons=[
  ]
 ];
 const prayers=[
-['Pancha-tattva|पंचतत्त्व|पंचतत्त्व','Śrī Kṛṣṇa Caitanya Prabhu Nityānanda\nŚrī Advaita Gadādhara Śrīvāsādi Gaura Bhakta Vṛnda','श्रीकृष्ण चैतन्य प्रभु नित्यानन्द\nश्रीअद्वैत गदाधर श्रीवासादि गौर भक्तवृन्द'],
+['Pancha-tattva|पंचतत्त्व|पंचतत्त्व','Śrī Kṛṣṇa Caitanya Prabhu Nityānanda\nŚrī Advaita Gadādhara Śrīvāsādi Gaura Bhakta Vṛnda','श्री कृष्ण चैतन्य प्रभु नित्यानन्द\nश्री अद्वैत गदाधर श्रीवासादि गौर भक्तवृन्द'],
 ['Maha-mantra|महामंत्र|महामंत्र','Hare Krishna Hare Krishna\nKrishna Krishna Hare Hare\nHare Rama Hare Rama\nRama Rama Hare Hare','हरे कृष्ण हरे कृष्ण\nकृष्ण कृष्ण हरे हरे।\nहरे राम हरे राम\nराम राम हरे हरे॥'],
 ['Srila Prabhupada|श्रील प्रभुपाद|श्रील प्रभुपाद','nama oṁ viṣṇu-pādāya kṛṣṇa-preṣṭhāya bhū-tale\nśrīmate bhaktivedānta-svāmin iti nāmine\nnamas te sārasvate deve gaura-vāṇī-pracāriṇe\nnirviśeṣa-śūnyavādi-pāścātya-deśa-tāriṇe','नम ॐ विष्णुपादाय कृष्णप्रेष्ठाय भूतले।\nश्रीमते भक्तिवेदान्तस्वामिन् इति नामिने॥\nनमस्ते सारस्वते देवे गौरवाणीप्रचारिणे।\nनिर्विशेषशून्यवादिपाश्चात्यदेशतारिणे॥'],
 ['Sri Chaitanya|श्री चैतन्य महाप्रभु|श्री चैतन्य महाप्रभू','namo mahā-vadānyāya kṛṣṇa-prema-pradāya te\nkṛṣṇāya kṛṣṇa-caitanya-nāmne gaura-tviṣe namaḥ','नमो महावदान्याय कृष्णप्रेमप्रदाय ते।\nकृष्णाय कृष्णचैतन्यनाम्ने गौरत्विषे नमः॥'],
@@ -166,10 +187,38 @@ function get(k){try{return localStorage.getItem(k)}catch{return null}}
 function save(k,v){try{localStorage.setItem(k,v);return true}catch{return false}}
 let lang=get('lang')||'en',done=get('bhakti.done.v1')||'',day=0;
 const tr=s=>s.split('|')[{en:0,hi:1,mr:2}[lang]]||s.split('|')[0];
-const title=()=>tr('New to ISKCON?|इस्कॉन में नए हैं?|इस्कॉनमध्ये नवीन आहात?');
-const row=(n,i)=>'<a class="row '+(done.includes(n)?'done':'')+'" href="#day-'+n+'"><b>'+(done.includes(n)?'✓':n)+'</b>'+tr(i[0])+'<em>›</em></a>';
-const picture=(file,title,caption)=>'<figure><button data-photo="'+file+'" aria-label="'+tr(title)+'"><img width="1100" height="825" loading="lazy" decoding="async" src="'+file+'" alt="'+tr(title)+'"></button><figcaption><strong>'+tr(title)+' ⤢</strong>'+tr(caption)+'</figcaption></figure>';
-const art=["media/guide/krishna-v1.webp","media/guide/kirtan-v1.webp","media/guide/japa-v1.webp","media/guide/tilak-v1.webp","media/guide/bhoga-v1.webp","media/guide/family-v1.webp","media/guide/gaura-dandavat-v1.webp","media/guide/gaura-panchanga-v1.webp","media/guide/guru-panchanga-v1.webp","media/guide/radha-dandavat-v1.webp"];
+const offences=[
+['Criticising devotees|भक्तों की निन्दा|भक्तांची निंदा','Avoid insulting those who share the holy name. If a concern arises, speak about the facts without gossip.|हरिनाम का प्रचार करने वालों का अपमान न करें। कोई समस्या हो तो गपशप के बजाय सही व्यक्ति को तथ्य बताएँ।|हरिनामाचा प्रसार करणाऱ्यांचा अपमान टाळा. अडचण असल्यास गप्पा न करता योग्य व्यक्तीला वस्तुस्थिती सांगा.'],
+['Misunderstanding the names of the devas|देवताओं के नाम के विषय में भ्रम|देवतांच्या नामांविषयी गैरसमज','Honour Shiva, Brahma and the other devas. In this tradition, their names are not considered independent of or equal to Vishnu’s name.|शिवजी, ब्रह्माजी और अन्य देवताओं का सम्मान करें। इस परंपरा में उनके नामों को भगवान विष्णु के नाम के बराबर या उससे स्वतंत्र नहीं माना जाता।|शिव, ब्रह्मा व इतर देवतांचा आदर करा. या परंपरेत त्यांची नावे विष्णूच्या नामासमान किंवा त्यापासून स्वतंत्र मानली जात नाहीत.'],
+['Disregarding the spiritual teacher|गुरु की आज्ञा की अवहेलना|गुरूंच्या आज्ञेची अवहेलना','Take your guru’s spiritual guidance seriously. Ask for clarification if an instruction is unclear.|गुरु के आध्यात्मिक निर्देशों की उपेक्षा न करें। कोई बात समझ न आए तो विनम्रता से पूछें।|गुरूंच्या आध्यात्मिक मार्गदर्शनाकडे दुर्लक्ष करू नका. न कळलेली गोष्ट नम्रपणे विचारा.'],
+['Disparaging scripture|शास्त्रों की निन्दा|शास्त्रांची निंदा','Read the Vedas and texts that follow them respectfully. Write down a question to discuss with a teacher.|वेदों और उनका अनुसरण करने वाले ग्रंथों का उपहास न करें। अपनी शंका लिखकर किसी शिक्षक से चर्चा करें।|वेद आणि त्यांचे अनुसरण करणाऱ्या ग्रंथांची थट्टा टाळा. शंका लिहून शिक्षकांशी चर्चा करा.'],
+['Dismissing the glories of the name|नाम की महिमा को कल्पना मानना|नाममहिमा काल्पनिक मानणे','Avoid dismissing the praise of the holy name as exaggeration. Learn its meaning and keep practising patiently.|हरिनाम की महिमा को मनगढ़ंत या अतिशयोक्ति न मानें। उसका अर्थ जानें और धैर्य से अभ्यास करें।|हरिनामाचा महिमा अतिशयोक्ती समजू नका. अर्थ जाणून घ्या आणि धीराने सराव करा.'],
+['Inventing a meaning|नाम का मनमाना अर्थ लगाना|नामाचा मनाने अर्थ लावणे','Learn what the names mean from scripture and teachers. Avoid changing their meaning to suit a personal idea.|अपने विचार को सही ठहराने के लिए नाम का अर्थ न बदलें। शास्त्र और आचार्यों से अर्थ समझें।|स्वतःचा विचार पटवण्यासाठी नामाचा अर्थ बदलू नका. शास्त्र आणि आचार्यांकडून अर्थ समजून घ्या.'],
+['Using chanting to excuse wrongdoing|नाम के बल पर पाप करना|नामाच्या बळावर पाप करणे','Do not plan harm expecting japa to cancel it. If you make a mistake, take responsibility and make amends.|यह सोचकर जानबूझकर गलती न करें कि जप से मिट जाएगी। भूल हो तो जिम्मेदारी लें और सुधार करें।|जप केल्याने पाप मिटेल म्हणून जाणूनबुजून चूक करू नका. चूक झाली तर जबाबदारी स्वीकारा व सुधारणा करा.'],
+['Treating japa as a transaction|जप को केवल फल पाने का कर्म मानना|जप केवळ फळासाठी करणे','Chant to serve Krishna. Avoid treating the name as a ritual to trade for money, luck or success.|जप को धन, भाग्य या सफलता पाने का कर्मकांड न समझें। शुरुआत में कृष्ण की सेवा का भाव याद करें।|धन, नशीब किंवा यश मिळवण्याचा विधी एवढाच जपाचा अर्थ मानू नका. कृष्णसेवेचा भाव ठेवा.'],
+['Forcing a teaching on someone|अनिच्छुक व्यक्ति पर उपदेश थोपना|अनिच्छुक व्यक्तीवर उपदेश लादणे','Welcome anyone to join kirtan. Discuss the deeper glories of the name with those who are willing to listen.|कीर्तन में सबका स्वागत करें। नाम की गूढ़ महिमा का उपदेश ऐसे व्यक्ति पर न थोपें जिसकी श्रद्धा या सुनने की इच्छा न हो।|कीर्तनात सर्वांचे स्वागत करा. श्रद्धा किंवा ऐकण्याची इच्छा नसलेल्या व्यक्तीवर नाममहिमेचा उपदेश लादू नका.'],
+['Holding on to attachments|श्रद्धा न रखना और आसक्ति पकड़े रहना|श्रद्धा न ठेवणे व आसक्ती धरून राहणे','Even after hearing about the name, one may resist trusting it and cling to material attachments. Begin with one small change, such as setting the phone aside during japa.|महिमा सुनकर भी नाम पर श्रद्धा न रखना और भौतिक आसक्तियों से चिपके रहना। छोटा बदलाव करें, जैसे जप के समय फोन अलग रखना।|महिमा ऐकूनही नामावर श्रद्धा न ठेवणे आणि भौतिक आसक्ती धरून ठेवणे. छोटा बदल करा, जसे जपाच्या वेळी फोन बाजूला ठेवणे.']
+];
+lessons[1][0]='Pancha-tattva & the maha-mantra|पंचतत्त्व और महामंत्र|पंचतत्त्व आणि महामंत्र';
+lessons.push(['Ten offences to the holy name|दस नामापराध|दहा नामापराध','Open each point for an example. If you slip, correct the mistake and continue chanting.|उदाहरण के लिए हर बिंदु खोलें। गलती हो तो सुधारें और जप जारी रखें।|उदाहरणासाठी प्रत्येक मुद्दा उघडा. चूक सुधारून जप सुरू ठेवा.'],
+['Association and service|सत्संग और सेवा|सत्संग आणि सेवा',
+'On your first visit, ask a volunteer when the next kirtan or Gita class begins. Sit where the walkway stays clear.|पहली बार आएँ तो सेवक से अगले कीर्तन या गीता कक्षा का समय पूछें। ऐसी जगह बैठें जहाँ रास्ता खुला रहे।|पहिल्या भेटीत सेवकाला पुढच्या कीर्तनाची किंवा गीता वर्गाची वेळ विचारा. वाट मोकळी ठेवून बसा.',
+'Ask which service needs help today. You could arrange shoes, prepare flowers or help tidy the hall. Wait for guidance before handling altar items.|पूछें कि आज कहाँ मदद चाहिए। जूते व्यवस्थित करना, फूल तैयार करना या हॉल साफ करना सीखें। वेदी की सामग्री छूने से पहले अनुमति लें।|आज कोणती मदत हवी ते विचारा. पादत्राणे मांडणे, फुले तयार करणे किंवा सभागृह आवरणे यात मदत करा. वेदीवरील वस्तू हाताळण्यापूर्वी परवानगी घ्या.',
+'Choose one visit you can repeat. A short regular service is a good beginning. Ask a devotee to show you the first time.|ऐसा समय चुनें जब आप नियमित आ सकें। छोटी सेवा से शुरुआत करें। पहली बार किसी भक्त के साथ सीखें।|नियमित येता येईल अशी वेळ ठरवा. लहान सेवेतून सुरुवात करा. पहिल्यांदा एखाद्या भक्तासोबत शिका.']);
+refs[1]=refs[2]='https://iskconreading.org/chanting-hare-krishna-mahamantra/';
+refs.push('https://vedabase.io/en/library/nod/8/','https://vedabase.io/en/library/bg/4/34/');
+actions.push(['#day-3','Practise japa|जप का अभ्यास करें|जपाचा सराव करा'],actions[5]);
+const temple=()=>tr('Shree Shree Radha Krishna Chandra Mandir|श्री श्री राधा कृष्ण चन्द्र मंदिर|श्री श्री राधा कृष्ण चंद्र मंदिर');
+const title=()=>tr('First steps in bhakti|भक्ति की शुरुआत|भक्तीची सुरुवात');
+const dir='media/guide/';
+const names=['krishna','pancha','japa','tilak','bhoga','gaura-panchanga','family','nama','seva'];
+const covers=names.map(n=>dir+n+'-v1.webp');
+const pic=(file,label,caption='Tap to enlarge|बड़ा देखने के लिए छुएँ|मोठे पाहण्यासाठी स्पर्श करा')=>'<figure><button data-photo="'+file+'" aria-label="'+tr(label)+'"><img src="'+file+'" alt="'+tr(label)+'" decoding="async" loading="lazy"></button><figcaption><strong>'+tr(label)+' ⤢</strong>'+tr(caption)+'</figcaption></figure>';
+const row=(n)=>'<a class="row lesson" href="#day-'+n+'"><img alt="" loading="lazy" src="'+dir+names[n-1]+'-small-v1.webp"><span><small>'+tr('Lesson|पाठ|धडा')+' '+String(n).padStart(2,'0')+'</small>'+tr(lessons[n-1][0])+'</span><em>'+(done.includes(n)?'✓':'›')+'</em></a>';
+const pancha=()=>pic(covers[1],prayers[0][0],'From left to right · Advaita Acharya, Nityananda Prabhu, Sri Chaitanya Mahaprabhu, Gadadhara Pandit and Srivasa Thakura.|बाएँ से दाएँ · अद्वैत आचार्य, नित्यानन्द प्रभु, श्री चैतन्य महाप्रभु, गदाधर पण्डित और श्रीवास ठाकुर।|डावीकडून उजवीकडे · अद्वैत आचार्य, नित्यानंद प्रभू, श्री चैतन्य महाप्रभू, गदाधर पंडित आणि श्रीवास ठाकूर.');
+prayers.push(['Tilak|तिलक|टिळा','Oṁ Keśavāya namaḥ','ॐ केशवाय नमः'])
+const localClips=new Map()
+const art=["media/guide/krishna-v1.webp","media/guide/pancha-v1.webp","media/guide/japa-v1.webp","media/guide/tilak-v1.webp","media/guide/bhoga-v1.webp","media/guide/family-v1.webp","media/guide/gaura-dandavat-v1.webp","media/guide/gaura-panchanga-v1.webp","media/guide/guru-panchanga-v1.webp","media/guide/radha-dandavat-v1.webp"];
 const shrines=[
  ['Srila Prabhupada|श्रील प्रभुपाद|श्रील प्रभुपाद','pranam-full-v1.webp',art[8]],
  ['Sri Sri Gaura Nitai|श्री श्री गौर निताई|श्री श्री गौर निताई',art[6],art[7]],
@@ -178,13 +227,13 @@ const shrines=[
 let disposeGuide=()=>{};
 function guideCard(){
  const mode=tr('Choose your guide|अपना अभ्यास चुनें|सराव निवडा')
- return '<section class="coach"><div class="coachhead"><strong>'+tr('Guided practice|साथ में अभ्यास|सोबत सराव')+'</strong><span>'+tr('Hindi audio|हिन्दी आवाज़|हिंदी आवाज')+'</span></div>'+
+ return '<section class="coach"><div class="coachhead"><strong>'+tr('Guided practice|साथ में अभ्यास|सोबत सराव')+'</strong><span>'+tr('Hindi instructions|हिन्दी निर्देश|हिंदी सूचना')+'</span></div>'+
  '<div class="modes" role="group" aria-label="'+mode+'"><button id="gMale">'+tr('Male|पुरुष|पुरुष')+'</button><button id="gFemale">'+tr('Female|महिला|महिला')+'</button></div>'+
  (day===6?'<div class="modes"><button id="gGuru">'+tr(shrines[0][0])+'</button><button id="gGaura">'+tr('Gaura Nitai|गौर निताई|गौर निताई')+'</button></div>':'')+
  '<canvas id="gCanvas" width="720" height="960" role="img" aria-label="'+tr(lessons[day-1][0])+'"></canvas>'+
  '<div class="gControls"><button id="gPlay"></button><button id="gReset">↻ '+tr('Replay|दोहराएँ|पुन्हा')+'</button></div>'+
  '<input type="range" id="gSlider" min="0" step=".1" aria-label="'+tr('Position|समय|वेळ')+'"><output id="gTime"></output>'+
- '<p class="note" id="gInfo" role="status"></p></section>'
+ '<p class="note" id="gInfo" role="status"></p><div id="tracks"></div></section>'
 }
 function mountGuide(d){
  const x=$('gCanvas').getContext('2d'),play=$('gPlay'),bar=$('gSlider'),msg=$('gInfo'),clock=$('gTime')
@@ -299,7 +348,7 @@ function hand(t){
  let grab=smooth((t-40)/4),shift=smooth((t-61.8)/1.25)+smooth((t-81)/.85)+smooth((t-92)/.85)
  let open=1-grab+.47*Math.sin(shift*PI)**2,roll=6*sin(t*3.5)*grab
  let u=t<62?0:t<81.45?1:2
- let rev=smooth((t-93)/2),back=smooth((t-98)/2)
+ let back=smooth((t-98)/2)
  let palm=grad(217,221,471,598,'#ffcb91','#df8552','#ae5135')
  path(palm,[287,647],[304,595,316,562,269,498],[180,388,268,278,340,291],[438,259,549,366,533,487],[510,574,477,589,493,647])
  function finger(p,q,r,w){
@@ -309,14 +358,14 @@ function hand(t){
  finger([302,379],[238,255],[200,191],46)
  finger([497,452],[539,375],[508,330],37)
  finger([454,402],[475,317],[420,283],45)
- let mx=294+open*69,my=314-open*28+roll
+ let mx=294+open*69,my=314-open*28+roll*.32
  finger([370,353],[396,257],[mx,my],51)
  let head=t<94?-shift:1+back
  function point(n){let d=n*56;return [274+d,350+d*d*.00167]}
  let [sx,sy]=point(head)
- let seed=rev>.5?4:0
+ 
  for(let j=-9;j<=10;j++){
- let n=rev>.5?head+j:head+j
+ let n=head+j
  line(point(n),point(n+1),9,'#87361e')
  }
  for(let j=-9;j<=10;j++){
@@ -341,7 +390,13 @@ function hand(t){
  }else if(t>=62&&t<94){
  rect(165,169,218,56,wine,28);txt('मनका  '+['०','१','२','३'][u]+'  /  १०८',274,207,26)
  if(t>63.2&&t<92)dot(274,352,6,6,'#fff4ae')
- }else {rect(170,185,380,52,wine,26);txt('हर माला से पहले',360,222,28)}
+  }else {
+ rect(80,107,560,56,wine,28);txt('सुमेरु (कृष्ण मनका)',360,146,32)
+ line([312,163],[274,305],4,wine)
+ }
+ if(t>=48.6&&t<93){
+ x.beginPath();x.arc(274,350,t<62?40:27,0,2*PI);x.lineWidth=5;x.strokeStyle='#fff5ac';x.stroke()
+ }
 }
 
 function backdrop(t){
@@ -444,45 +499,125 @@ function paint(t){
   x.save();x.translate(0,89);x.scale(.91,.855);x.translate(35-170*(1-smooth((Math.min(t,duration-t+1)-3)/3)),0)
   pose(t<=10?t:t<duration-4?10:31+(t-duration+4)*1.24)
   x.restore()
- }else if(d===3)hand(t<6?36+t*2:t<32?(t<10?48+(t-6)*3.75:t<21?63:81+Math.min(1,(t-21)*1.5)):94+(t-32))
- else if(d===5)offer(t)
+ }else if(d===3){
+  const beat=at(t)
+  hand(t<6?36+t*2:t<10?49+(t-6)/4:beat? [51,65,83][beat.i]+(t-beat.start)/beat.len*6:
+   t<plan[1].start?61.8+1.25*(t-plan[1].start+1):t<plan[2].start?81+.85*(t-plan[2].start+1):94+t-duration+7)
+ }
+ else if(d===5)offer(Math.min(t,7))
  else if(d===7)book(t)
  else if(d===1){
   x.save();x.translate(-31,355);x.scale(.48,.46);teacher(t);x.restore()
- }else teacher(t,d===4)
+ }else teacher(Math.min(t,9.8),d===4)
  x.restore()
  txt(d===6?(shrine?'श्री श्री गौर निताई':'श्रील प्रभुपाद'):lessons[d-1][0].split('|')[1],360,64,40,gold)
  let lines=steps[d-1],active=Math.min(lines.length-1,Math.floor(t/10*lines.length)),reading=false
  if(d===6){active=t<4?0:t<7?1:2;lines=[shrine?'गौर निताई को बाईं ओर रखें।':'श्रील प्रभुपाद को बाईं ओर रखें।',female?'घुटने टेकें और झुकें।':'दोनों हाथ आगे फैलाएँ।','माथा भूमि पर टिकाएँ।']}
- if(t>=10&&[2,3,6].includes(d)){
- let k=d===6?(shrine?0:2):d===2&&t<21?0:1
- lines=prayers[k][2].split('\n')
- if(k===0)lines=['श्रीकृष्ण चैतन्य','प्रभु नित्यानन्द','श्रीअद्वैत गदाधर','श्रीवासादि गौर भक्तवृन्द']
- let start=d===2&&k===1?21:d===3?(t<21?10:21):10
- let len=d===6?(shrine?11:20):11
- active=Math.min(lines.length-1,Math.floor((t-start)/len*lines.length));reading=true
- if(d===6&&t>=duration-4){lines=['धीरे से उठें।','हाथ जोड़ें।'];active=t<duration-2?0:1}
- }
- if(d===3&&t>=32){lines=['१०८ मनकों के बाद रुकें।','सुमेरु को पार न करें।','माला की दिशा बदलें।'];active=Math.min(2,Math.floor((t-32)/2))}
+
+ const beat=at(t)
+ if(beat){
+  lines=prayers[beat.k][2].split('\n')
+  if(beat.k===0)lines=['श्री कृष्ण चैतन्य','प्रभु नित्यानन्द','श्री अद्वैत गदाधर','श्रीवासादि गौर भक्तवृन्द']
+  active=Math.min(lines.length-1,Math.floor((t-beat.start)/beat.len*lines.length))
+  reading=true
+  if(d===5||d===3||d===2){
+   rect(0,577,720,69,wine)
+   txt(prayers[beat.k][0].split('|')[1]+(d===5?'  ·  '+(1+beat.i%3)+' / 3':''),360,623,34,gold)
+  }
+ }else if(d===3&&t>=10){
+  lines=t<plan[2].start?['अब अगला मनका पकड़ें।']:['१०८ मनकों के बाद','सुमेरु को पार न करें।','माला की दिशा बदलें।']
+  active=Math.min(lines.length-1,Math.max(0,Math.floor((t-duration+7)/2)))
+ }else if(d===6&&t>=duration-4){lines=['धीरे से उठें।','हाथ जोड़ें।'];active=t<duration-2?0:1}
  let gap=56
  lines.forEach((s,i)=>{let y=794+(i-(lines.length-1)/2)*gap;if(i===active)rect(20,y-39,680,52,'#813249',22);txt(s,360,y,reading?34:36,i===active?gold:milk,650)})
  rect(38,924,644,6,'#975b66',3);rect(38,924,644*t/duration,6,gold,3)
 }
 
- const mantra=[2,3,6].includes(d)
- const notice=mantra?tr('Hindi instructions. Read the highlighted prayer aloud during the pause.|हिन्दी में निर्देश सुनें। आवाज़ रुकने पर रंगीन पंक्ति के साथ मंत्र पढ़ें।|हिंदी सूचना ऐका. आवाज थांबल्यावर रंगीत ओळ वाचा.'):''
+ let plan=[],audioKey=null,voice=null
+ const at=n=>plan.find(b=>n>=b.start&&n<b.start+b.len)
+ const key=k=>(female?'f':'m')+k
+ function layout(){
+  const sequence=[[],[],[0,1],[0,1,1],[5],[2,2,2,3,3,3,4,4,4],shrine?[0]:[2],[]][d]
+  let pos=10
+  plan=sequence.map((k,i)=>{
+   if(i&&d===3)pos++
+   const len=localClips.get(key(k))?.duration||[13,14,24,14,14,4][k]
+   const item={k,i,start:pos,len}
+   pos+=len
+   return item
+  })
+  duration=pos+(d===6?4:d===3?7:0)
+  bar.max=duration
+  const ready=plan.every(b=>localClips.has(key(b.k)))
+  msg.textContent=!ready?tr('Instructions have audio. Read the highlighted prayers aloud or add a recording below.|निर्देश आवाज़ में हैं। रंगीन पंक्ति के साथ मंत्र पढ़ें या नीचे रिकॉर्डिंग जोड़ें।|सूचना आवाजात आहेत. रंगीत ओळ वाचा किंवा खाली ध्वनिमुद्रण जोडा.'):''
+  const tracks=$('tracks')
+  tracks.innerHTML=''
+  if(!plan.length)return
+  tracks.innerHTML='<details><summary>'+tr('My mantra recordings|मेरी मंत्र रिकॉर्डिंग|माझे मंत्र ध्वनिमुद्रण')+'</summary><p class="note">'+tr('One recitation per file for the selected voice. Only for this open page. Nothing is uploaded.|चुनी आवाज़ के लिए एक फ़ाइल में एक बार मंत्र। सिर्फ़ इस खुले पेज पर चलेगा। कोई अपलोड नहीं।|निवडलेल्या आवाजासाठी प्रत्येक फाइलमध्ये एकदा मंत्र. फक्त या उघड्या पानावर. अपलोड होत नाही.')+'</p></details>'
+  const panel=tracks.firstChild
+  for(const k of new Set(sequence)){
+   const id=key(k),label=document.createElement('label'),input=document.createElement('input')
+   label.textContent=tr(prayers[k][0])+(localClips.has(id)?' ✓':'')
+   input.type='file';input.accept='audio/*'
+   label.append(input);panel.append(label)
+   input.onchange=()=>{
+    const file=input.files[0]
+    if(!file)return
+    pause()
+    const temp=new Audio(),url=URL.createObjectURL(file)
+    const reject=()=>{URL.revokeObjectURL(url);input.value='';msg.textContent=tr('Choose a playable audio clip up to 2 minutes.|दो मिनट तक का सही ऑडियो चुनें।|दोन मिनिटांपर्यंतचा ऑडिओ निवडा.')}
+    temp.onerror=reject
+    temp.onloadedmetadata=()=>{
+     temp.onerror=null
+     if(!alive||!input.isConnected){URL.revokeObjectURL(url);return}
+     if(!(temp.duration>0&&temp.duration<=120)){reject();return}
+     pause()
+     if(localClips.has(id))URL.revokeObjectURL(localClips.get(id).url)
+     localClips.set(id,{url,duration:temp.duration})
+     init();$('tracks').firstChild.open=true
+    }
+    temp.preload='metadata';temp.src=url
+   }
+   if(localClips.has(id)){
+    const remove=document.createElement('button')
+    remove.textContent=tr('Remove|हटाएँ|काढा')
+    remove.onclick=()=>{pause();URL.revokeObjectURL(localClips.get(id).url);localClips.delete(id);init();$('tracks').firstChild.open=true}
+    panel.append(remove)
+   }
+  }
+ }
  function update(){
-  paint(t);bar.value=t;clock.textContent=Math.floor(t)+' / '+duration+' s'
+  paint(t);bar.value=t;clock.textContent=Math.floor(t)+' / '+Math.ceil(duration)+' s'
   play.textContent=!paused?tr('Ⅱ Pause|Ⅱ रोकें|Ⅱ थांबा'):t>=duration?tr('↻ Replay|↻ दोहराएँ|↻ पुन्हा'):tr('▶ Play|▶ चलाएँ|▶ सुरू करा')
  }
  function pause(){
-  paused=true;cancelAnimationFrame(frame);if(sound)sound.pause();update()
+  paused=true;cancelAnimationFrame(frame);if(voice)voice.pause();audioKey=null;update()
+ }
+ function sync(now){
+  const b=at(t),file=b&&localClips.get(key(b.k))
+  const id=t<10?'intro':file?b.i:null
+  if(id!==audioKey){
+   if(voice)voice.pause()
+   audioKey=id
+   if(id===null){voice=null;return}
+   const clip=voice=sound
+   clip.src=id==='intro'?intro:file.url
+   const start=b?b.start:0
+   const offset=t-start
+   const fail=()=>{if(alive&&voice===clip&&audioKey===id&&!paused){
+    msg.textContent=tr('Audio unavailable. Tap play to retry.|आवाज़ नहीं चली। फिर से चलाएँ।|आवाज आला नाही. पुन्हा चालवा.');pause()
+   }}
+   clip.onloadedmetadata=()=>{if(audioKey===id&&offset>.05)clip.currentTime=offset}
+   clip.play().catch(fail)
+   epoch=now-t*1000
+  }else if(voice&&!voice.ended){
+   epoch=now-1000*((b?b.start:0)+voice.currentTime)
+  }
  }
  function tick(now){
   if(paused||!alive)return
   if(now-last>40){
-   if(t<10&&!sound.paused&&!sound.ended)epoch=now-sound.currentTime*1000
-   last=now
+   last=now;sync(now)
    t=Math.min(duration,Math.max(0,(now-epoch)/1000))
    if(t>=duration){pause();return}
    update()
@@ -492,22 +627,16 @@ function paint(t){
  function run(){
   if(t>=duration)t=0
   paused=false;epoch=performance.now()-1000*t
-  document.querySelectorAll('video').forEach(v=>v.pause())
-  if(t<10){
-   const clip=sound
-   try{clip.currentTime=t}catch{}
-   clip.play().catch(()=>{if(clip===sound&&!paused)msg.textContent=tr('Audio unavailable. Follow the text.|आवाज़ उपलब्ध नहीं है। नीचे पढ़ें।|आवाज उपलब्ध नाही. मजकूर वाचा.')})
-  }
-  update();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
+  sync(performance.now());update();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
  }
+ let intro
  function init(){
   if(sound){sound.pause();sound.removeAttribute('src');sound.load()}
-  paused=true;cancelAnimationFrame(frame);t=0
-  duration=d===6?(shrine?25:34):d===2?32:d===3?38:10
-  bar.max=duration;msg.textContent=notice
+  paused=true;cancelAnimationFrame(frame);t=0;audioKey=null;voice=null
+  layout()
   const index=d===6?5+shrine:d===7?7:d-1
   sound=new Audio();sound.preload='none'
-  sound.src='media/guide/lesson-'+(female?0:1)+'-'+index+'-v1.mp3'
+  intro='media/guide/lesson-'+(female?0:1)+'-'+index+'-v1.mp3'
   photo=new Image()
   photo.onload=()=>{if(alive)update()}
   if([1,5,6,7].includes(d))photo.src=art[d===6?(shrine?7:8):d===7?5:d-1]
@@ -522,97 +651,90 @@ function paint(t){
  }
  play.onclick=()=>paused?run():pause()
  $('gReset').onclick=()=>{pause();t=0;run()}
- bar.oninput=()=>{const n=Number(bar.value);sound.pause();paused=true;cancelAnimationFrame(frame);t=n;update()}
+ bar.oninput=()=>{const n=Number(bar.value);pause();t=n;update()}
  bar.onchange=run
  function hidden(){if(document.hidden)pause()}
  document.addEventListener('visibilitychange',hidden)
- $('main').addEventListener('play',pause,true)
- disposeGuide=()=>{alive=false;cancelAnimationFrame(frame);sound.pause();photo.onload=null;document.removeEventListener('visibilitychange',hidden);$('main').removeEventListener('play',pause,true)}
+ disposeGuide=()=>{alive=false;cancelAnimationFrame(frame);sound.pause();photo.onload=null;document.removeEventListener('visibilitychange',hidden)}
  init()
 }
 
+function prayer(k){
+ const p=prayers[k];
+ return '<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div>';
+}
 function render(top=true){
  disposeGuide();disposeGuide=()=>{};
- day=Number((location.hash.match(/^#day-([1-7])$/)||[])[1]||0);
+ day=Number((location.hash.match(/^#day-([1-9])$/)||[])[1]||0);
  document.documentElement.lang=lang;
- $('language').value=lang;
- syncTempleMode();
+ $('language').value=lang;syncTempleMode();
+ $('temple').textContent=temple();
  $('back').href=day?'#lessons':'index.html';
  $('back').ariaLabel=day?title():tr('Home|होम|मुख्यपृष्ठ');
  $('closeZoom').textContent=tr('Close|बंद करें|बंद करा')+' ×';
  const count=lessons.filter((_,i)=>done.includes(i+1)).length;
  const next=lessons.findIndex((_,i)=>!done.includes(i+1))+1;
  const heading=day?tr(lessons[day-1][0]):title();
- document.title=heading+' · ISKCON Hadapsar';
- let html='<div class="hero"><small>✦ '+(day?tr('DAY|दिन|दिवस')+' '+day+' / 7':tr('YOUR FIRST 7 DAYS|भक्ति के पहले ७ दिन|भक्तीचे पहिले ७ दिवस'))+'</small><h1>'+heading+'</h1>';
- if(!day)html+='<p>'+tr('Go at your own pace. Open any lesson.|अपनी गति से सीखें। कोई भी पाठ खोलें।|तुमच्या गतीने शिका. कोणताही धडा उघडा.')+'</p>';
- html+='<div class="bar">'+lessons.map((_,i)=>'<i class="'+(done.includes(i+1)?'yes':'')+'"></i>').join('')+'</div><p>'+count+' / 7 '+tr('completed|पूरे हुए|पूर्ण झाले')+'</p>';
- if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
+ document.title=heading+' · '+temple();
+ let html='<div class="hero"><small>✦ '+(day?tr('LESSON|पाठ|धडा')+' '+day+' / '+lessons.length:tr('NEW DEVOTEE GUIDE|नए भक्तों के लिए मार्गदर्शिका|नवीन भक्तांसाठी मार्गदर्शिका'))+'</small><h1>'+heading+'</h1>';
+ if(!day)html+='<p>'+tr('Start with a single name. Learn at your own pace.|एक नाम से शुरुआत करें। अपनी गति से सीखें।|एका नामाने सुरुवात करा. आपल्या गतीने शिका.')+'</p>';
+ html+='<div class="bar">'+lessons.map((_,i)=>'<i class="'+(done.includes(i+1)?'yes':'')+'"></i>').join('')+'</div><p>'+count+' / '+lessons.length+' '+tr('completed|पूरे हुए|पूर्ण झाले')+'</p>';
+ if(!day&&next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' → '+tr(lessons[next-1][0])+'</a>';
  html+='</div>';
- if(day)html+=guideCard();
- if([2,3,6].includes(day)){
-  html+='<details><summary>'+tr('More video examples|और वीडियो देखें|आणखी व्हिडिओ पाहा')+'</summary>';
-  const demos=[
-   ['dandavat','Men · Dandavat|पुरुष · दण्डवत प्रणाम|पुरुष · दंडवत प्रणाम'],
-   ['panchanga','Women · Panchanga|महिलाएँ · पंचांग प्रणाम|महिला · पंचांग प्रणाम'],
-   ['sumeru','Finding Sumeru|सुमेरु की पहचान|सुमेरू ओळखा'],
-   ['grip','How to hold the beads|माला कैसे पकड़ें|माळ कशी धरावी'],
-   ['round','One complete round|एक माला कैसे पूरी करें|एक माळ कशी पूर्ण करावी']
-  ];
-  html+='<h2>'+tr('Watch and practise · Hindi|देखकर सीखें · हिन्दी|पाहून शिका · हिंदी')+'</h2>';
-  if(day===6||!day)html+='<p class="note">'+tr('Keep your left shoulder towards the altar. Follow your temple’s guidance.|अपना बायाँ कंधा वेदी की ओर रखें। मंदिर में पुजारी का मार्गदर्शन लें।|डावा खांदा वेदीकडे ठेवा. मंदिरातील पुजाऱ्यांचे मार्गदर्शन घ्या.')+'</p>';
-  for(const [key,label] of day===6?demos.slice(0,2):day?demos.slice(2):demos){
-   const base='media/guide/'+key+'-v1';
-   html+='<figure class="demo"><figcaption><strong>'+tr(label)+'</strong><small>0:08</small></figcaption><video controls playsinline preload="none" aria-label="'+tr(label)+'" poster="'+base+'.webp" src="'+base+'.mp4"></video></figure>';
-  }
-  html+='</details>';
- }
  if(!day){
-  html+='<h2>'+tr('Seven guided practices|सात अभ्यास|सात सराव')+'</h2><p class="note">'+tr('Open a lesson and choose a male or female Hindi guide.|पाठ खोलें और पुरुष या महिला की आवाज़ में निर्देश सुनें।|धडा उघडा आणि पुरुष किंवा महिला आवाजात हिंदी सूचना ऐका.')+'</p>'+lessons.map((l,i)=>row(i+1,l)).join('');
-  html+='<details><summary>'+tr('Seven-day overview|सात दिनों की झलक|सात दिवसांची ओळख')+'</summary>';
-  html+='<h2>'+tr('Hindi video guide · 1:31|हिन्दी में सुनें और सीखें · 1:31|हिंदीत ऐका आणि शिका · 1:31')+'</h2><video id="movie" controls playsinline preload="none" poster="'+art[0]+'" src="media/guide/bhakti-voice-v1.mp4"></video>';
-  html+='<select id="chapter" class="row" aria-label="'+tr('Video chapters|वीडियो के भाग|व्हिडिओचे भाग')+'"><option value="">'+tr('Jump to a lesson|वीडियो में पाठ चुनें|व्हिडिओतील धडा निवडा')+'</option>'+lessons.map((l,i)=>'<option value="'+[0,9,18,29,39,48,81][i]+'">'+(i+1)+' · '+tr(l[0])+'</option>').join('')+'</select>';
-  html+='</details>';
+  for(const [label,ids] of [['The holy name|हरिनाम से परिचय|हरिनामाची ओळख',[1,2,3]],['Daily worship|दैनिक उपासना|दैनंदिन उपासना',[4,5,6]],['A steady practice|नियमित साधना|नियमित साधना',[7,8,9]]]){
+   html+='<h2>'+tr(label)+'</h2>'+ids.map(row).join('');
+  }
  }else{
-  if(day!==6)html+=picture(art[day===7?5:day-1],lessons[day-1][0],'Illustration · Tap to enlarge|उदाहरण चित्र · बड़ा देखने के लिए छुएँ|उदाहरण चित्र · मोठे पाहण्यासाठी स्पर्श करा');
-  html+=lessons[day-1].slice(1).map((v,i)=>'<div class="step"><b>'+(i+1)+'</b><p>'+tr(v)+'</p></div>').join('');
+  const lesson=lessons[day-1];
+  if(day===2)html+=pancha();
+  else if(day!==6)html+=pic(covers[day-1],lesson[0]);
+  if(day<=7)html+='<details id="practice"><summary>▶ '+tr('Watch & practise|देखें और अभ्यास करें|पाहा आणि सराव करा')+'</summary><div id="player"></div></details>'
+  const step=i=>'<div class="step"><b>'+(i+1)+'</b><p>'+tr(lesson[i+1])+'</p></div>';
+  if(day===2){
+   html+=step(0)+prayer(0)+step(1)+prayer(1)+step(2);
+   html+='<aside><a href="https://srimayapurdhama.com/iskconmayapur-srisripancatattva-altar/panca-tattva/" rel="noopener" target="_blank">'+tr('Meet the five · Mayapur|पाँचों का परिचय · मायापुर|पाचही तत्त्वांची ओळख · मायापूर')+' ↗</a></aside>';
+  }else html+=lesson.slice(1).map((_,i)=>step(i)).join('');
   if(day===6){
-   for(const [name,full,kneel] of shrines){
-    html+='<details '+(full===art[6]?'open':'')+'><summary>'+tr(name)+'</summary>';
-   html+=picture(full,name.split('|').map((n,i)=>n+' · '+'Dandavat|दण्डवत प्रणाम|दंडवत प्रणाम'.split('|')[i]).join('|'),'Lie face down, body straight, both arms extended and forehead on the floor.|पेट के बल शरीर सीधा रखें। दोनों हाथ आगे फैलाएँ और माथा भूमि पर रखें।|पालथे झोपून शरीर सरळ ठेवा. दोन्ही हात पुढे पसरून कपाळ जमिनीवर टेकवा.');
-   html+=picture(kneel,name.split('|').map((n,i)=>n+' · '+'Panchanga pranam|पंचांग प्रणाम|पंचांग प्रणाम'.split('|')[i]).join('|'),'Kneel and bow, resting the forehead and both forearms on the floor.|घुटनों के बल बैठकर झुकें। माथा और दोनों अग्रबाहु भूमि पर टिकाएँ।|गुडघे टेकून वाका. कपाळ आणि कोपरापासून पुढे दोन्ही हात जमिनीवर टेकवा.');
-    html+='</details>';
+   html+='<p class="note">'+tr('Your left side faces the shrine in each illustration.|हर चित्र में भक्त का बायाँ भाग वेदी की ओर है।|प्रत्येक चित्रात भक्ताची डावी बाजू वेदीकडे आहे.')+'</p>';
+   for(const [name,full,kneel,k] of [
+    ['Srila Prabhupada|श्रील प्रभुपाद|श्रील प्रभुपाद','pranam-full-v1.webp',dir+'guru-panchanga-v1.webp',2],
+    ['Sri Sri Gaura Nitai|श्री श्री गौर निताई|श्री श्री गौर निताई',dir+'gaura-dandavat-v1.webp',dir+'gaura-panchanga-v1.webp',0],
+    ['Sri Sri Radha Krishna|श्री श्री राधा कृष्ण|श्री श्री राधा कृष्ण',dir+'radha-dandavat-v1.webp','pranam-kneel-v1.webp',1]
+   ]){
+    html+='<details '+(k===2?'open':'')+'><summary>'+tr(name)+'</summary>';
+    const label=s=>name.split('|').map((n,i)=>n+' · '+s.split('|')[i]).join('|');
+    html+=pic(full,label('Dandavat|दण्डवत|दंडवत'),'Extend your arms and lie face down with your forehead on the floor.|दोनों हाथ आगे फैलाकर पेट के बल सीधे लेटें। माथा भूमि पर रखें।|दोन्ही हात पुढे पसरून पालथे झोपा. कपाळ जमिनीवर टेकवा.');
+    html+=pic(kneel,label('Panchanga|पंचांग|पंचांग'),'Kneel and bow. Rest your forearms and forehead on the floor.|घुटने टेककर झुकें। कोहनी से आगे के दोनों हाथ और माथा भूमि पर टिकाएँ।|गुडघे टेकून वाका. कोपरापासून पुढे दोन्ही हात व कपाळ जमिनीवर टेकवा.');
+    html+='<div class="inside">'+(k===1?prayer(2):'')+prayer(k)+'</div></details>';
    }
-   html+='<p class="note">'+tr('These examples show the devotee’s left side towards the shrine.|दोनों मुद्राओं के उदाहरण चित्र हैं। हर चित्र में भक्त का बायाँ भाग आराध्य की ओर है।|दोन्ही मुद्रा दाखवणारी ही उदाहरणे आहेत. प्रत्येक चित्रात भक्ताची डावी बाजू आराध्याकडे आहे.')+'</p>';
   }
-  for(const k of ({2:[0,1],3:[1],5:[2,3,4],6:[2,0]}[day]||[])){
-   const p=prayers[k];html+='<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div>';
+  if(day===3)html+=prayer(0)+prayer(1);
+  if(day===5)html+=prayer(2)+prayer(3)+prayer(4);
+  if(day===8){
+   html+=offences.map(([name,tip],i)=>'<details class="offence"><summary><span>'+String(i+1).padStart(2,'0')+'</span>'+tr(name)+'</summary><p>'+tr(tip)+'</p></details>').join('');
+   html+='<div class="prayer">'+tr('For today · When you notice your mind wandering, gently listen to the next name. A wandering thought is no reason to give up.|आज का अभ्यास · मन भटके तो धीरे से अगला नाम सुनें। मन भटकने पर जप छोड़ने की ज़रूरत नहीं है।|आजचा सराव · मन भटकल्यास पुन्हा पुढचे नाम ऐका. मन भटकले म्हणून जप सोडू नका.')+'</div>';
   }
+  if(day===2||day===3)html+=row(8);
   const [url,text]=actions[day-1];
   html+='<a class="row" href="'+url+'">'+tr(text)+'<em>›</em></a>';
   html+='<button class="go" id="complete">'+(done.includes(day)?tr('✓ Completed · Undo|✓ पूरा हुआ · हटाएँ|✓ पूर्ण · मागे घ्या'):tr('Mark as complete|पाठ पूरा किया|धडा पूर्ण केला'))+'</button>';
   html+='<p class="note" role="status" id="status"></p>';
-  if(day<7)html+='<a class="row" href="#day-'+(day+1)+'">'+tr('Next|अगला पाठ|पुढचा धडा')+' · '+tr(lessons[day][0])+'<em>→</em></a>';
+  if(day<lessons.length)html+='<a class="row" href="#day-'+(day+1)+'">'+tr('Next|अगला पाठ|पुढचा धडा')+' · '+tr(lessons[day][0])+'<em>→</em></a>';
   html+='<aside><a href="#lessons">'+title()+'</a><a href="'+refs[day-1]+'" rel="noopener noreferrer" target="_blank">'+tr('Reference|संदर्भ|संदर्भ')+' · '+new URL(refs[day-1]).hostname+' ↗</a></aside>';
  }
  $('main').innerHTML=html;
- const players=Array.from($('main').querySelectorAll('video'));
- for(const player of players)player.onplay=()=>{for(const other of players)if(other!==player&&!other.paused)other.pause()};
- if(day)mountGuide(day);
-
- if(!day)$('chapter').onchange=e=>{
-   if(!e.target.value)return;
-   const video=$('movie'),time=Number(e.target.value);
-   video.currentTime=time;
-   video.play().catch(()=>video.focus());
-   e.target.value='';
+ if(day&&day<=7)$('practice').ontoggle=()=>{
+  disposeGuide();disposeGuide=()=>{};
+  $('player').innerHTML=$('practice').open?guideCard():'';
+  if($('practice').open)mountGuide(day)
  };
  if(top)window.scrollTo(0,0);
 }
 $('main').onclick=e=>{
  const photo=e.target.closest('[data-photo]');
  if(photo){if(!$('zoom').showModal){location.href=photo.dataset.photo;return}
- $('big').src=photo.dataset.photo;$('big').alt=photo.ariaLabel;$('zoom').showModal();return}
+ $('big').src=photo.dataset.photo;$('big').alt=photo.getAttribute("aria-label");$('zoom').showModal();return}
  if(e.target.id!=='complete')return;
  done=done.includes(day)?done.replace(String(day),''):done+day;
  const ok=save('bhakti.done.v1',done);render(false);

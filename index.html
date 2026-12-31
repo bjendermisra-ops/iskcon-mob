@@ -588,7 +588,7 @@ html[data-theme=dark] .feature-card{background-color:var(--card-bg)!important;co
         <!-- Menu Navigation Links -->
         <div class="menu-list mt-3">
             <a href="index.html" class="menu-item"><i class="fas fa-home"></i> <span data-key="home">Home</span></a>
-            <a href="guide.html" class="menu-item"><i class="fas fa-seedling"></i><span id="guideMenu">New to ISKCON?</span></a>
+            <a href="guide.html" class="menu-item"><i class="fas fa-seedling"></i><span id="guideMenu">First steps in bhakti</span></a>
             <a href="news.html" class="menu-item"><i class="fas fa-newspaper" style="color:#128079"></i> <span id="newsMenu">ISKCON News</span></a>
         <a href="daily_darshan.html" class="menu-item"><i class="fas fa-images" style="color: #FF9933;"></i> <span data-key="daily_darshan_menu">Daily Darshan & Seva</span></a>
             
@@ -660,12 +660,12 @@ html[data-theme=dark] .feature-card{background-color:var(--card-bg)!important;co
 </div>
 <a id="firstSteps" href="guide.html">
 <svg width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M24 34Q9 24 24 5Q39 24 24 34ZM17 17L6 12Q5 31 24 34Q43 31 42 12L31 17M6 24L2 25Q6 41 24 36Q42 41 46 25L42 24M14 42H34"/></svg>
-<span><strong id="firstTitle">New to ISKCON?</strong><small id="firstSub">Start here · 7 simple lessons</small></span><b aria-hidden="true">→</b></a>
+<span><strong id="firstTitle">First steps in bhakti</strong><small id="firstSub">9 illustrated lessons · 10 offences to the holy name</small></span><b aria-hidden="true">→</b></a>
 <script>
 (function(){
 function updateGuide(){
  const lang=document.documentElement.lang;
- const labels=({hi:['इस्कॉन में नए हैं?','यहाँ से शुरू करें · ७ सरल पाठ'],mr:['इस्कॉनमध्ये नवीन आहात?','इथून सुरू करा · ७ सोपे धडे']})[lang]||['New to ISKCON?','Start here · 7 simple lessons'];
+ const labels=({hi:['भक्ति की शुरुआत','९ सचित्र पाठ · दस नामापराध'],mr:['भक्तीची सुरुवात','९ सचित्र धडे · दहा नामापराध']})[lang]||['First steps in bhakti','9 illustrated lessons · 10 offences to the holy name'];
  for(const id of ['guideMenu','firstTitle'])document.getElementById(id).textContent=labels[0];
  document.getElementById('firstSub').textContent=labels[1];
  syncTempleMode();
