@@ -25,20 +25,20 @@ async function test(){
  console.log('500 identical requests -> 1 mock upstream; 6 concurrent keys; stale and overload OK')
  const root='https://bjendermisra-ops.github.io/iskcon-mob/',events={},store=new Map()
  const cache={match:r=>store.get(r.url)?.clone(),put:(r,v)=>store.set(r.url,v),keys:()=>Array.from(store.keys(),url=>({url})),delete:r=>store.delete(r.url)}
- const sandbox={URL,Response,caches:{open:async()=>cache},fetch:async()=>{if(down)throw Error('offline');return new Response('public')},self:{registration:{scope:root},addEventListener:(k,f)=>events[k]=f}}
+ const sandbox={URL,Response,caches:{open:async()=>cache},fetch:async()=>{if(down)throw Error('offline');return new Response('public',{headers:{'Content-Type':'text/html'}})},self:{registration:{scope:root},addEventListener:(k,f)=>events[k]=f}}
  vm.runInNewContext(fs.readFileSync(__dirname+'/../temple-public-sw.js','utf8'),sandbox)
  async function nav(path,headers={},type='document'){
   let result,writes=[]
   events.fetch({request:{url:root+path,method:'GET',headers:new Headers(headers),mode:type==='document'?'navigate':'cors',destination:type},respondWith:p=>result=p,waitUntil:p=>writes.push(p)})
   let value=await result;await Promise.all(writes);return value
  }
- for(const path of ['dono.html','courses.html','news.html?uid=123','api/iskcon-news','admin.html','index.html','version.json','data/live-darshan.json'])assert.equal(await nav(path),undefined)
+ for(const path of ['dono.html','courses.html','news.html?uid=123','api/iskcon-news','admin.html','index.html?uid=123','version.json','data/live-darshan.json'])assert.equal(await nav(path),undefined)
  assert.equal(await nav('guide.html',{Authorization:'private'}),undefined)
  assert.equal((await nav('guide.html')).status,503)
  down=false
- for(const name of ['guide.html','news.html','aarti-pustak.html'])await nav(name)
+ for(const name of ['index.html','guide.html','news.html','aarti-pustak.html'])await nav(name)
  await Promise.all(Array.from({length:45},(_,i)=>nav('academy/assets/'+i+'.webp',{},'image')))
- assert.equal(store.size,35)
+ assert.equal(store.size,36)
  down=true
  assert.equal(await (await nav('guide.html')).text(),'public')
  console.log('Offline read, image eviction, sensitive route bypass OK')

@@ -107,6 +107,9 @@
     return null;
   }
   function applyManifest(data) {
+    if (Array.isArray(data?.homeButtons) && Number.isSafeInteger(data.latestVersionCode) && typeof root.CustomEvent==='function') {
+      root.dispatchEvent(new root.CustomEvent('temple-home-buttons',{detail:data.homeButtons}));
+    }
     showStatus('');
     var installed = 0;
     try { if (bridge && typeof bridge.getAppVersionCode === 'function') installed = Number(bridge.getAppVersionCode()); } catch (_) {}

@@ -39,7 +39,7 @@
  document.addEventListener('DOMContentLoaded',window.syncTempleMode);
 })();
 </script>
-<script defer src="temple-runtime.js?v=16-public"></script>
+<script defer src="temple-runtime.js?v=17-local"></script>
 <script src="temple-live-language.js?v=1"></script>
 <script>
 window.templeOpenExternal = function(url) {
@@ -801,6 +801,41 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  }
  window.addEventListener('temple-language-change',labelNews);
  window.addEventListener('DOMContentLoaded',labelNews);
+})();
+</script>
+<style>
+#homeExtras a{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 15px 13px;padding:17px;border-radius:20px;background:linear-gradient(115deg,#562744,#853a42);color:#fff!important;font:600 17px/1.45 system-ui;text-decoration:none}
+#homeExtras a::after{content:'→';color:#ffdf9d;font-size:22px}
+</style>
+<div id="homeExtras"></div>
+<script>
+(()=>{
+  const slot=document.getElementById('homeExtras'), key='temple-buttons-v1:'+new URL('.',location.href).pathname;
+  let current=[], last='';
+  function render(){
+    const lang=document.documentElement.lang.split('-')[0];
+    const nodes=current.map(item=>{
+      const a=document.createElement('a');
+      a.href='./'+item.page;
+      a.textContent=item[lang]||item.en;
+      return a;
+    });
+    slot.replaceChildren(...nodes);
+  }
+  function apply(list){
+    if(!Array.isArray(list)||list.length>20||!list.every(item=>item&&typeof item.page==='string'&&
+      /^[a-z0-9_-]+[.]html$/i.test(item.page)&&typeof item.en==='string'&&item.en.trim()&&
+      ['en','hi','mr'].every(k=>item[k]===undefined||(typeof item[k]==='string'&&item[k].length<=90))))return;
+    const value=JSON.stringify(list);
+    if(value===last)return;
+    last=value;
+    current=list;
+    render();
+    try{localStorage.setItem(key,value)}catch{}
+  }
+  try{apply(JSON.parse(localStorage.getItem(key)))}catch{}
+  window.addEventListener('temple-home-buttons',event=>apply(event.detail));
+  window.addEventListener('temple-language-change',render);
 })();
 </script>
 <a href="courses.html" class="course-entry" id="coursesCard">

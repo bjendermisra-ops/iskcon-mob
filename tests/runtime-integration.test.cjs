@@ -24,7 +24,7 @@ async function boot({installed=12, online=true, status=200, manifest, fail=false
 }
 test('native v12 receives update on subpage with root-relative manifest',async()=>{
  const b=await boot();assert.ok(b.byId('temple-update'));
- assert.match(b.requests[0],/^https:\/\/example.test\/iskcon-mob\/version.json\?/);
+ assert.equal(b.requests[0],"https://example.test/iskcon-mob/version.json");
 });
 test('same APK and ordinary web browser do not receive update page',async()=>{
  for(const installed of [13,0])assert.equal((await boot({installed})).byId('temple-update'),undefined);
