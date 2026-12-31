@@ -13,9 +13,9 @@
   var config = null;
   var busy = false;
   var labels = {
-    en: {checking:'Checking live broadcast…', unavailable:'In-app broadcast is not active yet. Existing meeting links remain below.', ready:'Broadcast available. Tap Play in app to start.', playing:'Playing inside ISKCON Hadapsar.', ended:'The stream ended or could not be played. Refresh to check again.', invalid:'Broadcast link is unavailable. Please try the meeting links below.', play:'▶ Play in app', audio:'🎧 Low-data audio', refresh:'↻ Refresh status'},
-    hi: {checking:'लाइव प्रसारण जाँचा जा रहा है…', unavailable:'अभी ऐप में लाइव प्रसारण उपलब्ध नहीं है। नीचे मौजूदा मीटिंग लिंक हैं।', ready:'प्रसारण उपलब्ध है। ऐप में सुनने के लिए Play दबाएँ।', playing:'ISKCON Hadapsar ऐप में प्रसारण चल रहा है।', ended:'प्रसारण समाप्त हुआ या चल नहीं पाया। फिर जाँचें।', invalid:'प्रसारण लिंक उपलब्ध नहीं है। नीचे के मीटिंग लिंक आज़माएँ।', play:'▶ ऐप में चलाएँ', audio:'🎧 कम डेटा ऑडियो', refresh:'↻ फिर जाँचें'},
-    mr: {checking:'थेट प्रसारण तपासत आहे…', unavailable:'सध्या ॲपमध्ये थेट प्रसारण उपलब्ध नाही. खाली विद्यमान मीटिंग लिंक आहेत.', ready:'प्रसारण उपलब्ध आहे. ॲपमध्ये ऐकण्यासाठी Play दाबा.', playing:'ISKCON Hadapsar ॲपमध्ये प्रसारण सुरू आहे.', ended:'प्रसारण संपले किंवा सुरू झाले नाही. पुन्हा तपासा.', invalid:'प्रसारण लिंक उपलब्ध नाही. खालील मीटिंग लिंक वापरा.', play:'▶ ॲपमध्ये प्ले', audio:'🎧 कमी डेटा ऑडिओ', refresh:'↻ पुन्हा तपासा'}
+    en: {checking:'Checking live broadcast…', unavailable:'In-app broadcast is not active yet. Choose a Zoom room above.', ready:'Broadcast available. Tap Play in app to start.', playing:'Playing in the app.', ended:'The stream ended or could not be played. Refresh to check again.', invalid:'Broadcast link is unavailable. Please try the meeting links above.', play:'▶ Play in app', audio:'🎧 Low-data audio', refresh:'↻ Refresh status'},
+    hi: {checking:'लाइव प्रसारण जाँचा जा रहा है…', unavailable:'अभी ऐप में लाइव प्रसारण उपलब्ध नहीं है। ऊपर मौजूदा मीटिंग लिंक हैं।', ready:'प्रसारण उपलब्ध है। ऐप में सुनने के लिए Play दबाएँ।', playing:'ऐप में प्रसारण चल रहा है।', ended:'प्रसारण समाप्त हुआ या चल नहीं पाया। फिर जाँचें।', invalid:'प्रसारण लिंक उपलब्ध नहीं है। ऊपर के मीटिंग लिंक आज़माएँ।', play:'▶ ऐप में चलाएँ', audio:'🎧 कम डेटा ऑडियो', refresh:'↻ फिर जाँचें'},
+    mr: {checking:'थेट प्रसारण तपासत आहे…', unavailable:'सध्या ॲपमध्ये थेट प्रसारण उपलब्ध नाही. वर विद्यमान मीटिंग लिंक आहेत.', ready:'प्रसारण उपलब्ध आहे. ॲपमध्ये ऐकण्यासाठी Play दाबा.', playing:'ॲपमध्ये प्रसारण सुरू आहे.', ended:'प्रसारण संपले किंवा सुरू झाले नाही. पुन्हा तपासा.', invalid:'प्रसारण लिंक उपलब्ध नाही. वरील मीटिंग लिंक वापरा.', play:'▶ ॲपमध्ये प्ले', audio:'🎧 कमी डेटा ऑडिओ', refresh:'↻ पुन्हा तपासा'}
   };
   function words() { var lang = document.documentElement.lang; return labels[lang] || labels.hi; }
   function message(value) { status.textContent = value; }
@@ -80,7 +80,7 @@
       var stop = timeout ? setTimeout(function () { timeout.abort(); }, 12000) : null;
       var response;
       try {
-        response = await fetch('global-japa-live.json?check=' + Date.now(), {cache:'no-store',credentials:'omit',signal:timeout ? timeout.signal : undefined});
+        response = await fetch('global-japa-live.json', {cache:'no-cache',credentials:'omit',signal:timeout ? timeout.signal : undefined});
       } finally { if (stop) clearTimeout(stop); }
       if (!response.ok) throw new Error('Server status ' + response.status);
       var incoming = await response.json();
