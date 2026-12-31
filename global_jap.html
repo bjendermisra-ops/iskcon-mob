@@ -65,11 +65,14 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 .gj-live[data-live="available"]{border-color:#69d9a6}
 @media(max-width:380px){.gj-live{padding:16px 12px}.gj-live__actions{gap:7px}.gj-live__button{padding:10px 9px;font-size:12px}}
 </style>
-<script src="global-japa-live.js?v=3" defer></script>
+<script src="global-japa-live.js?v=4" defer></script>
 <script>
 (function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
 mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
 </script><style>
+#exitTip{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:14px;padding:10px 13px;margin-top:12px;font-size:13px}
+#exitTip b{background:#0b3937;color:white;border-radius:50%;font:24px/32px system-ui;text-align:center;flex:0 0 32px}
+.room.returned{outline:2px solid #c08a39;outline-offset:1px}
 .webHelp{padding:0 14px;background:var(--tint);border-radius:16px}
 .webHelp a{display:inline-block;padding:14px 0;color:var(--accent)}
 .roomhead{flex-wrap:wrap}.roomhead strong{font-size:15px}.join{padding:10px 14px}
@@ -100,6 +103,8 @@ mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key
 <div class="track" hidden><i id="elapsed"></i></div>
 </header>
 <h2 id="roomsTitle"></h2><p class="hint" id="roomsHelp"></p>
+<aside id="exitTip"><b aria-hidden="true">×</b><span id="exitText"></span></aside>
+<button type="button" id="returnApp" class="join" hidden></button>
 <div id="rooms"></div>
 <details class="webHelp"><summary id="helpTitle"></summary>
 <p class="hint" id="helpSteps"></p>
@@ -379,7 +384,39 @@ const words={
  hi:['ब्राउज़र से जुड़ें','कोई भी कक्ष चुनें। भर जाए तो अगला चुनें। ID या पासकोड कॉपी करने के लिए उसे दबाएँ।','कक्ष','ब्राउज़र से जुड़ें','पासकोड','शुरू होने में','शेष समय','कॉपी करें','जुड़ने के लिए इंटरनेट चालू करें।','Zoom इंस्टॉल करने का संदेश आ रहा है?','संदेश बंद करके “Join from browser” चुनें। या ID कॉपी करें, नीचे Zoom Web App खोलें और Join Meeting में ID व पासकोड डालें। मोबाइल ब्राउज़र की अनुमति होस्ट देते हैं।'],
  mr:['ब्राउझरमधून सहभागी व्हा','कोणताही कक्ष निवडा. भरल्यास पुढचा निवडा. ID किंवा पासकोड कॉपी करण्यासाठी त्यावर टॅप करा.','कक्ष','ब्राउझरमध्ये उघडा','पासकोड','सुरू होण्यास','उरलेला वेळ','कॉपी करा','सहभागी होण्यासाठी इंटरनेट सुरू करा.','Zoom इन्स्टॉल करण्याचा संदेश दिसतोय?','संदेश बंद करून “Join from browser” निवडा. किंवा ID कॉपी करा, खाली Zoom Web App उघडा आणि Join Meeting मध्ये ID व पासकोड भरा. मोबाइल ब्राउझरसाठी होस्टची परवानगी आवश्यक आहे.']
 };
+const exitTips={
+ en:'After Leave, tap × in the top browser bar to return here. The × beside Waiting Room stays in Zoom.',
+ hi:'Leave के बाद सबसे ऊपर ब्राउज़र की पट्टी में × दबाएँ। Waiting Room के पास वाला × आपको Zoom में ही रखता है।',
+ mr:'Leave नंतर वरच्या ब्राउझर पट्टीतील × दाबा. Waiting Room शेजारचे × दाबल्यास Zoom मध्येच राहाल.'
+};
+let launchedRoom=0,wasHidden=false,browserOnly=false;
+function restoreRoom(n){
+ if(![1,2,3].includes(n))return;
+ const button=$('btn-server'+n);
+ if(!button)return;
+ document.querySelectorAll('.room.returned').forEach(el=>el.classList.remove('returned'));
+ const back=$('returnApp');
+ if(!window.AndroidBridge&&!window.AndroidInterface&&!window.Android&&/Android/i.test(navigator.userAgent)){
+   back.hidden=false;
+   back.textContent={en:'Open this room in the temple app',hi:'मंदिर ऐप में इस कक्ष पर लौटें',mr:'मंदिर ॲपमध्ये या कक्षावर परत जा'}[currentLang];
+   back.onclick=()=>{location.href='https://www.srisriradhakrishnachandra.online/live/watch?event=temple-japa-return-'+n};
+ }
+ const card=button.closest('.room');
+ card.classList.add('returned');
+ card.scrollIntoView({block:'nearest'});
+ button.focus({preventScroll:true});
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){wasHidden=!!launchedRoom;return}
+ if(wasHidden){wasHidden=false;restoreRoom(launchedRoom);launchedRoom=0}
+});
+window.addEventListener('pageshow',()=>{
+ const match=/^#(?:room|browser)-([123])$/.exec(location.hash);
+ if(match)browserOnly=location.hash.startsWith('#browser-');
+ if(match){restoreRoom(Number(match[1]));history.replaceState(null,'',location.pathname+location.search)}
+});
 function renderRooms(){
+ $('exitText').textContent=exitTips[currentLang];
  const w=words[currentLang];
  $('helpTitle').textContent=w[9];$('helpSteps').textContent=w[10];
  $('guruName').textContent=currentLang==='en'?'HH Lokanath Swami Maharaj':'परम पूज्य लोकनाथ स्वामी महाराज';
@@ -499,7 +536,14 @@ function handleZoomConnect(i){
  if(navigator.onLine===false){DOM.toast.textContent=words[currentLang][8];DOM.toast.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>DOM.toast.classList.remove('show'),3000);return}
  triggerHaptic(30);
  const name=DOM.devoteeName.value.trim();
- const url=rooms[i][2]+(name?'&uname='+encodeURIComponent(name+' - '+ZOOM_TAG):'');
+ launchedRoom=i+1;
+ saveCounterData();
+ const sdk=!browserOnly&&!((window.AndroidBridge||window.AndroidInterface||window.Android)&&window.location?.origin==='https://iskcon-mob.vercel.app')&&window.japaSdkRooms?.includes(i+1);
+ const url=sdk?'https://iskcon-mob.vercel.app/japa-room.html#'+(i+1)+'/'+currentLang+'/'+encodeURIComponent(name.slice(0,40)):rooms[i][2]+(name?'&uname='+encodeURIComponent(name+' - '+ZOOM_TAG):'');
+ // Keep the original page available in a normal browser. In the APK use the trusted bridge.
+ if(!window.AndroidBridge&&!window.AndroidInterface&&!window.Android&&typeof window.open==='function'){
+   window.open(url,'_blank','noopener,noreferrer');return;
+ }
  try{if(window.TempleRuntime?.openLink?.(url))return}catch{}
  location.href=url;
 }

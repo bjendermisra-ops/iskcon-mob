@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
+<script>
+// Existing Android /live/watch App Link resolves to this page.
+const japaReturn=/^\?event=temple-japa-return-([123])$/.exec(location.search);
+if(japaReturn)location.replace('./global_jap.html?v=34#room-'+japaReturn[1]);
+</script>
 <script defer src="./temple-analytics.js?v=1"></script>
 
 <style>html{background:#fff8ee}html:has(body.dark-mode){background:#181818}

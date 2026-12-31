@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>Global Japa</title>
+<style>
+body{margin:0;background:#092d30;color:#fff9e8;font:16px/1.6 system-ui}
+main{margin:16vh auto;padding:24px;max-width:380px;text-align:center}
+b{color:#f6d597;font-size:22px}h1{font-size:24px}
+a{display:block;padding:14px;margin:12px auto;color:#fff;border:1px solid #89aba6;border-radius:18px;text-decoration:none}
+#back{background:#ffdfab;color:#103a37;font-weight:700}a[hidden]{display:none}
+</style></head>
+<body><main><b>Global Japa</b><h1 id="status" role="status"></h1>
+<a id="back" hidden></a><a id="web" href="global_jap.html?v=34">Global Japa</a></main>
+<script>
+(async()=>{
+ const match=/^#(return-)?([123])\/(en|hi|mr)(?:\/(.*))?$/.exec(location.hash);
+ const status=document.getElementById('status');
+ if(!match){status.textContent='Open a room from Global Japa';return}
+ const [,done,n,lang,raw]=match;
+ const text={
+ en:['Opening room','Return to Global Japa','Open temple app','Continue in browser','Room unavailable. Use browser join.'],
+ hi:['कक्ष खुल रहा है','ग्लोबल जप पर लौटें','मंदिर ऐप खोलें','ब्राउज़र में जारी रखें','कक्ष उपलब्ध नहीं है। ब्राउज़र से जुड़ें।'],
+ mr:['कक्ष उघडत आहे','ग्लोबल जपावर परत जा','मंदिर ॲप उघडा','ब्राउझरमध्ये सुरू ठेवा','कक्ष उपलब्ध नाही. ब्राउझरमधून सहभागी व्हा.']
+ }[lang];
+ document.documentElement.lang=lang;
+ const web=document.getElementById('web'),back=document.getElementById('back');
+ const event='temple-japa-return-'+n;
+ back.href='https://www.srisriradhakrishnachandra.online/live/watch?event='+event;
+ back.textContent=text[2];back.hidden=false;
+ web.href='global_jap.html?v=34#room-'+n;web.textContent=text[3];
+ status.textContent=text[done?1:0];
+ if(done)return;
+ history.replaceState(null,'',location.pathname+'#'+n+'/'+lang);
+ const leaveUrl=location.origin+location.pathname+'?left=1#return-'+n+'/'+lang;
+ function fail(){
+   document.getElementById('zmmtg-root')?.remove();
+   status.textContent=text[4];
+   web.href='global_jap.html?v=34#browser-'+n;
+ }
+ try{
+   const userName=decodeURIComponent(raw||'').trim().slice(0,40)||'RK Chandra Mandir';
+   const res=await fetch('/api/japa-join',{method:'POST',headers:{'Content-Type':'application/json','X-Japa-Client':'web'},body:JSON.stringify({room:Number(n)}),cache:'no-store'});
+   if(!res.ok)throw Error();
+   const {mn,signature}=await res.json();
+   const version='6.2.0',base='https://source.zoom.us/';
+   function load(src){
+     return new Promise((resolve,reject)=>{
+       const el=document.createElement('script');
+       el.async=false;el.src=base+src;el.onload=resolve;el.onerror=reject;document.head.append(el);
+     });
+   }
+   await Promise.all(['react','react-dom','redux','redux-thunk','react-redux','lodash'].map(name=>load(version+'/lib/vendor/'+name+'.min.js')));
+   await load('zoom-meeting-'+version+'.min.js');
+   ZoomMtg.setZoomJSLib(base+version+'/lib','/av');
+   ZoomMtg.preLoadWasm();ZoomMtg.prepareWebSDK();
+   ZoomMtg.init({leaveUrl,error:fail,success(){
+     ZoomMtg.join({meetingNumber:mn,signature,userName,passWord:n==='3'?'1111':'1896',success(){},error:fail});
+   }});
+ }catch{fail()}
+})();
+</script></body></html>

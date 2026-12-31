@@ -15,8 +15,8 @@ shell.forEach(url=>scripts.add(url));
 for(const name of ['about','privacy','privacy-policy','terms','contact','contact-us','dev','developer','kids_class','bhakti_tube','media','vaishnav-geet','daily-reflection','schedule','gallery','lec','tul','granth-daan','stickers','daily_darshan','darshan','global_jap']){
   pages.add(new URL(name+'.html',root).href);
 }
-for(const name of ['global_jap.html?v=33','global_jap.html?v=32','global_jap.html?v=24','schedule.html?v=24'])pages.add(new URL(name,root).href);
-for(const name of ['global-japa-live.js?v=3','global-japa-live.js?v=2','temple-runtime.js?v=14-routing','temple-runtime.js?v=20-offline','temple-live-language.js?v=2','rk-media-share.js?v=1','temple-public-cache.js?v=2','temple-public-cache.js?v=1'])scripts.add(new URL(name,root).href);
+for(const name of ['global_jap.html?v=34','global_jap.html?v=33','global_jap.html?v=32','global_jap.html?v=24','schedule.html?v=24'])pages.add(new URL(name,root).href);
+for(const name of ['global-japa-live.js?v=4','global-japa-live.js?v=3','global-japa-live.js?v=2','temple-runtime.js?v=14-routing','temple-runtime.js?v=20-offline','temple-live-language.js?v=2','rk-media-share.js?v=1','temple-public-cache.js?v=2','temple-public-cache.js?v=1'])scripts.add(new URL(name,root).href);
 const catalog=new URL('data/vaishnav-geet.json',root).href;
 const localImages=new Set(['temple-shared-v1.webp','krishna.webp'].map(path=>new URL(path,root).href));
 function asset(u){

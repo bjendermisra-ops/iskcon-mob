@@ -50,3 +50,11 @@ Official guidance:
 - https://developers.zoom.us/docs/meeting-sdk/android/get-started/
 
 **Current status:** Website code and parser/simulation checks performed. No authorized live media source configured; no on-device stream or Google Play approval verified.
+
+## Zoom return flow
+
+The hosted Zoom Web App owns its Waiting Room and Leave buttons. Closing the browser tab resumes the original Japa screen. On Android the existing verified Live App Link handles the reserved event names temple-japa-return-1 through temple-japa-return-3. The Darshan page forwards those exact events to the corresponding Japa room without starting a call.
+
+The optional Zoom Meeting SDK route is disabled by default. Use only for meetings approved for the temple's SDK app. Configure ZOOM_MEETING_CLIENT_ID and ZOOM_MEETING_CLIENT_SECRET in production Vercel environment variables, never in GitHub or public JSON. Use the host's eligible account. External accounts may require further Zoom approval. The endpoint issues participant signatures for explicitly enabled rooms only. Apply request limits at the deployment edge before activation.
+
+Validate a single room first by setting meetingSdkRooms in global-japa-live.json to an array containing the room number, then deploy both hosts. Test join, mic permissions, waiting-room close, Leave, verified Android link handling and the browser fallback on a phone. The SDK leaveUrl points to the return page. The Android browser may require a tap on Open temple app. Restore the empty array to disable the integration. Keep the room numbers in the API synchronized with the public Zoom links.

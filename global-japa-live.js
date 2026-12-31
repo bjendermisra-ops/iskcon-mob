@@ -93,6 +93,7 @@
       var active = validConfig(incoming);
       var changed = JSON.stringify(config) !== JSON.stringify(incoming);
       config = incoming;
+      window.japaSdkRooms=Array.isArray(incoming.meetingSdkRooms)?incoming.meetingSdkRooms:[];
       if ((changed || !active) && player) clearPlayer();
       join.hidden = !active;
       lowData.hidden = !active || !httpsUrl(config.audioFallbackUrl);
