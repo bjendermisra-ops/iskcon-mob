@@ -149,6 +149,8 @@
     const sw=navigator.serviceWorker;
     const first=!sw.controller;
     const url=new URL('temple-public-sw.js',endpoint.href);
+    // A matching controller is already active. The browser handles worker updates.
+    if(sw.controller?.scriptURL===url.href)return;
     sw.getRegistration(endpoint.href).then(reg=>{
       if(reg&&reg.scope===new URL('.',url).href&&reg.active&&reg.active.scriptURL!==url.href)return;
       return sw.register(url.href).then(async()=>{

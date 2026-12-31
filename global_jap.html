@@ -65,11 +65,17 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 .gj-live[data-live="available"]{border-color:#69d9a6}
 @media(max-width:380px){.gj-live{padding:16px 12px}.gj-live__actions{gap:7px}.gj-live__button{padding:10px 9px;font-size:12px}}
 </style>
-<script src="global-japa-live.js?v=2" defer></script>
+<script src="global-japa-live.js?v=3" defer></script>
 <script>
 (function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
 mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
-</script></head>
+</script><style>
+.webHelp{padding:0 14px;background:var(--tint);border-radius:16px}
+.webHelp a{display:inline-block;padding:14px 0;color:var(--accent)}
+.roomhead{flex-wrap:wrap}.roomhead strong{font-size:15px}.join{padding:10px 14px}
+@media(max-width:370px){.roomhead .join{width:100%}}
+#roomsTitle{font-size:19px}
+</style></head>
 <body>
 
 
@@ -95,6 +101,10 @@ mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key
 </header>
 <h2 id="roomsTitle"></h2><p class="hint" id="roomsHelp"></p>
 <div id="rooms"></div>
+<details class="webHelp"><summary id="helpTitle"></summary>
+<p class="hint" id="helpSteps"></p>
+<a href="https://app.zoom.us/wc" rel="noreferrer" id="webFallback">Zoom Web App ↗</a>
+</details>
 <!-- Optional native-page broadcast; existing Zoom fallbacks remain available. -->
 <section id="gj-live" class="gj-live" data-live="offline" aria-labelledby="gj-live-title">
 <div class="gj-live__eyebrow">GLOBAL JAPA</div>
@@ -360,17 +370,18 @@ document.body.removeChild(temp);
 }
 
 const rooms=[
- ['843 6804 0601','1896','https://us02web.zoom.us/j/84368040601?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09'],
- ['941 511 3791','1896','https://us02web.zoom.us/j/9415113791?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09'],
- ['506 793 5173','1111','https://zoom.us/j/5067935173?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']
+ ['843 6804 0601','1896','https://app.zoom.us/wc/84368040601/join?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09'],
+ ['941 511 3791','1896','https://app.zoom.us/wc/9415113791/join?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09'],
+ ['506 793 5173','1111','https://app.zoom.us/wc/5067935173/join?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']
 ];
 const words={
- en:['Join on Zoom','All three rooms host the same japa. If one is full, try another. Tap an ID or passcode to copy it.','Room','Join','Passcode','Starts in','Time left','Copy','Connect to the internet to join.'],
- hi:['Zoom पर जुड़ें','तीनों कक्षों में एक ही जप है। एक भर जाए तो दूसरे में जुड़ें। कॉपी करने के लिए ID या पासकोड दबाएँ।','कक्ष','जुड़ें','पासकोड','शुरू होने में','शेष समय','कॉपी करें','जुड़ने के लिए इंटरनेट चालू करें।'],
- mr:['Zoom वर सहभागी व्हा','तिन्ही कक्षांत एकच जप आहे. एक भरल्यास दुसरा निवडा. कॉपी करण्यासाठी ID किंवा पासकोड दाबा.','कक्ष','सहभागी व्हा','पासकोड','सुरू होण्यास','उरलेला वेळ','कॉपी करा','सहभागी होण्यासाठी इंटरनेट सुरू करा.']
+ en:['Join in your browser','Pick any room. If it’s full, try the next one. Tap an ID or passcode to copy it.','Room','Join online','Passcode','Starts in','Time left','Copy','Connect to the internet to join.','Zoom asking you to install?','Close the install prompt and choose “Join from browser”. Or copy the room ID, open Zoom Web App below, choose Join Meeting and enter the ID and passcode. Mobile web access depends on the host.'],
+ hi:['ब्राउज़र से जुड़ें','कोई भी कक्ष चुनें। भर जाए तो अगला चुनें। ID या पासकोड कॉपी करने के लिए उसे दबाएँ।','कक्ष','ब्राउज़र से जुड़ें','पासकोड','शुरू होने में','शेष समय','कॉपी करें','जुड़ने के लिए इंटरनेट चालू करें।','Zoom इंस्टॉल करने का संदेश आ रहा है?','संदेश बंद करके “Join from browser” चुनें। या ID कॉपी करें, नीचे Zoom Web App खोलें और Join Meeting में ID व पासकोड डालें। मोबाइल ब्राउज़र की अनुमति होस्ट देते हैं।'],
+ mr:['ब्राउझरमधून सहभागी व्हा','कोणताही कक्ष निवडा. भरल्यास पुढचा निवडा. ID किंवा पासकोड कॉपी करण्यासाठी त्यावर टॅप करा.','कक्ष','ब्राउझरमध्ये उघडा','पासकोड','सुरू होण्यास','उरलेला वेळ','कॉपी करा','सहभागी होण्यासाठी इंटरनेट सुरू करा.','Zoom इन्स्टॉल करण्याचा संदेश दिसतोय?','संदेश बंद करून “Join from browser” निवडा. किंवा ID कॉपी करा, खाली Zoom Web App उघडा आणि Join Meeting मध्ये ID व पासकोड भरा. मोबाइल ब्राउझरसाठी होस्टची परवानगी आवश्यक आहे.']
 };
 function renderRooms(){
  const w=words[currentLang];
+ $('helpTitle').textContent=w[9];$('helpSteps').textContent=w[10];
  $('guruName').textContent=currentLang==='en'?'HH Lokanath Swami Maharaj':'परम पूज्य लोकनाथ स्वामी महाराज';
  $('roomsTitle').textContent=w[0];$('roomsHelp').textContent=w[1];
  const icon='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12 5V2H2V12H5"/></svg>';
@@ -483,7 +494,7 @@ if (document.hidden) saveCounterData();
 });
 window.addEventListener('pagehide', saveCounterData);
 
-// ================= SEAMLESS IN-APP ZOOM CONNECT =================
+// ================= ZOOM WEB CLIENT =================
 function handleZoomConnect(i){
  if(navigator.onLine===false){DOM.toast.textContent=words[currentLang][8];DOM.toast.classList.add('show');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>DOM.toast.classList.remove('show'),3000);return}
  triggerHaptic(30);
@@ -644,7 +655,7 @@ function applyData(d){
 async function sync(){
  try{const saved=localStorage.getItem('temple_schedule_v21');if(saved)applyData(JSON.parse(saved))}catch(_){}
  try{const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
- const resp=await fetch('data/schedule.json',{cache:'no-store',signal:controller.signal});clearTimeout(timeout);
+ const resp=await fetch('data/schedule.json',{cache:'no-cache',signal:controller.signal});clearTimeout(timeout);
  if(!resp.ok)return;const d=await resp.json();if(applyData(d))localStorage.setItem('temple_schedule_v21',JSON.stringify(d));
  }catch(_){}
 }

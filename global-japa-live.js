@@ -70,8 +70,14 @@
     var playback = player.play();
     if (playback && typeof playback.catch === 'function') playback.catch(function () { message(words().ended); });
   }
-  async function reload() {
-    if (busy) return;
+  var lastCheck = 0;
+  async function reload(force) {
+    if (busy || document.hidden || navigator.onLine === false) {
+      if (!player && navigator.onLine === false) message(words().unavailable);
+      return;
+    }
+    if (force !== true && Date.now()-lastCheck < 30000) return;
+    lastCheck=Date.now();
     busy = true;
     refresh.disabled = true;
     if (!player) message(words().checking);
@@ -102,7 +108,8 @@
   }
   join.addEventListener('click', function () { play('main'); });
   lowData.addEventListener('click', function () { play('audio'); });
-  refresh.addEventListener('click', reload);
+  refresh.addEventListener('click', function(){reload(true)});
+  window.addEventListener('online', function(){reload(true)});
   document.querySelectorAll('.lang-btn').forEach(function (button) { button.addEventListener('click', function () { setTimeout(resetLabels, 0); }); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden) reload(); });
   setInterval(function () { if (!document.hidden) reload(); }, 120000);

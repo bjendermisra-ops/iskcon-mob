@@ -15,8 +15,8 @@ shell.forEach(url=>scripts.add(url));
 for(const name of ['about','privacy','privacy-policy','terms','contact','contact-us','dev','developer','kids_class','bhakti_tube','media','vaishnav-geet','daily-reflection','schedule','gallery','lec','tul','granth-daan','stickers','daily_darshan','darshan','global_jap']){
   pages.add(new URL(name+'.html',root).href);
 }
-for(const name of ['global_jap.html?v=32','global_jap.html?v=24','schedule.html?v=24'])pages.add(new URL(name,root).href);
-for(const name of ['global-japa-live.js?v=2','temple-runtime.js?v=14-routing','temple-runtime.js?v=20-offline','temple-live-language.js?v=2','rk-media-share.js?v=1','temple-public-cache.js?v=2','temple-public-cache.js?v=1'])scripts.add(new URL(name,root).href);
+for(const name of ['global_jap.html?v=33','global_jap.html?v=32','global_jap.html?v=24','schedule.html?v=24'])pages.add(new URL(name,root).href);
+for(const name of ['global-japa-live.js?v=3','global-japa-live.js?v=2','temple-runtime.js?v=14-routing','temple-runtime.js?v=20-offline','temple-live-language.js?v=2','rk-media-share.js?v=1','temple-public-cache.js?v=2','temple-public-cache.js?v=1'])scripts.add(new URL(name,root).href);
 const catalog=new URL('data/vaishnav-geet.json',root).href;
 const localImages=new Set(['temple-shared-v1.webp','krishna.webp'].map(path=>new URL(path,root).href));
 function asset(u){
@@ -80,6 +80,7 @@ function save(key,response,image){
       for(const entry of keys){if(remove--<=0)break;await cache.delete(entry)}
     }
     await cache.put(key,response);
+    if(!image)checks.set(key.url,Date.now());
   }).catch(()=>{});
   return writes;
 }
@@ -90,6 +91,11 @@ async function lookup(key){
 const checks=new Map();
 async function refresh(key,hit){
   const now=Date.now();
+  // HTTP Date survives worker suspension. Keep HTML update checks independent.
+  if(scripts.has(key.url)){
+    const age=now-Date.parse(hit.headers.get('date')||'');
+    if(age>=0&&age<900000)return;
+  }
   if(now-(checks.get(key.url)||0)<900000)return;
   checks.set(key.url,now);
   try{
@@ -103,17 +109,30 @@ async function refresh(key,hit){
     else if(res.status!==304)checks.delete(key.url);
   }catch{checks.delete(key.url)}
 }
+// Only share identical public, same-origin static GETs. Navigation, user data,
+// remote media and API calls never participate.
+const pending=new Map();
+async function readPublic(req){
+  if(req.cache==='reload'||(!scripts.has(req.url)&&!localImages.has(req.url)))return fetch(req);
+  const id=JSON.stringify([req.url,req.mode,req.credentials,req.cache,req.integrity,Array.from(req.headers)]);
+  let task=pending.get(id);
+  if(!task){
+    task=fetch(req).finally(()=>pending.delete(id));
+    pending.set(id,task);
+  }
+  return (await task).clone();
+}
 async function handle(event,image){
   const req=event.request;
   const key=req.url===root.href?new Request(home):req;
   const saved=await lookup(key);
   const hit=saved?.type==='opaque'&&req.mode!=='no-cors'?null:saved;
   if(hit&&req.cache!=='reload'){
-    if(!image)event.waitUntil(refresh(key,hit));
+    if(!image&&self.navigator?.onLine!==false)event.waitUntil(refresh(key,hit));
     return hit;
   }
   try{
-    const res=await fetch(req);
+    const res=await readPublic(req);
     if(valid(key,res)||(image&&res.type==='opaque'&&req.destination==='image'&&!res.redirected))event.waitUntil(save(key,res.clone(),image));
     if(res.status<500||!hit)return res;
   }catch(e){if(image&&!hit)throw e}

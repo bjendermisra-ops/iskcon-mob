@@ -26,9 +26,9 @@ test('Three independent Zoom joins and copy controls in each language',()=>{
  }
  assert.deepEqual(copied.slice(-6),['84368040601','1896','9415113791','1896','5067935173','1111']);
  assert.deepEqual(links.slice(-3),[
- 'https://us02web.zoom.us/j/84368040601?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09',
- 'https://us02web.zoom.us/j/9415113791?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09',
- 'https://zoom.us/j/5067935173?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']);
+ 'https://app.zoom.us/wc/84368040601/join?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09',
+ 'https://app.zoom.us/wc/9415113791/join?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09',
+ 'https://app.zoom.us/wc/5067935173/join?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']);
  context.navigator.onLine=false;run('handleZoomConnect(0)');assert.equal(links.length,9);
 });
 test('IST boundaries and 108-bead rollover',()=>{
@@ -39,4 +39,18 @@ test('IST boundaries and 108-bead rollover',()=>{
  }
  run('for(let i=0;i<108;i++)tapJapa()');
  assert.equal(run('beads'),0);assert.equal(run('rounds'),1);
+});
+test('Browser fallback, optional encoded name and regular web navigation',()=>{
+ const {nodes,context,run}=launch();
+ assert.match(html,/href="https:\/\/app\.zoom\.us\/wc"/);
+ assert.doesNotMatch(html,/zoom\.us\/j\/|play\.google\.com/);
+ context.window.TempleRuntime=undefined;
+ context.location={};
+ nodes['devotee-name'].value='राधा & कृष्ण';
+ run('handleZoomConnect(2)');
+ const link=new URL(context.location.href);
+ assert.equal(link.host,'app.zoom.us');
+ assert.equal(link.pathname,'/wc/5067935173/join');
+ assert.equal(link.searchParams.get('uname'),'राधा & कृष्ण - RK Chandra Mandir');
+ assert.equal(link.searchParams.get('pwd'),'rUG62AIG2sjPrEMSset4QAv3FaLKHk.1');
 });
