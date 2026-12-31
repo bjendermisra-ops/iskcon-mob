@@ -13,25 +13,25 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
 <style>
 /* ═══════════════════════════════════════
-   PREMIUM ISKCON UI DESIGN & CSS (USER APP)
+PREMIUM ISKCON UI DESIGN & CSS (USER APP)
 ═══════════════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{height:100%;background:#FFFDF8; scroll-behavior: smooth;}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;background:#FFFDF8;color:#2c1e16;min-height:100%;-webkit-font-smoothing:antialiased}
 
 /* ─── OFFLINE BANNER ─── */
-.offline-banner { display: none; background: linear-gradient(135deg, #d32f2f, #f44336); color: white; text-align: center; padding: 10px 15px; font-size: 0.85rem; font-weight: 700; z-index: 2000; width: 100%; box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4); position: sticky; top: 0; } 
-body.is-offline .offline-banner { display: flex; justify-content: center; align-items: center; } 
+.offline-banner { display: none; background: linear-gradient(135deg, #d32f2f, #f44336); color: white; text-align: center; padding: 10px 15px; font-size: 0.85rem; font-weight: 700; z-index: 2000; width: 100%; box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4); position: sticky; top: 0; }
+body.is-offline .offline-banner { display: flex; justify-content: center; align-items: center; }
 body.is-offline .hdr { top: 0px; }
 
 /* ─── HEADER ─── */
 .hdr{position:sticky;top:0;z-index:20;height:60px;background:rgba(255,253,248,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(230,81,0,.15);display:flex;align-items:center;padding:0 1.2rem;gap:12px;box-shadow:0 4px 15px rgba(230,81,0,0.05)}
 .back-btn {
-    color: #E65100; font-size: 1.2rem; text-decoration: none;
-    transition: all 0.2s ease;
-    background: rgba(230, 81, 0, 0.08);
-    width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
-    border-radius: 50%; border: 1px solid rgba(230, 81, 0, 0.15);
+color: #E65100; font-size: 1.2rem; text-decoration: none;
+transition: all 0.2s ease;
+background: rgba(230, 81, 0, 0.08);
+width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+border-radius: 50%; border: 1px solid rgba(230, 81, 0, 0.15);
 }
 .back-btn:active { transform: scale(0.85); background: rgba(230, 81, 0, 0.2); }
 .hdot{width:8px;height:8px;border-radius:50%;background:#E65100;box-shadow:0 0 8px rgba(230,81,0,0.6); animation: pulse 2s infinite;}
@@ -89,7 +89,7 @@ body.is-offline .hdr { top: 0px; }
 .status-msg {grid-column: 1/-1; padding: 50px 20px; text-align: center; color: #E65100; font-weight: 600; background: rgba(230,81,0,0.05); border-radius: 12px; border: 1px solid rgba(230,81,0,0.1); font-family: 'Noto Serif Devanagari', serif;}
 
 /* ═══════════════════════════════════════
-   CUSTOM ADVANCED VIDEO PLAYER MODAL 
+CUSTOM ADVANCED VIDEO PLAYER MODAL
 ═══════════════════════════════════════ */
 .modal{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:999;background:#000;display:none;flex-direction:column}
 .modal.open{display:flex; animation: fadeIn 0.3s ease-out;}
@@ -138,8 +138,8 @@ body.is-offline .hdr { top: 0px; }
 .closex:hover{background:#E65100;color:#fff;transform:rotate(90deg)}
 
 @media(orientation:landscape){
-  .botbar{display:none}
-  .lclose{display:flex!important}
+.botbar{display:none}
+.lclose{display:flex!important}
 }
 .lclose{display:none;position:absolute;top:20px;right:20px;z-index:15;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1);color:#fff;font-size:20px;cursor:pointer;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition: background 0.2s, transform 0.2s}
 .lclose:hover{background:#E65100;transform:scale(1.1)}
@@ -375,7 +375,7 @@ function renderGrid(list){
       return `
       <div class="card" onclick="openVideo('${safeId}', '${safeName}', '${safeKey}')">
         <div class="cthumb">
-          <img src="${getThumb(v)}" alt="" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg'"/>
+          <img decoding="async" src="${getThumb(v)}" alt="" loading="lazy" onerror="this.src='https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg'"/>
           <div class="cplay"><div class="cplaybtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg></div></div>
           <span class="cpill ${pill.cls}">${pill.txt}</span>
           <span class="cviews">👁 ${viewCount} ${texts.viewsLabel}</span>

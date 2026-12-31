@@ -11,15 +11,15 @@
 <style id="hadapsar-app-interaction-style">
 html.hadapsar-app-interaction body,
 html.hadapsar-app-interaction body * {
-  -webkit-user-select: none !important;
-  user-select: none !important;
-  -webkit-touch-callout: none !important;
+-webkit-user-select: none !important;
+user-select: none !important;
+-webkit-touch-callout: none !important;
 }
 html.hadapsar-app-interaction body :is(input,textarea,[contenteditable]:not([contenteditable="false"]),[data-allow-selection]),
 html.hadapsar-app-interaction body :is([contenteditable]:not([contenteditable="false"]),[data-allow-selection]) * {
-  -webkit-user-select: text !important;
-  user-select: text !important;
-  -webkit-touch-callout: default !important;
+-webkit-user-select: text !important;
+user-select: text !important;
+-webkit-touch-callout: default !important;
 }
 html.hadapsar-app-interaction img,
 html.hadapsar-app-interaction a { -webkit-user-drag: none; }
@@ -99,15 +99,15 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .card{background:#fff;border-radius:16px;overflow:hidden;cursor:pointer;border:1px solid rgba(230,81,0,.1);box-shadow:0 4px 12px rgba(0,0,0,.04);transition:transform .2s;display:flex;flex-direction:column;position:relative}
 .card:active{transform:scale(.98)}
 @media(hover:hover){
-  .card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(230,81,0,.12)}
-  .card:hover .cplaybtn{opacity:1;transform:scale(1)}
+.card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(230,81,0,.12)}
+.card:hover .cplaybtn{opacity:1;transform:scale(1)}
 }
 
 @media(min-width:680px){
-  body:not(.col-2) .card{flex-direction:row;align-items:center}
-  body:not(.col-2) .card .cthumb{width:42%;max-width:320px;padding-top:23.6%}
-  body:not(.col-2) .card .cbody{padding:18px 20px}
-  body:not(.col-2) .card .cname{font-size:16px;-webkit-line-clamp:2}
+body:not(.col-2) .card{flex-direction:row;align-items:center}
+body:not(.col-2) .card .cthumb{width:42%;max-width:320px;padding-top:23.6%}
+body:not(.col-2) .card .cbody{padding:18px 20px}
+body:not(.col-2) .card .cname{font-size:16px;-webkit-line-clamp:2}
 }
 
 .cthumb{position:relative;width:100%;padding-top:56.25%;background:#f5ece4;overflow:hidden;flex-shrink:0}
@@ -142,22 +142,22 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .vbox{position:relative;overflow:hidden;background:#000;aspect-ratio:16/9;width:100%;max-height:100%}
 .vbox.v{aspect-ratio:9/16}
 @supports (width:1cqw){
-  .vbox{width:min(100cqw,100cqh*16/9);max-height:none}
-  .vbox.v{width:min(100cqw,100cqh*9/16)}
-  .vbox.fill{width:max(100cqw,100cqh*16/9)}
-  .vbox.v.fill{width:max(100cqw,100cqh*9/16)}
+.vbox{width:min(100cqw,100cqh*16/9);max-height:none}
+.vbox.v{width:min(100cqw,100cqh*9/16)}
+.vbox.fill{width:max(100cqw,100cqh*16/9)}
+.vbox.v.fill{width:max(100cqw,100cqh*9/16)}
 }
 
 /* YOUTUBE IFRAME STYLES WITH SMART BEZEL PREVENTION */
 .vbox iframe,#yti{
-  position:absolute;
-  left:0;
-  top:calc(var(--ov)*-1);
-  width:100%;
-  height:calc(100% + var(--ov)*2);
-  border:0;
-  display:block;
-  pointer-events:none;
+position:absolute;
+left:0;
+top:calc(var(--ov)*-1);
+width:100%;
+height:calc(100% + var(--ov)*2);
+border:0;
+display:block;
+pointer-events:none;
 }
 .poster{position:absolute;inset:0;z-index:2;background:#000 center/cover no-repeat;transition:opacity .4s}
 .poster.off{opacity:0;pointer-events:none}
@@ -165,17 +165,17 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 
 /* Center Flash Icon (GUARANTEED TO DISAPPEAR WHEN CONTROLS HIDE) */
 .cflash{
-  width:72px;
-  height:72px;
-  border-radius:50%;
-  background:rgba(230,81,0,.88);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  opacity:0;
-  transform:scale(.4);
-  transition:opacity .22s,transform .22s;
-  pointer-events:none;
+width:72px;
+height:72px;
+border-radius:50%;
+background:rgba(230,81,0,.88);
+display:flex;
+align-items:center;
+justify-content:center;
+opacity:0;
+transform:scale(.4);
+transition:opacity .22s,transform .22s;
+pointer-events:none;
 }
 .cflash.show{opacity:1;transform:scale(1)}
 .cflash svg{width:36px;height:36px}
@@ -185,8 +185,8 @@ body.col-2 .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .ctrl.hide ~ * .cflash,
 .top.hide ~ * .cflash,
 .hide-all-center .cflash{
-  display:none !important;
-  opacity:0 !important;
+display:none !important;
+opacity:0 !important;
 }
 
 .tz{position:absolute;top:0;bottom:0;width:35%;z-index:5;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -1090,7 +1090,7 @@ function onEnded(){
   $('endtxt').textContent=n.name;$('unwho').textContent=n.who;
   const q=queue(n.id,3);
   $('qt').textContent=q.length?bt('इसके बाद'):'';
-  $('qs').innerHTML=q.map(v=>`<div class="qi" data-id="${v.id}"><img src="${thumb(v.id)}" alt=""/><span>${esc(v.name)}</span></div>`).join('');
+  $('qs').innerHTML=q.map(v=>`<div class="qi" data-id="${v.id}"><img decoding="async" src="${thumb(v.id)}" alt=""/><span>${esc(v.name)}</span></div>`).join('');
   if(!auto){
     lbl.textContent=bt('अगला वीडियो');ring.classList.add('off');cb.style.display='none';showEnd();return;
   }

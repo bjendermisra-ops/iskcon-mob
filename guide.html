@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff8ee">
+<meta charset="utf-8"><script defer src="./temple-public-cache.js?v=2"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff8ee">
 <title>First steps in bhakti · Shree Shree Radha Krishna Chandra Mandir</title>
 <script>
 (function(){
@@ -198,7 +198,7 @@ const dir='media/guide/';
 const names=['krishna','pancha','japa','tilak','bhoga','gaura-panchanga','family','nama','seva'];
 const covers=names.map(n=>dir+n+'-v1.webp');
 const pic=(file,label,caption='Tap to enlarge|बड़ा देखने के लिए छुएँ|मोठे पाहण्यासाठी स्पर्श करा')=>'<figure><button data-photo="'+file+'" aria-label="'+tr(label)+'"><img src="'+file+'" alt="'+tr(label)+'" decoding="async" loading="lazy"></button><figcaption><strong>'+tr(label)+' ⤢</strong>'+tr(caption)+'</figcaption></figure>';
-const row=(n)=>'<a class="row lesson" href="#day-'+n+'"><img alt="" loading="lazy" src="'+dir+names[n-1]+'-small-v1.webp"><span><small>'+tr('Lesson|पाठ|धडा')+' '+String(n).padStart(2,'0')+'</small>'+tr(lessons[n-1][0])+'</span><em>'+(done.includes(n)?'✓':'›')+'</em></a>';
+const row=(n)=>'<a class="row lesson" href="#day-'+n+'"><img decoding="async" alt="" loading="lazy" src="'+dir+names[n-1]+'-small-v1.webp"><span><small>'+tr('Lesson|पाठ|धडा')+' '+String(n).padStart(2,'0')+'</small>'+tr(lessons[n-1][0])+'</span><em>'+(done.includes(n)?'✓':'›')+'</em></a>';
 const pancha=()=>pic(covers[1],prayers[0][0],'From left to right · Advaita Acharya, Nityananda Prabhu, Sri Chaitanya Mahaprabhu, Gadadhara Pandit and Srivasa Thakura.|बाएँ से दाएँ · अद्वैत आचार्य, नित्यानन्द प्रभु, श्री चैतन्य महाप्रभु, गदाधर पण्डित और श्रीवास ठाकुर।|डावीकडून उजवीकडे · अद्वैत आचार्य, नित्यानंद प्रभू, श्री चैतन्य महाप्रभू, गदाधर पंडित आणि श्रीवास ठाकूर.');
 prayers.push(['Tilak|तिलक|टिळा','Oṁ Keśavāya namaḥ','ॐ केशवाय नमः'])
 function prayer(k){

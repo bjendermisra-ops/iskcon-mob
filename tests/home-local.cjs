@@ -2,13 +2,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const read=name=>fs.readFileSync(__dirname+'/../'+name,'utf8');
 const root='https://example.test/iskcon-mob/', events={}, files=new Map(), storage=new Map();
 let offline=false, requests=0;
-const cache={match:key=>files.get(key.url)?.clone(),put:(key,res)=>files.set(key.url,res)};
+const cache={keys:()=>[...files.keys()].map(url=>({url})),match:key=>files.get(key.url)?.clone(),put:(key,res)=>files.set(key.url,res)};
 const sw={URL,Headers,Response,Request,caches:{open:async()=>cache},
  self:{registration:{scope:root},skipWaiting(){},addEventListener:(k,f)=>events[k]=f},
  fetch:async key=>{
    requests++;
    if(offline)throw Error('offline');
-   const html=key.url.endsWith('index.html');
+   const html=key.url.endsWith('.html');
    return new Response(html?'Home':'Script',{headers:{'Content-Type':html?'text/html':'text/javascript'}});
  }};
 vm.runInNewContext(read('temple-public-sw.js'),sw);
@@ -16,7 +16,21 @@ async function run(){
  let installed;
  events.install({waitUntil:p=>installed=p});
  await installed;
+ assert.equal(requests,0);
+ async function visit(url,items){
+   let work;
+   events.message({source:{url},data:{type:'save-open-page',items},waitUntil:p=>work=p});
+   await work;
+ }
+ await visit(root+'dono.html',[root+'database.js']);
+ assert.equal(requests,0);
+ await visit(root,['temple-runtime.js?v=17-local','temple-live-language.js?v=1','temple-native-ui.js?v=1','version.json','guide.html','api/iskcon-news'].map(x=>root+x));
  assert.equal(files.size,4);
+ assert(!files.has(root+'guide.html'));
+ await visit(root+'guide.html#day-1',[root+'media/guide/japa-small-v1.webp']);
+ assert(files.has(root+'guide.html'));
+ assert(files.has(root+'media/guide/japa-small-v1.webp'));
+ assert(!files.has(root+'media/guide/bhoga-small-v1.webp'));
  offline=true;
  for(const url of [root,root+'index.html']){
    let result,done;

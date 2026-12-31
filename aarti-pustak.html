@@ -3,7 +3,7 @@
 <head>
 <script defer src="./temple-analytics.js?v=1"></script>
 
-<meta charset="UTF-8">
+<meta charset="UTF-8"><script defer src="./temple-public-cache.js?v=2"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6b102f">
 <title>आरती एवं प्रार्थनाएँ • Sri Sri Radha Krishna Chandra Mandir</title>
@@ -336,7 +336,7 @@ function renderReader(keepScroll){
  $('rFav').textContent=favs.includes(a.id)?'♥':'♡';
  const img=CONFIG.images&&CONFIG.images[a.id];
  const list=visible(),idx=list.findIndex(x=>x.id===a.id),nx=list.length>1?list[(idx+1)%list.length]:null;
- $('rBody').innerHTML=`<div class="rhero"><span class="ico" aria-hidden="true">${a.icon}</span><div><h2>${esc(a.title[lang])}</h2><small>${esc(a.time[lang])}</small></div></div>${img?`<img class="photo" src="${esc(img)}" alt="" onerror="this.remove()">`:''}<p class="explain">${esc(a.desc[lang])}</p>`+
+ $('rBody').innerHTML=`<div class="rhero"><span class="ico" aria-hidden="true">${a.icon}</span><div><h2>${esc(a.title[lang])}</h2><small>${esc(a.time[lang])}</small></div></div>${img?`<img decoding="async" class="photo" src="${esc(img)}" alt="" onerror="this.remove()">`:''}<p class="explain">${esc(a.desc[lang])}</p>`+
  a.v.map((_,i)=>`<article class="verse"><div class="vtop"><span>${esc(tx.verse)} ${i+1} / ${a.v.length}</span><button type="button" data-vcopy="${i}">⧉ ${esc(tx.copyV)}</button></div><p class="vt" lang="${script==='dev'?'hi':'en'}">${esc(verseText(a,i))}</p>${showMean&&a.mean&&a.mean[i]?`<div class="mean"><b>${esc(tx.meaning)}</b>${esc(a.mean[i][lang])}</div>`:''}</article>`).join('')+
  `<a class="src" href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">${esc(tx.src)}</a>`+
  (nx&&nx.id!==a.id?`<div class="next" role="button" tabindex="0" data-next="${nx.id}"><span class="ico" style="width:42px;height:42px;font-size:22px">${nx.icon}</span><div><small>${esc(tx.next)}</small><strong>${esc(nx.title[lang])}</strong></div><span class="chev" style="color:#ffd17b">›</span></div>`:'');

@@ -145,13 +145,22 @@
   }
   function init() {
     if ('serviceWorker' in navigator && location.protocol==='https:' && endpoint.origin===location.origin) {
-      var start=function(){
-        var url=new URL('temple-public-sw.js',endpoint);
-        navigator.serviceWorker.getRegistration(endpoint.href).then(function(reg){
-          if(!reg||reg.scope!==new URL('.',url).href||reg.active?.scriptURL===url.href)
-            return navigator.serviceWorker.register(url.href);
-        }).catch(function(){});
-      };
+  function start(){
+    const sw=navigator.serviceWorker;
+    const first=!sw.controller;
+    const url=new URL('temple-public-sw.js',endpoint.href);
+    sw.getRegistration(endpoint.href).then(reg=>{
+      if(reg&&reg.scope===new URL('.',url).href&&reg.active&&reg.active.scriptURL!==url.href)return;
+      return sw.register(url.href).then(async()=>{
+        if(!first)return;
+        const ready=await sw.ready;
+        const items=performance.getEntriesByType('resource')
+          .filter(e=>['img','link','script','css','fetch'].includes(e.initiatorType))
+          .map(e=>e.name);
+        ready.active.postMessage({type:'save-open-page',items});
+      });
+    }).catch(()=>{});
+  }
       if(document.readyState==='complete')start();else root.addEventListener('load',start,{once:true});
     }
     document.documentElement.classList.add('temple-runtime');
