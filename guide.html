@@ -80,6 +80,8 @@ details{margin:12px 0;border:1px solid var(--edge);background:var(--card);border
 summary{font-size:18px;color:var(--brand);font-weight:700;padding:16px;cursor:pointer}
 details figure{margin:0;border:0;border-radius:0;border-top:1px solid var(--edge)}
 video{aspect-ratio:1;object-fit:contain;display:block;width:100%;border-radius:16px;background:#261320}
+#practice{aspect-ratio:3/4;max-height:66vh;margin:12px auto}
+#practiceJump{display:block;color:var(--ink)}
 </style></head>
 <body><header><a id="back" href="index.html">←</a><b>ISKCON<br>Hadapsar</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
 <main id="main"></main><dialog id="zoom"><button id="closeZoom">×</button><img id="big" alt=""></dialog>
@@ -175,10 +177,18 @@ function render(top=true){
  html+='<div class="bar">'+lessons.map((_,i)=>'<i class="'+(done.includes(i+1)?'yes':'')+'"></i>').join('')+'</div><p>'+count+' / 7 '+tr('completed|पूरे हुए|पूर्ण झाले')+'</p>';
  if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
  html+='</div>';
+ if([0,2,3,6].includes(day)){
+  const start=day===2?48:day===3?36:0;
+  const parts=[[0,'Dandavat|दण्डवत प्रणाम|दंडवत प्रणाम'],[10,'Prabhupada prayer|श्रील प्रभुपाद प्रणाम मंत्र|श्रील प्रभुपाद प्रणाम मंत्र'],[36,'Holding the mala|माला कैसे पकड़ें|माळ कशी धरावी'],[51,'Pancha-tattva|पंचतत्त्व मंत्र|पंचतत्त्व मंत्र'],[62,'First bead|पहला मनका|पहिला मणी'],[81,'Next bead|अगला मनका|पुढील मणी'],[92,'Reverse direction|दिशा बदलें|दिशा बदला']];
+  html+='<h2>'+tr('Pranam & japa · 1:42|प्रणाम और जप · 1:42|प्रणाम आणि जप · 1:42')+'</h2><p class="note">'+tr('Animated guide in Hindi. Read the highlighted lines aloud during the silent prayer breaks.|हिन्दी में देखकर सीखें। मंत्र के समय आवाज़ रुकेगी। रंगीन पंक्ति के साथ मंत्र बोलें।|हिंदी मार्गदर्शन. मंत्राच्या वेळी आवाज थांबेल. रंगीत ओळ सोबत म्हणा.')+'</p>';
+  html+='<video id="practice" playsinline controls preload="none" poster="media/guide/practice-v1.webp" src="media/guide/practice-v1.mp4'+(start?'#t='+start:'')+'"></video>';
+  html+='<select class="row" id="practiceJump" aria-label="'+tr('Practice|अभ्यास|सराव')+'"><option value="">'+tr('Practice a step|अभ्यास चुनें|सराव निवडा')+'</option>'+parts.map(([sec,label])=>'<option value="'+sec+'">'+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+tr(label)+'</option>').join('')+'</select>';
+ }
  if(!day){
+  html+='<details><summary>'+tr('Seven-day overview|सात दिनों की झलक|सात दिवसांची ओळख')+'</summary>';
   html+='<h2>'+tr('Hindi video guide · 1:31|हिन्दी में सुनें और सीखें · 1:31|हिंदीत ऐका आणि शिका · 1:31')+'</h2><video id="movie" controls playsinline preload="none" poster="'+art[0]+'" src="media/guide/bhakti-voice-v1.mp4"></video>';
   html+='<select id="chapter" class="row" aria-label="'+tr('Video chapters|वीडियो के भाग|व्हिडिओचे भाग')+'"><option value="">'+tr('Jump to a lesson|वीडियो में पाठ चुनें|व्हिडिओतील धडा निवडा')+'</option>'+lessons.map((l,i)=>'<option value="'+[0,9,18,29,39,48,81][i]+'">'+(i+1)+' · '+tr(l[0])+'</option>').join('')+'</select>';
-  html+='<h2>'+tr('Your lessons|आपके पाठ|तुमचे धडे')+'</h2>'+lessons.map((l,i)=>row(i+1,l)).join('');
+  html+='</details><h2>'+tr('Your lessons|आपके पाठ|तुमचे धडे')+'</h2>'+lessons.map((l,i)=>row(i+1,l)).join('');
  }else{
   if(day!==6)html+=picture(art[day===7?5:day-1],lessons[day-1][0],'Illustration · Tap to enlarge|उदाहरण चित्र · बड़ा देखने के लिए छुएँ|उदाहरण चित्र · मोठे पाहण्यासाठी स्पर्श करा');
   html+=lessons[day-1].slice(1).map((v,i)=>'<div class="step"><b>'+(i+1)+'</b><p>'+tr(v)+'</p></div>').join('');
@@ -202,6 +212,20 @@ function render(top=true){
   html+='<aside><a href="#lessons">'+title()+'</a><a href="'+refs[day-1]+'" rel="noopener noreferrer" target="_blank">'+tr('Reference|संदर्भ|संदर्भ')+' · '+new URL(refs[day-1]).hostname+' ↗</a></aside>';
  }
  $('main').innerHTML=html;
+ const practice=$('practice');
+ if(practice){
+  $('practiceJump').onchange=e=>{
+   if(!e.target.value)return;
+   practice.currentTime=Number(e.target.value);
+   practice.play().catch(()=>practice.focus());
+   e.target.value='';
+  };
+  if(!day){
+   const old=$('movie');
+   practice.onplay=()=>old.pause();
+   old.onplay=()=>practice.pause();
+  }
+ }
  if(!day)$('chapter').onchange=e=>{
    if(!e.target.value)return;
    const video=$('movie'),time=Number(e.target.value);
