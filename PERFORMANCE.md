@@ -1,0 +1,19 @@
+# Production review · Sketchware v20 and public web app
+
+This release changes GitHub web content only. The supplied SWB was read in place and its SHA-256 compared after inspection. No SWB contents, account credentials or user records are committed. The review covered 62 readable Java files and a static scan of 29 home-linked HTML files plus shared scripts. The binary Sketchware activity logic, Android device behaviour, live Firebase rules and production capacity were not verified.
+
+## Observed boundaries
+
+- TempleConfig.HOME points to GitHub Pages under /iskcon-mob/. TempleUrlPolicy checks this path. Vercel headers do not configure GitHub Pages. Keep relative asset paths and the explicit cross-origin News endpoint.
+- TempleLoadGuard has a 15-second timeout. TemplePageCache saves selected reading pages, capped at 10 snapshots. TempleFilePicker delegates to Android. No APK bridge is required for this web release. The Android read-aloud example from the previous commit is unused.
+- Home subscribes to three Firebase slider settings/content streams plus legacy live status when used. Hidden pages disconnect after 15 seconds, page exit disconnects immediately and foreground resumes. Update checks now reuse a stable revalidated URL. Jitter spreads periodic work. The 21 missing story destinations fall back to a dated calendar where available.
+- Only allowlisted public reading pages, scripts and up to 32 images use the worker cache. Pages are network-first. Images are demand-loaded. No registration, donation, authentication, private profiles, live status, update manifest or notification data enters this cache. Offline availability requires a controlling worker and a previous successful request. Android storage eviction is possible.
+- News caches up to five unfiltered pages in IndexedDB, each at most 900,000 serialized characters, fresh for two minutes, usable offline for seven days. Search results bypass the page store. The separate existing translation cache remains unchanged. Refresh skips the two-minute shortcut. The local store is optional.
+- News requests share one upstream operation per normalized key per warm process. Six distinct operations may run at once per process. Eight public pages may be retained for fallback. HTTP 429 and 5xx upstream responses trigger a short cooldown. A WordPress access failure can still yield a cached 307 direct feed redirect. This was observed on the prior production deployment. Redirects do not provide server-side article caching. No global concurrency cap or dedicated load balancer is claimed.
+- Guide uses the existing recorded Hindi lesson introductions. Prayer lines remain text until recordings are available. Browser speech and native TTS calls are disabled. To publish approved dry speech recordings, add versioned MP3s under media/guide and populate publishedClips in guide.html with entries such as ['m0',{url:'media/guide/prayer-m0-v1.mp3',duration:13.4}] using measured seconds. m/f selects narrator. Indices 0–5 are Pancha-tattva, maha-mantra, Prabhupada, Chaitanya, Krishna and tilak. Test both voices before release. Local file selections remain in memory for this page only.
+
+## Verification and rollback
+
+Run node tests/guide.cjs, node tests/traffic.cjs and node tests/news-storage.cjs. These use test doubles. Verify a warm and cold launch on Android, return from background, offline second visit, registration and payments with test data, news search and voice selection. Track Firebase simultaneous connections, function errors, 307/503 rates, cache hits and p95 latency before changing concurrency. No production stress traffic is generated.
+
+Deploy by merging the web changes into main. Check Pages independently from Vercel. To roll back, revert the release commit on main, redeploy, then reopen the application online so the previous worker can activate. No database migration or APK rollback is required.

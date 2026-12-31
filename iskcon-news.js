@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const article = document.querySelector('article');
-const cacheKey = 'temple.news.v1';
+
 function read(key){try{return localStorage.getItem(key)}catch{return null}}
 let lang = ['hi','mr'].includes(read('lang')) ? read('lang') : 'en';
 let currentPost=null,dateFormat;
@@ -328,7 +328,7 @@ $('back').onclick=()=>{
 function draw(items,replace){
  if(replace){posts=[];$('stories').replaceChildren()}
  for(const p of items){
-  if(!p.title?.rendered || !p.content?.rendered || p.content.protected || posts.some(x=>x.id===p.id))continue;
+  if(!p?.title?.rendered || !p.content?.rendered || p.content.protected || posts.some(x=>x.id===p.id))continue;
   const date=new Date(p.date_gmt+'Z');
   p.headline=parse(p.title.rendered).textContent.trim();
   p.credit=['ISKCON News',p.yoast_head_json?.author,isNaN(date)?'':dateFormat.format(date)].filter(Boolean).join('  ·  ');
@@ -346,7 +346,50 @@ function draw(items,replace){
  }
  localize($('stories'),$('translation'));
 }
-async function load(number){
+// Only store public, unfiltered pages 1–5. Search text never enters this database.
+const newsDB=new Promise(resolve=>{
+ try{
+  const req=indexedDB.open('temple-public-news',1)
+  req.onupgradeneeded=()=>req.result.createObjectStore('pages')
+  req.onerror=req.onblocked=()=>resolve(null)
+  req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}
+ }catch{resolve(null)}
+})
+async function savedPage(n){
+ if(n>5)return
+ const readPage=new Promise(resolve=>{
+  newsDB.then(db=>{
+  try{
+   if(!db)return resolve()
+   const request=db.transaction('pages').objectStore('pages').get(n)
+   request.onerror=()=>resolve()
+   request.onsuccess=()=>resolve(request.result)
+  }catch{resolve()}
+  })
+ })
+ const item=await Promise.race([readPage,new Promise(resolve=>setTimeout(resolve,180))])
+ const age=Date.now()-item?.time
+ if(age>=0&&age<7*86400000&&Array.isArray(item.data))return item
+}
+async function rememberPage(n,data){
+ if(n>5)return
+ try{
+  const db=await newsDB
+  if(!db||JSON.stringify(data).length>900000)return
+  db.transaction('pages','readwrite').objectStore('pages').put({time:Date.now(),data},n)
+ }catch{}
+}
+function showPage(data,n,stale=false){
+ draw(data,n===1)
+ page=n
+ $('status').textContent=stale?offline:posts.length?'':empty
+ $('more').hidden=data.length<8
+ $('more').textContent=more
+ $('more').onclick=()=>load(page+1)
+ $('stories').classList.remove('busy')
+}
+
+async function load(number,force=false){
  active?.abort();
  const controller=active=new AbortController();
  const q=$('search').value.trim();
@@ -354,6 +397,10 @@ async function load(number){
  $('more').hidden=true;
  $('status').textContent=loading;
  $('stories').classList.add('busy');
+ const cached=q?null:await savedPage(number)
+ if(controller.signal.aborted)return
+ if(cached&&!force&&Date.now()-cached.time<120000)return showPage(cached.data,number)
+ if(cached&&number===1&&!posts.length)draw(cached.data,true)
  const params='page='+number+'&search='+encodeURIComponent(q);
  const urls=[endpoint+'?'+params,source+'/wp-json/wp/v2/posts?per_page=8&'+params+'&_fields=id,date_gmt,link,title,content,yoast_head_json.author,yoast_head_json.og_image'];
  for(const url of urls){
@@ -363,23 +410,19 @@ async function load(number){
   const timeout=setTimeout(()=>request.abort(),12000);
   try{
    const r=await fetch(url,{signal:request.signal,credentials:'omit'});
+   if(r.redirected&&!r.ok)break
+   if(r.status===429||r.status===503||(cached&&!r.ok))break
    const data=await r.json();
    if(!r.ok||!Array.isArray(data))continue;
    if(controller.signal.aborted)return;
-   if(number===1 && !q){
-    try{const raw=JSON.stringify(data);if(raw.length<900000)localStorage.setItem(cacheKey,raw)}catch{}
-   }
-   draw(data,number===1);
-   page=number;
-   $('status').textContent=posts.length?'':empty;
-   $('more').hidden=data.length<8;
-   $('more').textContent=more;
-   $('more').onclick=()=>load(page+1);
-   $('stories').classList.remove('busy');
-   return;
+   const stale=r.headers.get('X-Temple-Stale')==='1'
+   if(!q&&!stale)rememberPage(number,data)
+   showPage(data,number,stale)
+   return
   }catch{}finally{clearTimeout(timeout)}
  }
  if(controller.signal.aborted)return;
+ if(cached)return showPage(cached.data,number,true)
  $('stories').classList.remove('busy');
  $('status').textContent=posts.length && number===1 && !q ? offline : failed;
  $('more').hidden=false;
@@ -391,6 +434,5 @@ $('search').oninput=()=>{
  clearTimeout(timer);
  timer=setTimeout(()=>load(1),450);
 };
-$('refresh').onclick=()=>{clearTimeout(timer);load(1)};
-try{const saved=JSON.parse(read(cacheKey));if(Array.isArray(saved))draw(saved,true)}catch{}
+$('refresh').onclick=()=>{clearTimeout(timer);load(1,true)};
 load(1);

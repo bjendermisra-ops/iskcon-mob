@@ -1,68 +1,65 @@
 /* Public asset cache. Never cache registration/auth/API/payment requests. */
-const PREFIX='temple-public-cache-', CACHE=PREFIX+'v2', MAX_IMAGES=24;
+const PREFIX='temple-public-cache-', CACHE=PREFIX+'v2', MAX_IMAGES=32;
 const root=new URL(self.registration.scope);
 const guide=new URL('guide.html',root);
 const poses=new Set(['media/guide/pancha-v1.webp','media/guide/nama-v1.webp','media/guide/seva-v1.webp','media/guide/krishna-small-v1.webp','media/guide/pancha-small-v1.webp','media/guide/japa-small-v1.webp','media/guide/tilak-small-v1.webp','media/guide/bhoga-small-v1.webp','media/guide/gaura-panchanga-small-v1.webp','media/guide/family-small-v1.webp','media/guide/nama-small-v1.webp','media/guide/seva-small-v1.webp','media/guide/krishna-v1.webp','media/guide/kirtan-v1.webp','media/guide/japa-v1.webp','media/guide/tilak-v1.webp','media/guide/bhoga-v1.webp','media/guide/family-v1.webp','media/guide/gaura-dandavat-v1.webp','media/guide/gaura-panchanga-v1.webp','media/guide/guru-panchanga-v1.webp','media/guide/radha-dandavat-v1.webp','pranam-full-v1.webp','pranam-kneel-v1.webp'].map(path=>new URL(path,root).pathname));
 const pune=new URL('pune.html',root).pathname;
 const academyAssets=new URL('academy/assets/',root).pathname;
-self.addEventListener('install',event=>{
-  event.waitUntil((async()=>{try{
+const pages=new Set(['guide.html','news.html','pune.html','calendar.html','mantras.html','aarti-pustak.html','e_mokshada.html','e_papanku.html','e_rama.html','e_utpanna.html','e_utthana.html'].map(p=>new URL(p,root).href));
+const scripts=new Set(['database.js','iskcon-news.js?v=6','temple-runtime.js','temple-native-ui.js?v=1'].map(p=>new URL(p,root).href));
+// Demand only. Installing the worker must not download unused lessons or city pages.
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()));
+self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()));
+function reusable(r){
+  return r.status===200&&!r.redirected&&r.type!=='opaque'&&!/private|no-store/i.test(r.headers.get('cache-control')||'');
+}
+let writes=Promise.resolve();
+function save(key,response,image){
+  writes=writes.then(async()=>{
     const cache=await caches.open(CACHE);
-    await cache.add(new Request(guide,{credentials:'omit',cache:'reload'})).catch(()=>{});
-    const page=await fetch(new URL('pune.html',root),{cache:'reload',credentials:'omit'});
-    if(page.ok)await cache.put(new URL('pune.html',root),page);
-  }catch{} await self.skipWaiting()})());
-});
-self.addEventListener('activate',event=>{
-  event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith(PREFIX)&&name!==CACHE)await caches.delete(name);await self.clients.claim()})());
-});
-let trimQueue=Promise.resolve();
-function remember(request,response){
-  trimQueue=trimQueue.catch(()=>{}).then(async()=>{
-    const cache=await caches.open(CACHE);
-    const keys=(await cache.keys()).filter(k=>poses.has(new URL(k.url).pathname)||k.destination==='image'||new URL(k.url).origin!==root.origin||new URL(k.url).pathname.startsWith(academyAssets));
-    // Keep storage bounded, including opaque third-party responses.
-    if(keys.length>=MAX_IMAGES&&!keys.some(k=>k.url===request.url))await cache.delete(keys[0]);
-    await cache.put(request,response);
+    if(image){
+      const keys=(await cache.keys()).filter(k=>!pages.has(k.url)&&!scripts.has(k.url));
+      let remove=keys.length-MAX_IMAGES+(keys.some(k=>k.url===key.url)?0:1);
+      for(const entry of keys){if(remove--<=0)break;await cache.delete(entry)}
+    }
+    await cache.put(key,response);
   }).catch(()=>{});
-  return trimQueue;
+  return writes;
 }
-async function imageResponse(event){
-  const request=event.request;
-  try{
-    const cache=await caches.open(CACHE);
-    const hit=await cache.match(request);
+async function lookup(key){
+  try{return await (await caches.open(CACHE)).match(key)}catch{}
+}
+async function handle(event,image){
+  const req=event.request;
+  if(image){
+    const hit=await lookup(req);
     if(hit)return hit;
-  }catch{}
-  const response=await fetch(request);
-  if(response.ok||response.type==='opaque')event.waitUntil(remember(request,response.clone()));
-  return response;
-}
-async function publicPage(event,key=new URL('pune.html',root)){
-  const request=event.request;
-  try{
-    const response=await fetch(request);
-    if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(key,copy)).catch(()=>{}))}
-    return response;
-  }catch{
-    try{const cache=await caches.open(CACHE);const saved=await cache.match(key);if(saved)return saved}catch{}
-    return new Response('Offline. Open this page once while connected.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8'}});
   }
+  let response;
+  try{
+    response=await fetch(req);
+    if(reusable(response)||(image&&response.type==='opaque')){
+      event.waitUntil(save(req,response.clone(),image));
+    }
+    if(response.status<500||image)return response;
+  }catch(e){if(image)throw e}
+  return await lookup(req)||response||new Response('Offline · Open this page once while connected.',{status:503,headers:{'Content-Type':'text/plain;charset=utf-8','Cache-Control':'no-store'}});
 }
 self.addEventListener('fetch',event=>{
   const r=event.request,u=new URL(r.url);
-  if(r.method!=='GET'||u.protocol!=='https:'||r.headers.has('Authorization'))return;
-  if(r.mode==='navigate'&&u.origin===root.origin&&u.pathname===guide.pathname&&!u.search){event.respondWith(publicPage(event,guide));return}
-  if(r.destination==='image'&&u.origin===root.origin&&poses.has(u.pathname)&&!u.search){event.respondWith(imageResponse(event));return}
-  if(r.mode==='navigate'&&u.origin===root.origin&&u.pathname===pune&&!u.search){event.respondWith(publicPage(event));return}
+  if(r.method!=='GET'||u.protocol!=='https:'||r.headers.has('Authorization')||r.headers.has('Range')||r.cache==='no-store')return;
+  if((r.mode==='navigate'&&pages.has(u.href))||(r.destination==='script'&&scripts.has(u.href))){
+    event.respondWith(handle(event,false));return;
+  }
   if(r.destination!=='image'||u.search)return;
-  if(u.origin===root.origin&&u.pathname.startsWith(academyAssets)){event.respondWith(imageResponse(event));return}
+  if(u.origin===root.origin&&(poses.has(u.pathname)||u.pathname.startsWith(academyAssets))){
+    event.respondWith(handle(event,true));return;
+  }
   if(u.hostname==='blogger.googleusercontent.com'&&u.pathname.startsWith('/img/b/R29vZ2xl/')){
     event.respondWith((async()=>{
       const client=event.clientId?await self.clients.get(event.clientId):null;
       if(!client||new URL(client.url).pathname!==pune)return fetch(r);
-      return imageResponse(event);
+      return handle(event,true);
     })());
   }
 });
-

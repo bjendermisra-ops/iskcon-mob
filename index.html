@@ -39,7 +39,7 @@
  document.addEventListener('DOMContentLoaded',window.syncTempleMode);
 })();
 </script>
-<script defer src="temple-runtime.js?v=15-native-ui"></script>
+<script defer src="temple-runtime.js?v=16-public"></script>
 <script src="temple-live-language.js?v=1"></script>
 <script>
 window.templeOpenExternal = function(url) {
@@ -1046,18 +1046,61 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
                 if(colVisit) { colVisit.classList.remove('col-6'); colVisit.classList.add('col-4'); }
             }
         }
-        function startLegacyLive(){ defaultLiveCards(); if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
+        function startLegacyLive(){ defaultLiveCards(); if(stopLegacyLive)return; if(!mainLiveDB) mainLiveDB=getDatabase(initializeApp(mainDbConfig,'mainDB')); if(document.hidden)goOffline(mainLiveDB);else goOnline(mainLiveDB); stopLegacyLive=onValue(ref(mainLiveDB,'live_status/isLive'),s=>{if(liveMode!=='managed')showLive(s.val()===true);}); }
         function showManaged(data){const events=activeEvents(data);renderEventCards(events);showLive(events.length>0);}
         let checkingLive=false,lastCheck=0;
         async function refreshLiveStatus(){if(document.hidden||checkingLive||Date.now()-lastCheck<5000)return;
         checkingLive=true;lastCheck=Date.now();
         const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
         try{const r=await fetch('data/live-darshan.json',{cache:'no-cache',credentials:'omit',signal:ctrl.signal});if(!r.ok)throw Error('Status unavailable');const data=await r.json();if(data.source==='managed'){liveMode='managed';managedLast=data;if(stopLegacyLive){stopLegacyLive();stopLegacyLive=null;if(mainLiveDB)goOffline(mainLiveDB);}showManaged(data);}else if(data.source==='legacy'){liveMode='legacy';managedLast=null;startLegacyLive();}else throw Error('Invalid mode');}catch(e){if(liveMode==='managed'&&managedLast)showManaged(managedLast);else if(liveMode===null)startLegacyLive();}finally{clearTimeout(timeout);checkingLive=false}}
-        window.addEventListener('temple-language-change',()=>{if(liveMode==='managed'&&managedLast)showManaged(managedLast)});window.addEventListener('storage',e=>{if(e.key==='lang'){if(liveMode==='managed'&&managedLast)showManaged(managedLast)}});refreshLiveStatus();setInterval(refreshLiveStatus,35000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshLiveStatus();});
+        window.addEventListener('temple-language-change',()=>{if(liveMode==='managed'&&managedLast)showManaged(managedLast)});window.addEventListener('storage',e=>{if(e.key==='lang'){if(liveMode==='managed'&&managedLast)showManaged(managedLast)}});refreshLiveStatus();setInterval(refreshLiveStatus,35000+Math.floor(Math.random()*5000));
+        let sleepTimer;
+        function disconnectPublic(){
+            clearTimeout(sleepTimer);
+            goOffline(db);
+            if(mainLiveDB)goOffline(mainLiveDB);
+        }
+        function resumePublic(){
+            clearTimeout(sleepTimer);
+            if(document.hidden){sleepTimer=setTimeout(disconnectPublic,15000);return}
+            goOnline(db);
+            if(stopLegacyLive&&mainLiveDB)goOnline(mainLiveDB);
+            refreshLiveStatus();
+        }
+        document.addEventListener('visibilitychange',resumePublic);
+        window.addEventListener('pagehide',disconnectPublic);
+        window.addEventListener('pageshow',resumePublic);
+        if(document.hidden)resumePublic();
 
+        // Remote slider text goes into HTML templates. Treat each field as data.
+        const escapeSlide=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        function publicLink(value,image=false){
+            try{
+                const u=new URL(String(value),location.href);
+                if(u.username||u.password||!(image?['https:']:['https:','tel:','mailto:','whatsapp:']).includes(u.protocol))return '';
+                return escapeSlide(u.href);
+            }catch{return ''}
+        }
+        function cleanSlide(item){
+            const obj={...item};
+            const text=p=>({...p,name:escapeSlide(p.name),identity:escapeSlide(p.identity),address:escapeSlide(p.address)});
+            Object.assign(obj,text(item));
+            if(Array.isArray(item.persons))obj.persons=item.persons.filter(Boolean).map(text);
+            obj.customTitle=escapeSlide(item.customTitle);
+            obj.customIcon=escapeSlide(item.customIcon);
+            obj.imgUrl=item.imgUrl?publicLink(item.imgUrl,true):'';
+            if(item.linkValue){
+                const target=item.linkAction==='go'?item.linkValue+'.html':item.linkValue;
+                obj.linkValue=publicLink(target);
+                if(item.linkAction==='go')obj.linkAction='url';
+            }
+            const bg=String(item.customGradient||'');
+            if(!/^[a-z0-9#(),.% -]{1,240}$/i.test(bg)||/url|image|var|expression/i.test(bg))obj.customGradient='';
+            return obj;
+        }
         window.sliderDataList = []; window.dateWidgetOrder = 1; window.divineMessageData = null;
         onValue(ref(db, 'slider_settings/date_order'), (snapshot) => { window.dateWidgetOrder = snapshot.val() || 1; if (typeof window.renderMasterSlider === 'function') window.renderMasterSlider(); });
-        onValue(ref(db, 'slider_items'), (snapshot) => { const data = snapshot.val(); window.sliderDataList = []; if (data) { Object.values(data).forEach(item => { window.sliderDataList.push(item); }); } if (typeof window.renderMasterSlider === 'function') window.renderMasterSlider(); });
+        onValue(ref(db, 'slider_items'), (snapshot) => { const data = snapshot.val(); window.sliderDataList = []; if (data) { Object.values(data).forEach(item => { if(item&&typeof item==="object"){const row=cleanSlide(item);if(row.type!=="image"||row.imgUrl)window.sliderDataList.push(row);} }); } if (typeof window.renderMasterSlider === 'function') window.renderMasterSlider(); });
         onValue(ref(db, 'divine_message'), (snapshot) => { window.divineMessageData = snapshot.val(); if (typeof window.updateDivineMessageUI === 'function') window.updateDivineMessageUI(); });
     } catch (e) { console.log("Firebase initialized in fallback mode."); window.renderMasterSlider(); }
 </script>
@@ -1075,8 +1118,8 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
         let fallbackAuthor = lang === 'en' ? "— Bhagavad Gita" : (lang === 'mr' ? "— श्रीमद्भगवद्गीता" : "— श्रीमद्भगवद्गीता");
         if (window.divineMessageData && window.divineMessageData[lang]) {
             const data = window.divineMessageData[lang];
-            document.getElementById('divine-text-val').innerHTML = `"${data.text}"`;
-            document.getElementById('divine-author-val').innerHTML = `— ${data.author}`;
+            document.getElementById('divine-text-val').textContent = `"${data.text}"`;
+            document.getElementById('divine-author-val').textContent = `— ${data.author}`;
         } else {
             document.getElementById('divine-text-val').innerHTML = fallbackText;
             document.getElementById('divine-author-val').innerHTML = fallbackAuthor;
@@ -1120,11 +1163,13 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
         let hasEventClass = ''; 
         const localeMap = { 'en': 'en-US', 'hi': 'hi-IN', 'mr': 'mr-IN' };
         
+        const stories=new Set(['e_mokshada.html','e_papanku.html','e_rama.html','e_utpanna.html','e_utthana.html']);
+        const eventUrl=e=>stories.has(e.link)?e.link:'calendar.html?date='+encodeURIComponent(e.date);
         if (ekadasiToday) { 
-            alertHTML = `<div class="ekadasi-alert shadow-sm">${texts.today_is} ${texts[ekadasiToday.name_key]}</div><a href="${ekadasiToday.link}" class="ekadasi-btn shadow-sm">${texts.read_more} <i class="fas fa-arrow-right" style="margin-left:4px;"></i></a>`; 
+            alertHTML = `<div class="ekadasi-alert shadow-sm">${texts.today_is} ${texts[ekadasiToday.name_key]}</div><a href="${eventUrl(ekadasiToday)}" class="ekadasi-btn shadow-sm">${texts.read_more} <i class="fas fa-arrow-right" style="margin-left:4px;"></i></a>`; 
             hasEventClass = 'has-event'; 
         } else if (ekadasiTom) { 
-            alertHTML = `<div class="ekadasi-alert shadow-sm">${texts.tom_is} ${texts[ekadasiTom.name_key]}</div><a href="${ekadasiTom.link}" class="ekadasi-btn shadow-sm">${texts.read_more} <i class="fas fa-arrow-right" style="margin-left:4px;"></i></a>`; 
+            alertHTML = `<div class="ekadasi-alert shadow-sm">${texts.tom_is} ${texts[ekadasiTom.name_key]}</div><a href="${eventUrl(ekadasiTom)}" class="ekadasi-btn shadow-sm">${texts.read_more} <i class="fas fa-arrow-right" style="margin-left:4px;"></i></a>`; 
             hasEventClass = 'has-event'; 
         }
         
@@ -1138,9 +1183,9 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
 
         // 2. Dynamic Admin Information (Images, Birthday, Anniversary, Donation, Notice, Custom)
         if(window.sliderDataList && window.sliderDataList.length > 0) {
-            let groups = {};
+            let groups = Object.create(null);
             window.sliderDataList.forEach(item => {
-                let seq = item.order || 10;
+                let seq = Number(item.order) || 10;
                 let key = `${item.type}_${seq}`;
                 if(!groups[key]) groups[key] = { type: item.type, seq: seq, items: [] };
                 groups[key].items.push(item);
@@ -1492,7 +1537,7 @@ function eventLabel(category){return TempleLiveLanguage.label(category);}
     syncTempleMode();
 
     setInterval(() => { 
-        if(document.getElementById('clock')) { 
+        if(!document.hidden&&document.getElementById('clock')) { 
             const lang = localStorage.getItem('lang') || 'en'; 
             const localeMap = { 'en': 'en-US', 'hi': 'hi-IN', 'mr': 'mr-IN' }; 
             document.getElementById('clock').innerText = new Date().toLocaleTimeString(localeMap[lang], {timeZone: "Asia/Kolkata"}); 

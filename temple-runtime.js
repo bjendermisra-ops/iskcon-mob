@@ -119,8 +119,8 @@
     busy = true; lastCheck = Date.now();
     var controller = typeof AbortController === 'function' ? new AbortController() : null, timer;
     try {
-      var url = new URL(endpoint.href); url.searchParams.set('_check', String(Date.now()));
-      var options = { cache: 'no-store', credentials: 'omit' };
+      var url = new URL(endpoint.href);
+      var options = { cache: 'no-cache', credentials: 'omit' };
       if (controller) options.signal = controller.signal;
       var response = await Promise.race([
         fetch(url.href, options),
@@ -141,6 +141,16 @@
     } finally { clearTimeout(timer); busy = false; }
   }
   function init() {
+    if ('serviceWorker' in navigator && location.protocol==='https:' && endpoint.origin===location.origin) {
+      var start=function(){
+        var url=new URL('temple-public-sw.js',endpoint);
+        navigator.serviceWorker.getRegistration(endpoint.href).then(function(reg){
+          if(!reg||reg.scope!==new URL('.',url).href||reg.active?.scriptURL===url.href)
+            return navigator.serviceWorker.register(url.href);
+        }).catch(function(){});
+      };
+      if(document.readyState==='complete')start();else root.addEventListener('load',start,{once:true});
+    }
     document.documentElement.classList.add('temple-runtime');
     var css = document.createElement('style');
     css.textContent = '.temple-runtime .offline-banner{display:none!important}' +
@@ -179,7 +189,7 @@
     root.addEventListener('temple-network', function () { check(true); });
     root.addEventListener('pageshow', function () { check(false); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) check(false); });
-    setInterval(function () { check(false); }, 60000);
+    setInterval(function () { check(false); }, 60000 + Math.floor(Math.random()*12000));
     check(false);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();

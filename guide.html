@@ -117,8 +117,6 @@ body{padding-bottom:calc(42px + env(safe-area-inset-bottom))}
 #tracks input{width:100%;display:block;padding:6px 0}
 #tracks button{background:var(--soft);border-radius:12px;padding:6px 12px}
 #practice{scroll-margin-top:85px}
-.listen{font-weight:700;padding:8px 18px;background:var(--soft);border-radius:24px}
-.listen[aria-pressed=true]{background:#80183c;color:white}
 .note a{display:block;text-decoration:underline;padding:8px}
 </style></head>
 <body><header><a id="back" href="index.html">←</a><b id="temple">Shree Shree Radha Krishna Chandra Mandir</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
@@ -220,7 +218,10 @@ const pic=(file,label,caption='Tap to enlarge|बड़ा देखने क�
 const row=(n)=>'<a class="row lesson" href="#day-'+n+'"><img alt="" loading="lazy" src="'+dir+names[n-1]+'-small-v1.webp"><span><small>'+tr('Lesson|पाठ|धडा')+' '+String(n).padStart(2,'0')+'</small>'+tr(lessons[n-1][0])+'</span><em>'+(done.includes(n)?'✓':'›')+'</em></a>';
 const pancha=()=>pic(covers[1],prayers[0][0],'From left to right · Advaita Acharya, Nityananda Prabhu, Sri Chaitanya Mahaprabhu, Gadadhara Pandit and Srivasa Thakura.|बाएँ से दाएँ · अद्वैत आचार्य, नित्यानन्द प्रभु, श्री चैतन्य महाप्रभु, गदाधर पण्डित और श्रीवास ठाकुर।|डावीकडून उजवीकडे · अद्वैत आचार्य, नित्यानंद प्रभू, श्री चैतन्य महाप्रभू, गदाधर पंडित आणि श्रीवास ठाकूर.');
 prayers.push(['Tilak|तिलक|टिळा','Oṁ Keśavāya namaḥ','ॐ केशवाय नमः'])
+// Production recordings are versioned files under media/guide. Only list reviewed takes.
+const publishedClips=new Map()
 const localClips=new Map()
+const recording=id=>localClips.get(id)||publishedClips.get(id)
 const art=["media/guide/krishna-v1.webp","media/guide/pancha-v1.webp","media/guide/japa-v1.webp","media/guide/tilak-v1.webp","media/guide/bhoga-v1.webp","media/guide/family-v1.webp","media/guide/gaura-dandavat-v1.webp","media/guide/gaura-panchanga-v1.webp","media/guide/guru-panchanga-v1.webp","media/guide/radha-dandavat-v1.webp"];
 const shrines=[
  ['Srila Prabhupada|श्रील प्रभुपाद|श्रील प्रभुपाद','pranam-full-v1.webp',art[8]],
@@ -232,75 +233,8 @@ let disposeGuide=()=>{};
 function linesFor(k){
  return k===0?['श्री कृष्ण चैतन्य','प्रभु नित्यानन्द','श्री अद्वैत गदाधर','श्रीवासादि गौर भक्तवृन्द']:prayers[k][2].split('\n')
 }
-const reader=window.speechSynthesis
-try{reader?.getVoices()}catch{}
-const nativeReader=window.TempleReader
-const canRead=()=>!!(nativeReader?.read||(reader&&window.SpeechSynthesisUtterance))
-const listenLabel=()=>tr('Listen to mantra|मंत्र सुनें|मंत्र ऐका')
-const readerError=()=>tr('Hindi speech unavailable. Enable a Hindi voice or open this lesson in Chrome.|हिन्दी आवाज़ उपलब्ध नहीं है। फोन में हिन्दी आवाज़ चालू करें या Chrome में पाठ खोलें।|हिंदी आवाज उपलब्ध नाही. हिंदी आवाज सुरू करा किंवा Chrome मध्ये धडा उघडा.')
-function openLink(){
- return '<a target="_blank" rel="noopener" data-browser href="https://iskcon-mob.vercel.app/guide.html#day-'+day+'">'+tr('Open in browser|ब्राउज़र में खोलें|ब्राउझरमध्ये उघडा')+' ↗</a>'
-}
-let readingId=0,job,watchdog,solo,stopDemo=()=>{}
-function hush(){
- readingId++
- clearTimeout(watchdog)
- if(job){
-  job=null
-  try{if(nativeReader?.read)nativeReader.stop();else reader.cancel()}catch{}
- }
- if(solo){solo.textContent='▶ '+listenLabel();solo.setAttribute('aria-pressed','false');solo=null}
-}
-function readLine(k,i,female,next,fail){
- const id=++readingId
- const finish=ok=>{
-  if(id!==readingId||!job)return
-  clearTimeout(watchdog)
-  job=null
-  if(ok)next();else fail()
- }
- watchdog=setTimeout(()=>{if(id===readingId&&job){hush();fail()}},20000)
- const text=linesFor(k)[i].replace(/[।॥]/g,'').replace(/ॐ/g,'ओम्')
- try{
-  if(nativeReader?.read){
-   job={finish}
-   nativeReader.read(text,id,female)
-   return
-  }
-  if(!canRead())throw Error()
-  const u=new window.SpeechSynthesisUtterance(text)
-  job=u
-  const voices=reader.getVoices().filter(v=>/^hi([-_]|$)/i.test(v.lang))
-  const prefer=female?/\bfemale\b|swara|kalpana|heera|lekha/i:/\bmale\b|madhur|hemant|ravi/i
-  const v=voices.find(v=>prefer.test(v.name))||voices.find(v=>v.localService)||voices[0]
-  if(v)u.voice=v
-  u.lang='hi-IN';u.rate=.82
-  u.onend=()=>finish(true);u.onerror=()=>finish(false)
-  if(reader.paused)reader.resume()
-  reader.speak(u)
- }catch{job={};finish(false)}
-}
-window.templeReadDone=(id,ok)=>{if(id===readingId&&job?.finish)job.finish(ok)}
-function listen(btn){
- const stop=btn===solo
- stopDemo();hush()
- if(stop)return
- solo=btn
- const k=Number(btn.dataset.listen),status=btn.nextElementSibling
- btn.setAttribute('aria-pressed','true')
- btn.textContent=tr('■ Stop|■ रोकें|■ थांबा')
- status.textContent=''
- function line(i){
-  if(i===linesFor(k).length){hush();return}
-  readLine(k,i,get('bhakti.voice')==='f',()=>line(i+1),()=>{
-   hush();status.innerHTML=readerError()+' '+openLink()
-  })
- }
- line(0)
-}
-addEventListener('pagehide',()=>{stopDemo();hush()})
-addEventListener('visibilitychange',()=>{if(document.hidden){stopDemo();hush()}})
-
+let stopDemo=()=>{}
+addEventListener('pagehide',()=>stopDemo())
 function guideCard(){
  const mode=tr('Choose your guide|अपना अभ्यास चुनें|सराव निवडा')
  return '<section class="coach"><div class="coachhead"><strong>'+tr('Guided practice|साथ में अभ्यास|सोबत सराव')+'</strong><span>'+tr('Hindi instructions|हिन्दी निर्देश|हिंदी सूचना')+'</span></div>'+
@@ -312,7 +246,6 @@ function guideCard(){
  '<p class="note" id="gInfo" role="status"></p><div id="tracks"></div></section>'
 }
 function mountGuide(d){
- let speaking=false
  stopDemo=pause
  const x=$('gCanvas').getContext('2d'),play=$('gPlay'),bar=$('gSlider'),msg=$('gInfo'),clock=$('gTime')
  let female=get('bhakti.voice')==='f',shrine=0,photo=new Image(),sound,paused=true,duration,t=0,frame,epoch=0,alive=true,last=-1
@@ -618,15 +551,15 @@ function paint(t){
   let pos=10
   plan=sequence.map((k,i)=>{
    if(i&&d===3)pos++
-   const len=localClips.get(key(k))?.duration||[13,14,24,14,14,4][k]
+   const len=recording(key(k))?.duration||[13,14,24,14,14,4][k]
    const item={k,i,start:pos,len}
    pos+=len
    return item
   })
   duration=pos+(d===6?4:d===3?7:0)
   bar.max=duration
-  const ready=plan.every(b=>localClips.has(key(b.k)))
-  msg.innerHTML=ready?'':canRead()?tr('Mantras use your phone’s Hindi voice.|मंत्र आपके फोन की हिन्दी आवाज़ में सुनाई देंगे।|मंत्र फोनच्या हिंदी आवाजात ऐकू येतील.'):readerError()+' '+openLink()
+  const ready=plan.every(b=>recording(key(b.k)))
+  msg.textContent=ready?'':tr('Hindi instructions with text for prayers. Add a recording below to hear the prayer.|निर्देश हिन्दी में हैं। मंत्र स्क्रीन पर पढ़ें। सुनने के लिए नीचे रिकॉर्डिंग जोड़ें।|सूचना हिंदीत आहेत. मंत्र पडद्यावर वाचा. ऐकण्यासाठी खाली ध्वनिमुद्रण जोडा.')
   const tracks=$('tracks')
   tracks.innerHTML=''
   if(!plan.length)return
@@ -668,32 +601,10 @@ function paint(t){
   play.textContent=!paused?tr('Ⅱ Pause|Ⅱ रोकें|Ⅱ थांबा'):t>=duration?tr('↻ Replay|↻ दोहराएँ|↻ पुन्हा'):tr('▶ Play|▶ चलाएँ|▶ सुरू करा')
  }
  function pause(){
-  if(speaking){speaking=false;hush()}
   paused=true;cancelAnimationFrame(frame);if(voice)voice.pause();audioKey=null;update()
  }
  function sync(now){
-  const b=at(t),file=b&&localClips.get(key(b.k))
-  if(b&&!file){
-   if(voice)voice.pause()
-   voice=null;audioKey=null
-   if(!speaking){
-    const count=linesFor(b.k).length
-    const line=Math.min(count-1,Math.floor((t-b.start)*count/b.len))
-    speaking=true
-    t=b.start+(line+.01)*b.len/count
-    update()
-    readLine(b.k,line,female,()=>{
-     if(paused||!alive)return
-     speaking=false
-     t=line+1===count?b.start+b.len:b.start+(line+1+.001)*b.len/count
-     epoch=performance.now()-1000*t
-     update();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
-    },()=>{
-     speaking=false;pause();msg.innerHTML=readerError()+' '+openLink()
-    })
-   }
-   return
-  }
+  const b=at(t),file=b&&recording(key(b.k))
   const id=t<10?'intro':file?b.i:null
   if(id!==audioKey){
    if(voice)voice.pause()
@@ -715,10 +626,9 @@ function paint(t){
  }
  function tick(now){
   if(paused||!alive)return
-  if(speaking)return
   if(now-last>40){
    last=now;sync(now)
-   if(paused||speaking)return
+   if(paused)return
    t=Math.min(duration,Math.max(0,(now-epoch)/1000))
    if(t>=duration){pause();return}
    update()
@@ -726,14 +636,12 @@ function paint(t){
   frame=requestAnimationFrame(tick)
  }
  function run(){
-  hush();speaking=false
   if(t>=duration)t=0
   paused=false;epoch=performance.now()-1000*t
   sync(performance.now());update();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
  }
  let intro
  function init(){
-  hush();speaking=false
   if(sound){sound.pause();sound.removeAttribute('src');sound.load()}
   paused=true;cancelAnimationFrame(frame);t=0;audioKey=null;voice=null
   layout()
@@ -758,16 +666,15 @@ function paint(t){
  bar.onchange=run
  function hidden(){if(document.hidden)pause()}
  document.addEventListener('visibilitychange',hidden)
- disposeGuide=()=>{stopDemo=()=>{};if(speaking)hush();alive=false;cancelAnimationFrame(frame);sound.pause();photo.onload=null;document.removeEventListener('visibilitychange',hidden)}
+ disposeGuide=()=>{stopDemo=()=>{};alive=false;cancelAnimationFrame(frame);sound.pause();photo.onload=null;document.removeEventListener('visibilitychange',hidden)}
  init()
 }
 
 function prayer(k){
  const p=prayers[k];
- return '<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div><button class="listen" data-listen="'+k+'" aria-pressed="false">▶ '+listenLabel()+'</button><div role="status" class="note"></div>';
+ return '<h2>'+tr(p[0])+'</h2><div class="prayer">'+p[lang==='en'?1:2]+'</div>';
 }
 function render(top=true){
- hush();
  disposeGuide();disposeGuide=()=>{};
  day=Number((location.hash.match(/^#day-([1-9])$/)||[])[1]||0);
  document.documentElement.lang=lang;
@@ -837,14 +744,6 @@ function render(top=true){
  if(top)window.scrollTo(0,0);
 }
 $('main').onclick=e=>{
- const audioBtn=e.target.closest('[data-listen]')
- if(audioBtn){listen(audioBtn);return}
- const link=e.target.closest('[data-browser]')
- if(link){
-  const bridge=window.AndroidBridge||window.AndroidInterface||window.Android
-  if(bridge?.openExternal){try{bridge.openExternal(link.href);e.preventDefault()}catch{}}
-  return
- }
  const photo=e.target.closest('[data-photo]');
  if(photo){if(!$('zoom').showModal){location.href=photo.dataset.photo;return}
  $('big').src=photo.dataset.photo;$('big').alt=photo.getAttribute("aria-label");$('zoom').showModal();return}
