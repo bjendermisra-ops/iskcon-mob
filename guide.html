@@ -82,6 +82,9 @@ details figure{margin:0;border:0;border-radius:0;border-top:1px solid var(--edge
 video{aspect-ratio:1;object-fit:contain;display:block;width:100%;border-radius:16px;background:#261320}
 #practice{aspect-ratio:3/4;max-height:66vh;margin:12px auto}
 #practiceJump{display:block;color:var(--ink)}
+.demo video{aspect-ratio:16/9;border-radius:0}
+.demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.demo small{white-space:nowrap}
 </style></head>
 <body><header><a id="back" href="index.html">←</a><b>ISKCON<br>Hadapsar</b><select id="language" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select><button id="guideTheme" onclick="toggleTheme()">☾</button></header>
 <main id="main"></main><dialog id="zoom"><button id="closeZoom">×</button><img id="big" alt=""></dialog>
@@ -178,11 +181,25 @@ function render(top=true){
  if(!day && next)html+='<a class="go" href="#day-'+next+'">'+(count?tr('Continue|आगे बढ़ें|पुढे जा'):tr('Start here|यहाँ से शुरू करें|इथून सुरू करा'))+' →</a>';
  html+='</div>';
  if([0,2,3,6].includes(day)){
+  const demos=[
+   ['dandavat','Men · Dandavat|पुरुष · दण्डवत प्रणाम|पुरुष · दंडवत प्रणाम'],
+   ['panchanga','Women · Panchanga|महिलाएँ · पंचांग प्रणाम|महिला · पंचांग प्रणाम'],
+   ['sumeru','Finding Sumeru|सुमेरु की पहचान|सुमेरू ओळखा'],
+   ['grip','How to hold the beads|माला कैसे पकड़ें|माळ कशी धरावी'],
+   ['round','One complete round|एक माला कैसे पूरी करें|एक माळ कशी पूर्ण करावी']
+  ];
+  html+='<h2>'+tr('Watch and practise · Hindi|देखकर सीखें · हिन्दी|पाहून शिका · हिंदी')+'</h2>';
+  if(day===6||!day)html+='<p class="note">'+tr('Keep your left shoulder towards the altar. Follow your temple’s guidance.|अपना बायाँ कंधा वेदी की ओर रखें। मंदिर में पुजारी का मार्गदर्शन लें।|डावा खांदा वेदीकडे ठेवा. मंदिरातील पुजाऱ्यांचे मार्गदर्शन घ्या.')+'</p>';
+  for(const [key,label] of day===6?demos.slice(0,2):day?demos.slice(2):demos){
+   const base='media/guide/'+key+'-v1';
+   html+='<figure class="demo"><figcaption><strong>'+tr(label)+'</strong><small>0:08</small></figcaption><video controls playsinline preload="none" aria-label="'+tr(label)+'" poster="'+base+'.webp" src="'+base+'.mp4"></video></figure>';
+  }
+  html+='<details><summary>'+tr('Read along · Mantras & animation|मंत्र और एनिमेशन के साथ अभ्यास|मंत्र आणि अ‍ॅनिमेशनसह सराव')+'</summary>';
   const start=day===2?48:day===3?36:0;
   const parts=[[0,'Dandavat|दण्डवत प्रणाम|दंडवत प्रणाम'],[10,'Prabhupada prayer|श्रील प्रभुपाद प्रणाम मंत्र|श्रील प्रभुपाद प्रणाम मंत्र'],[36,'Holding the mala|माला कैसे पकड़ें|माळ कशी धरावी'],[51,'Pancha-tattva|पंचतत्त्व मंत्र|पंचतत्त्व मंत्र'],[62,'First bead|पहला मनका|पहिला मणी'],[81,'Next bead|अगला मनका|पुढील मणी'],[92,'Reverse direction|दिशा बदलें|दिशा बदला']];
   html+='<h2>'+tr('Pranam & japa · 1:42|प्रणाम और जप · 1:42|प्रणाम आणि जप · 1:42')+'</h2><p class="note">'+tr('Animated guide in Hindi. Read the highlighted lines aloud during the silent prayer breaks.|हिन्दी में देखकर सीखें। मंत्र के समय आवाज़ रुकेगी। रंगीन पंक्ति के साथ मंत्र बोलें।|हिंदी मार्गदर्शन. मंत्राच्या वेळी आवाज थांबेल. रंगीत ओळ सोबत म्हणा.')+'</p>';
   html+='<video id="practice" playsinline controls preload="none" poster="media/guide/practice-v1.webp" src="media/guide/practice-v1.mp4'+(start?'#t='+start:'')+'"></video>';
-  html+='<select class="row" id="practiceJump" aria-label="'+tr('Practice|अभ्यास|सराव')+'"><option value="">'+tr('Practice a step|अभ्यास चुनें|सराव निवडा')+'</option>'+parts.map(([sec,label])=>'<option value="'+sec+'">'+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+tr(label)+'</option>').join('')+'</select>';
+  html+='<select class="row" id="practiceJump" aria-label="'+tr('Practice|अभ्यास|सराव')+'"><option value="">'+tr('Practice a step|अभ्यास चुनें|सराव निवडा')+'</option>'+parts.map(([sec,label])=>'<option value="'+sec+'">'+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+tr(label)+'</option>').join('')+'</select></details>';
  }
  if(!day){
   html+='<details><summary>'+tr('Seven-day overview|सात दिनों की झलक|सात दिवसांची ओळख')+'</summary>';
@@ -212,6 +229,8 @@ function render(top=true){
   html+='<aside><a href="#lessons">'+title()+'</a><a href="'+refs[day-1]+'" rel="noopener noreferrer" target="_blank">'+tr('Reference|संदर्भ|संदर्भ')+' · '+new URL(refs[day-1]).hostname+' ↗</a></aside>';
  }
  $('main').innerHTML=html;
+ const players=Array.from($('main').querySelectorAll('video'));
+ for(const player of players)player.onplay=()=>{for(const other of players)if(other!==player&&!other.paused)other.pause()};
  const practice=$('practice');
  if(practice){
   $('practiceJump').onchange=e=>{
@@ -220,11 +239,7 @@ function render(top=true){
    practice.play().catch(()=>practice.focus());
    e.target.value='';
   };
-  if(!day){
-   const old=$('movie');
-   practice.onplay=()=>old.pause();
-   old.onplay=()=>practice.pause();
-  }
+
  }
  if(!day)$('chapter').onchange=e=>{
    if(!e.target.value)return;
