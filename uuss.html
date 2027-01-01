@@ -93,7 +93,18 @@ box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.9), 0 0 20px -5px rgba(249,115,22,
 ::-webkit-scrollbar { width: 5px; }
 ::-webkit-scrollbar-thumb { background: rgba(249, 115, 22, 0.4); border-radius: 10px; }
 </style>
-</head>
+<style id="temple-ink">
+:root{--nb-paper:#fff9e9;--nb-card:white;--nb-ink:#16131c;--nb-muted:#514856;--nb-line:#17141d;--nb-shadow:#17141d;--nb-soft:#ffefbd;--nb-yellow:#ffe126;--nb-pink:#ff87b8;--nb-mint:#60ecc0;--nb-blue:#91d9ff;--nb-purple:#c5adff}
+html:is(.dark,.dark-mode,.dark-theme,[data-theme=dark]),body:is(.dark,.dark-mode,.dark-theme,[data-theme=dark]){--nb-paper:#14131e;--nb-card:#262533;--nb-ink:#fff8ea;--nb-muted:#dfdbe8;--nb-line:#e6dbff;--nb-shadow:#050408;--nb-soft:#403347}
+html:root body{background-color:var(--nb-paper)!important;color:var(--nb-ink)}
+html:root body :focus-visible{outline:3px solid #286cff;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){html:root body :is(button,a[href]):not(:disabled):active{translate:1px 2px;transition:translate 90ms}}
+html:root body :is(.header,.top){border-bottom:2px solid var(--nb-line)!important;box-shadow:0 2px 0 var(--nb-shadow)!important}
+html:root body :is(.block){border:2px solid var(--nb-line)!important;border-radius:16px!important;box-shadow:3px 4px 0 var(--nb-shadow)!important;box-sizing:border-box;}
+html:root body :is(.add){color:#15131d!important;background:var(--nb-yellow)!important;border:2px solid #16141c!important;border-radius:12px!important;box-shadow:2px 3px 0 #14111a!important;text-shadow:none!important;font-weight:750;}
+html:root body :is(main,.tile,.c,form){border:2px solid var(--nb-line)!important;border-radius:16px!important;box-shadow:3px 4px 0 var(--nb-shadow)!important;box-sizing:border-box;}
+html:root body :is(button[type=submit],main a){color:#15131d!important;background:var(--nb-yellow)!important;border:2px solid #16141c!important;border-radius:12px!important;box-shadow:2px 3px 0 #14111a!important;text-shadow:none!important;font-weight:750;}
+</style></head>
 <body class="bg-slate-50 text-slate-900 dark:bg-darkbg dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col relative bg-grid-cyber">
 
     <!-- 🚨 MILITARY KILL SWITCH BAN OVERLAY -->

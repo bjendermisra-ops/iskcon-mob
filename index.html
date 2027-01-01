@@ -533,6 +533,73 @@ html[data-theme=dark] .feature-card{background-color:var(--card-bg)!important;co
 [data-theme=dark] #firstSteps svg{color:#ffb469}
 @media(prefers-reduced-motion:no-preference){#firstSteps{transition:transform .16s ease}#firstSteps:active{transform:scale(.975)}}
 @media(prefers-reduced-motion:reduce){.navbar,.ticker-span,.mantra-ticker *,#app-splash{animation:none!important;transition:none!important}}
+</style><style id="home-ink">
+/* Home only — high contrast, offset ink and bright enamel accents. */
+:root{--hp:#fff9e9;--hc:#fff;--hi:#131217;--hb:#151319;--hs:#151319;--hm:#4d4651;--hy:#ffdf17;--hr:#ff7db3;--hg:#55e6bb;--hv:#bca4ff;--hl:#8bd5ff;--ht:#121117;--ha:#69134d}
+html[data-theme=dark]{--hp:#13131c;--hc:#242432;--hi:#fff6e4;--hb:#e5d9fa;--hs:#07060c;--hm:#e0d9e6;--hy:#ffdc49;--hr:#ff8bbd;--hg:#62e5c1;--hv:#c7abff;--hl:#92d1ff;--ha:#ffda4b}
+html:root,html:root body{--bg-color:var(--hp);--card-bg:var(--hc);--text-color:var(--hi);--primary:var(--ha);background:var(--hp)!important;color:var(--hi);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+html:root .navbar{background:var(--hp)!important;box-shadow:none;border:0;padding:11px 0}
+.navbar .nav-left-group{gap:6px}
+html:root .navbar-brand span{color:var(--hi)!important;font:800 clamp(15px,4.5vw,20px)/1.35 Arial,"Noto Sans Devanagari",sans-serif!important;white-space:normal;letter-spacing:-.25px}
+html:root :is(#openSidebarBtn,#headerThemeBtn){display:grid;place-items:center;width:43px;height:43px;flex:none;color:var(--ht)!important;background:var(--hy);border:2px solid var(--hb)!important;border-radius:50%;box-shadow:2px 2px 0 var(--hs)!important}
+html:root #openSidebarBtn{color:var(--hi)!important;background:var(--hc);border-radius:13px}
+html:root #openSidebarBtn i{color:inherit!important;font-size:18px!important}
+html:root .mantra-ticker{color:var(--ht);background:var(--hg);border-block:2px solid var(--ht);font:700 13px/1.45 Arial,sans-serif;padding:7px 0}
+html:root .ticker-span i{color:#121117}
+html:root body :is(#firstSteps,#jpCard,#feastCard,#heroCarousel,.daily-darshan-premium-card,#newsCard,#coursesCard,.dn,.bt,.mc,.gita-daily-thought,.feature-card,.calendar-premium-card,#arCard,.address-box,.lt-card,.big-live-btn,#homeExtras a,.support-modal-card){
+ border:2px solid var(--hb)!important;border-radius:17px!important;box-shadow:4px 4px 0 var(--hs)!important;background:var(--hc)!important;color:var(--hi)!important;animation:none!important;text-shadow:none!important}
+html:root body :is(#firstSteps,#jpCard,#feastCard,#heroCarousel,.daily-darshan-premium-card,#newsCard,#coursesCard,.dn,.bt,.mc,.gita-daily-thought,.calendar-premium-card,#arCard,.address-box){margin-bottom:18px!important}
+html:root body :is(#firstSteps,#newsCard,.daily-darshan-premium-card,#coursesCard,.dn,.bt,.mc,.feature-card,.calendar-premium-card,#arCard,.address-box,.gita-daily-thought) :is(h2,h3,h4,strong,.g-t-text,.g-t-head,.ar-main,.cal-text,.ar-title){color:var(--hi)!important;text-shadow:none!important}
+html:root body :is(#firstSteps,#newsCard,.daily-darshan-premium-card,#coursesCard,.dn,.bt,.mc,.feature-card,.calendar-premium-card,#arCard,.address-box) :is(p,small,.ar-sub){color:var(--hm)!important;text-shadow:none!important;opacity:1}
+html:root body :is(#firstSteps,#newsCard){padding:15px 14px;gap:13px}
+html:root body :is(#firstSteps,#newsCard) strong{font-size:18px;font-weight:800;line-height:1.3}
+html:root body :is(#firstSteps,#newsCard) small{font-size:13px;line-height:1.45}
+html:root body :is(#firstSteps svg,#newsCard svg,.dd-icon-box,.course-entry-icon,.bt .pi,.cal-icon,.ar-ic){
+ color:var(--ht)!important;box-sizing:border-box;display:grid;place-items:center;flex:none;background:var(--hv)!important;width:47px;height:47px;border-radius:13px;border:2px solid var(--ht);box-shadow:2px 2px 0 var(--ht)!important;padding:7px}
+html:root body #newsCard svg{background:var(--hg)!important}
+html:root body :is(.dd-icon-box,.ar-ic){background:var(--hr)!important}
+html:root body :is(.course-entry-icon,.cal-icon){background:var(--hl)!important}
+html:root body :is(.course-entry-icon i,.dd-icon-box i,.cal-icon-wrapper i){color:var(--ht)!important}
+html:root body :is(#firstSteps b,#newsCard b,.dd-btn,.course-entry-action,.jp-go,.feast-btn,.copy-btn,.map-btn,.dn .go,.lang-chip,.f-icon){background:var(--hy)!important;border:1.8px solid var(--ht)!important;color:var(--ht)!important;border-radius:11px;box-shadow:2px 2px 0 var(--ht)!important;font-weight:800;animation:none!important;text-shadow:none}
+html:root body :is(#firstSteps b,#newsCard b){font:700 23px/1 Arial;width:35px;height:35px}
+html:root body a#jpCard.jp-card{background:var(--hy)!important;color:var(--ht)!important;isolation:isolate;overflow:hidden}
+html:root #jpCard:before{background:radial-gradient(#130e143d 1px,transparent 1.4px) right top/8px 8px;mask-image:linear-gradient(90deg,transparent 47%,#000 95%);-webkit-mask-image:linear-gradient(90deg,transparent 47%,#000 95%)}
+#jpCard .jp-in{padding:16px 37% 16px 16px}
+#jpCard .jp-bg{width:27%;right:5%;border:2px solid var(--ht);outline:4px solid var(--hr);outline-offset:0;box-shadow:4px 6px 0 2px var(--ht)}
+#jpCard .jp-st,.feast-card .feast-badge,#coursesCard .course-entry-badge{background:#fff;color:var(--ht);border:1.5px solid var(--ht);border-radius:7px;padding:4px 9px;font:bold 11px/1.3 Arial,"Noto Sans Devanagari",sans-serif;letter-spacing:.03em;box-shadow:1px 1px var(--ht)}
+#jpCard .jp-st.live{background:var(--hg)}
+#jpCard .jp-st.live i{background:#c61844}
+#jpCard .jp-t h4{font:800 clamp(21px,5.9vw,28px)/1.24 Arial,"Noto Sans Devanagari",sans-serif;color:var(--ht);letter-spacing:-.5px}
+#jpCard .jp-t p{color:#27212b;font-size:13px;font-weight:600}
+html:root body #jpCard .jp-go{background:var(--hr)!important;min-height:39px;padding:8px 12px;white-space:normal}
+#feastCard .feast-photo{border-bottom:2px solid var(--hb)}
+#feastCard .feast-photo:after,#coursesCard:before,.dn:before,.daily-darshan-premium-card:before,.bt:before,.calendar-premium-card:before{display:none}
+#feastCard .feast-body{margin:0;padding:14px 14px 17px;text-align:left}
+#feastCard .feast-badge{background:var(--hy);font-size:12px;padding:7px 10px}
+#feastCard .feast-title{color:var(--hi);font:800 23px/1.3 Arial,"Noto Sans Devanagari",sans-serif;text-shadow:none;margin:6px 0}
+#feastCard :is(.feast-jai,.feast-every,.feast-sub){color:var(--hm);text-shadow:none;opacity:1}
+#feastCard .feast-chips{justify-content:start;gap:7px}
+#feastCard .feast-chip{background:var(--hv);color:var(--ht);border:1px solid;border-radius:7px;font-size:12px;padding:5px 8px}
+#feastCard .feast-chip:nth-child(3n+2){background:var(--hr)}
+#feastCard .feast-chip:nth-child(3n){background:var(--hl)}
+html:root body :is(.feast-btn-wa,.map-btn,.lang-chip.active,.course-entry-action){background:var(--hg)!important}
+html:root body .lang-chip{background:white!important;flex:1;min-height:40px}
+html:root #appSidebar{background:var(--hp)!important;color:var(--hi)!important;border-right:2px solid var(--hb)}
+html:root #appSidebar .menu-item{background:var(--hc);color:var(--hi);border-radius:11px;border:1.5px solid var(--hb);box-shadow:2px 2px 0 var(--hs);margin-bottom:10px}
+html:root .lang-chips-container{background:none!important;gap:6px;padding:0;box-shadow:none!important}
+html:root body #heroCarousel .date-slide{color:var(--ht);background:var(--hl)!important}
+#heroCarousel .date-slide :is(h1,p){text-shadow:none;color:var(--ht)}
+html:root body .f-icon i{color:var(--ht)!important}
+html:root body .feature-card i{filter:none}
+html:root :is(a,button,[role=button]):focus-visible{outline:3px solid #2954f5;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+html:root body :is(#firstSteps,#jpCard,#newsCard,#coursesCard,.feature-card,.menu-item,.dn,.bt,.feast-btn,.theme-toggle-btn,.mc){transition:transform .12s ease,box-shadow .12s ease}
+html:root body :is(#firstSteps,#jpCard,#newsCard,#coursesCard,.feature-card,.menu-item,.dn,.bt,.feast-btn,.theme-toggle-btn,.mc):active{transform:translate(3px,3px)!important;box-shadow:1px 1px var(--hs)!important}}
+@media(max-width:355px){html:root body :is(#firstSteps,#newsCard){padding:12px 10px;gap:9px}#jpCard .jp-in{padding-left:12px}.feast-btn{font-size:12px}}
+html:root body a.calendar-premium-card .cal-icon-wrapper{display:flex;gap:12px;align-items:center;min-width:0}
+html:root body a.calendar-premium-card .cal-text p{color:var(--hm)!important;white-space:normal}
+html:root body a.calendar-premium-card>i.text-white{color:var(--hi)!important}
+html:root body a#jpCard.jp-card .jp-t :is(h4,p){color:var(--ht)!important}
 </style></head>
 <body><script>syncTempleMode()</script>
 
