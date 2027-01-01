@@ -39,13 +39,20 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 .tap-btn,.reset-link{display:block;width:100%;margin-top:10px}.reset-link{background:none;font-size:14px}
 .custom-modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:#041d21aa;align-items:center;justify-content:center;padding:20px}.custom-modal-box{max-width:400px}
 .toast-msg{display:none;position:fixed;bottom:10%;left:50%;transform:translateX(-50%);padding:12px 20px;background:#092c30;color:white;border-radius:20px;width:max-content;max-width:90%;z-index:3000}.toast-msg.show{display:block}
-#gj-live[data-live=offline] .gj-live__eyebrow,#gj-live[data-live=offline] h2{display:none}
-#gj-live[data-live=offline]{background:var(--tint);box-shadow:none;margin:14px 0;padding:12px}
-#gj-live[data-live=offline] p{color:var(--sub);margin:0}
-#gj-live[data-live=offline] .gj-live__actions{margin-top:6px}
+#gj-live[data-live="offline"],#temple-japa-reminder-card[hidden],#japa-r-status:empty{display:none!important}
+#temple-japa-reminder-card{border:2px solid var(--nb-line)!important;box-shadow:3px 4px var(--nb-shadow);border-radius:16px!important}
+#temple-japa-reminder-card input{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle}
+#temple-japa-reminder-card .prefs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#temple-japa-reminder-card button,#rkNativeAlarmCenter{font:700 14px/1.4 system-ui!important;background:var(--nb-card)!important;color:var(--nb-ink)!important;border:2px solid var(--nb-line)!important;box-shadow:2px 2px var(--nb-shadow);border-radius:12px!important;padding:10px!important;min-height:44px}
+#temple-japa-reminder-card #japa-r-save,#temple-japa-reminder-card #japa-r-perm-btn{grid-column:1/-1;width:100%;color:#17141d!important;background:var(--nb-yellow)!important;border-color:#17141d!important}
+#temple-japa-reminder-card #japa-r-perm-btn{background:var(--nb-mint)!important}
+#japa-r-status{color:var(--nb-ink)!important}
+#rooms .join{min-width:90px;min-height:44px}
+@media(max-width:340px){#temple-japa-reminder-card .prefs{grid-template-columns:1fr}}
+
 #japa-r-countdown,#japa-r-perm-btn{display:none;margin-top:12px;background:#71351c;color:white;padding:12px;border-radius:12px}
 #temple-japa-reminder-card{overflow-wrap:anywhere}#temple-japa-reminder-card button{max-width:100%}
-:root[data-theme=dark] #japa-r-status,:root[data-theme=dark] #japa-r-health,#saved-success-msg,.info-label{color:var(--accent)!important}
+:root[data-theme=dark] #japa-r-status,#saved-success-msg,.info-label{color:var(--accent)!important}
 @media(max-width:360px){.hero,.room{padding:12px}.details button{font-size:14px}.lang-btn{padding:6px}.join{padding:8px 11px}}
 </style>
 <script src="temple-runtime.js?v=14-routing" defer></script>
@@ -70,11 +77,11 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 (function(){function mode(){let t='light';try{if(localStorage.getItem('theme')==='dark')t='dark'}catch{}document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t}
 mode();addEventListener('pageshow',mode);addEventListener('storage',e=>{if(e.key==='theme')mode()})})();
 </script><style>
-#exitTip{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:14px;padding:10px 13px;margin-top:12px;font-size:13px}
-#exitTip b{background:#0b3937;color:white;border-radius:50%;font:24px/32px system-ui;text-align:center;flex:0 0 32px}
+
+
 .room.returned{outline:2px solid #c08a39;outline-offset:1px}
-.webHelp{padding:0 14px;background:var(--tint);border-radius:16px}
-.webHelp a{display:inline-block;padding:14px 0;color:var(--accent)}
+
+
 .roomhead{flex-wrap:wrap}.roomhead strong{font-size:15px}.join{padding:10px 14px}
 @media(max-width:370px){.roomhead .join{width:100%}}
 #roomsTitle{font-size:19px}
@@ -121,14 +128,11 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 <div class="times"><span id="windowTime">5:15 – 7:30 AM · IST</span><span id="status-message"></span></div>
 <div class="track" hidden><i id="elapsed"></i></div>
 </header>
-<h2 id="roomsTitle"></h2><p class="hint" id="roomsHelp"></p>
-<aside id="exitTip"><b aria-hidden="true">×</b><span id="exitText"></span></aside>
+<h2 id="roomsTitle"></h2>
+
 <button type="button" id="returnApp" class="join" hidden></button>
 <div id="rooms"></div>
-<details class="webHelp"><summary id="helpTitle"></summary>
-<p class="hint" id="helpSteps"></p>
-<a href="https://app.zoom.us/wc" rel="noreferrer" id="webFallback">Zoom Web App ↗</a>
-</details>
+
 <!-- Optional native-page broadcast; existing Zoom fallbacks remain available. -->
 <section id="gj-live" class="gj-live" data-live="offline" aria-labelledby="gj-live-title">
 <div class="gj-live__eyebrow">GLOBAL JAPA</div>
@@ -136,21 +140,21 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 <p class="gj-live__note" id="gj-live-status" role="status" aria-live="polite">Checking live broadcast…</p>
 <div class="gj-live__stage" id="gj-live-stage"></div>
 <div class="gj-live__actions">
-<button type="button" class="gj-live__button primary" id="gj-live-play" hidden>▶ Play in app</button>
-<button type="button" class="gj-live__button" id="gj-live-audio" hidden>🎧 Low-data audio</button>
-<button type="button" class="gj-live__button" id="gj-live-refresh">↻ Refresh status</button>
+<button type="button" class="gj-live__button primary" id="gj-live-play" hidden>Play in app</button>
+<button type="button" class="gj-live__button" id="gj-live-audio" hidden>Low-data audio</button>
+<button type="button" class="gj-live__button" id="gj-live-refresh">Refresh status</button>
 </div>
 </section>
 <!-- Native v22 Global Japa reminder preferences -->
-<section id="temple-japa-reminder-card" style="margin:16px auto;max-width:720px;padding:18px;border-radius:18px;background:#fff0d8;border:1px solid #dfa255;color:#633b16">
+<section hidden id="temple-japa-reminder-card" style="margin:16px auto;max-width:720px;padding:18px;border-radius:18px;background:#fff0d8;border:1px solid #dfa255;color:#633b16">
 <div id="rkJapaTimerPanel" hidden style="box-sizing:border-box;margin:0 0 16px;padding:18px;border-radius:20px;background:#2b2021;color:#fff4e2;border:1px solid #8e6844;text-align:left">
- <small style="letter-spacing:.12em;color:#e3bc86;font-weight:700">DAILY · OFFLINE</small>
- <div id="rkJapaStatus" style="margin-top:8px;font-size:14px">Checking native alarms…</div>
+
+ <div id="rkJapaStatus" style="margin-top:8px;font-size:14px"></div>
  <div id="rkJapaTimer" style="font:700 clamp(30px,9vw,43px)/1.3 system-ui;color:#ffdc9d;font-variant-numeric:tabular-nums">— : — : —</div>
  <div id="rkJapaTime" style="font-size:12px;color:#e2c8ab"></div>
  <a id="rkNativeAlarmCenter" href="/iskcon-mob/__native_action__/alarm-center" style="display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:#f4d09b;color:#352315;text-decoration:none;font-weight:700">Manage daily alarms</a>
 </div>
- <strong id="japa-r-title" style="font-size:17px">📿 Global Japa Daily Reminders</strong>
+ <strong id="japa-r-title" style="font-size:17px">Daily reminders</strong>
  <p id="japa-r-times" style="font-weight:700;margin:8px 0">5:05 AM / 5:15 AM IST</p>
  <label style="display:block;margin:12px 0"><input id="japa-r-early" type="checkbox" checked> <span id="japa-r-early-label">10 minutes before Japa</span></label>
  <label style="display:block;margin:12px 0"><input id="japa-r-start" type="checkbox" checked> <span id="japa-r-start-label">At Japa start</span></label>
@@ -159,23 +163,23 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 <option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option>
    </select>
  </label>
- <div style="display:flex;flex-wrap:wrap;gap:10px">
+ <div class="prefs">
    <button id="japa-r-save" type="button" style="background:#c55b08;color:white;border:0;border-radius:10px;padding:12px 17px;font-weight:700">Save Reminders</button>
-   <button id="japa-r-test" type="button" style="background:#633b16;color:white;border:0;border-radius:10px;padding:12px 14px;font-weight:700">Real alarm test (10s)</button>
+   <button id="japa-r-test" type="button" style="background:#633b16;color:white;border:0;border-radius:10px;padding:12px 14px;font-weight:700">Test in 10s</button>
    <button id="japa-r-settings" type="button" style="border:1px solid #af8344;background:#fff;color:#633b16;border-radius:10px;padding:12px 14px;font-weight:700">Sound settings</button>
  </div>
- <button id="japa-r-perm-btn" type="button">⏰ Grant Required Permission</button>
+ <button id="japa-r-perm-btn" type="button">Allow alarms</button>
  <div id="japa-r-countdown" role="status" aria-live="polite"></div>
- <p id="japa-r-help" style="font-size:12px;line-height:1.5;margin-top:10px">Offline on Android, when permission is granted. Tap a notification to open Global Japa.</p>
+
  <div id="japa-r-status" role="status" style="font-size:12px;font-weight:700;margin-top:8px"></div>
- <div id="japa-r-health" style="white-space:pre-line;font-size:12px;margin-top:8px"></div>
+
 </section>
 <!-- JAPA COUNTER -->
 <div class="info-card japa-counter-wrapper">
-<div class="info-label" >🕉 <span data-i18n="counter_title">Digital Japa Counter</span></div>
+<div class="info-label" ><span data-i18n="counter_title">Digital Japa Counter</span></div>
 <div class="counter-display" id="bead-count">0</div>
 <div class="round-display" id="round-count">Rounds Completed: 0</div>
-<button class="join-btn tap-btn" onclick="tapJapa()"><span data-i18n="tap_btn">📿 TAP TO CHANT</span></button>
+<button class="join-btn tap-btn" onclick="tapJapa()"><span data-i18n="tap_btn">Tap to chant</span></button>
 <button class="reset-link" onclick="resetJapa()">🔄 <span data-i18n="reset_btn">Reset Counter to Zero</span></button>
 </div>
 
@@ -190,7 +194,7 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 Works without a name too.
 </div>
 <div style="font-size: 0.88rem; color: #00E676; font-weight: 700; margin-top: 10px; text-align: center; display: none;" id="saved-success-msg">
-<span data-i18n="name_saved">Name Saved! ✅</span>
+<span data-i18n="name_saved">Name Saved!</span>
 </div>
 </div>
 
@@ -234,10 +238,10 @@ status_next: "NEXT AT 5:15 AM",
 name_label: "Enter Your Name (Optional)",
 name_placeholder: "Enter name here...",
 name_helper: "Optional. If entered, your name and temple tag are sent to Zoom.",
-name_saved: "Name Saved! ✅",
+name_saved: "Name Saved!",
 counter_title: "Digital Japa Counter",
 rounds_text: "Rounds Completed",
-tap_btn: "📿 TAP TO CHANT",
+tap_btn: "Tap to chant",
 reset_btn: "Reset Counter to Zero",
 modal_title: "Reset Counter?",
 modal_text: "Do you really want to reset your Japa counter to zero? This cannot be undone!",
@@ -259,10 +263,10 @@ status_next: "अगला जप 5:15 AM पर",
 name_label: "अपना नाम लिखें (Optional)",
 name_placeholder: "यहाँ नाम लिखें...",
 name_helper: "नाम वैकल्पिक है। भरने पर आपका नाम और मंदिर का टैग Zoom को भेजा जाएगा।",
-name_saved: "नाम सेव हो गया! ✅",
+name_saved: "नाम सेव हो गया!",
 counter_title: "डिजिटल जप काउंटर",
 rounds_text: "पूरे किये गए राउंड",
-tap_btn: "📿 जप के लिए दबाएं",
+tap_btn: "जप के लिए दबाएं",
 reset_btn: "काउंटर जीरो (0) करें",
 modal_title: "काउंटर रीसेट करें?",
 modal_text: "क्या आप सच में अपना जप काउंटर जीरो करना चाहते हैं? ये वापस नहीं आएगा!",
@@ -284,10 +288,10 @@ status_next: "पुढील जप पहाटे 5:15 वाजता",
 name_label: "तुमचे नाव लिहा (Optional)",
 name_placeholder: "येथे नाव लिहा...",
 name_helper: "नाव ऐच्छिक आहे. भरल्यास तुमचे नाव आणि मंदिराचा टॅग Zoom ला पाठवला जाईल.",
-name_saved: "नाव सेव्ह झाले! ✅",
+name_saved: "नाव सेव्ह झाले!",
 counter_title: "डिजिटल जप काउंटर",
 rounds_text: "पूर्ण झालेले राऊंड्स",
-tap_btn: "📿 जप करण्यासाठी दाबा",
+tap_btn: "जप करण्यासाठी दाबा",
 reset_btn: "काउंटर शून्यावर रीसेट करा",
 modal_title: "काउंटर रीसेट करायचा?",
 modal_text: "तुम्हाला नक्की तुमचा जप काउंटर शून्यावर आणायचा आहे का? हे परत मिळवता येणार नाही!",
@@ -359,7 +363,7 @@ if (navigator.vibrate) navigator.vibrate(duration || 40);
 }
 
 function showToast(msg) {
-DOM.toast.textContent = '✅ ' + msg;
+DOM.toast.textContent = '' + msg;
 DOM.toast.classList.add('show');
 triggerHaptic(40);
 clearTimeout(toastTimeout);
@@ -399,15 +403,11 @@ const rooms=[
  ['506 793 5173','1111','https://app.zoom.us/wc/5067935173/join?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']
 ];
 const words={
- en:['Join in your browser','Pick any room. If it’s full, try the next one. Tap an ID or passcode to copy it.','Room','Join online','Passcode','Starts in','Time left','Copy','Connect to the internet to join.','Zoom asking you to install?','Close the install prompt and choose “Join from browser”. Or copy the room ID, open Zoom Web App below, choose Join Meeting and enter the ID and passcode. Mobile web access depends on the host.'],
- hi:['ब्राउज़र से जुड़ें','कोई भी कक्ष चुनें। भर जाए तो अगला चुनें। ID या पासकोड कॉपी करने के लिए उसे दबाएँ।','कक्ष','ब्राउज़र से जुड़ें','पासकोड','शुरू होने में','शेष समय','कॉपी करें','जुड़ने के लिए इंटरनेट चालू करें।','Zoom इंस्टॉल करने का संदेश आ रहा है?','संदेश बंद करके “Join from browser” चुनें। या ID कॉपी करें, नीचे Zoom Web App खोलें और Join Meeting में ID व पासकोड डालें। मोबाइल ब्राउज़र की अनुमति होस्ट देते हैं।'],
- mr:['ब्राउझरमधून सहभागी व्हा','कोणताही कक्ष निवडा. भरल्यास पुढचा निवडा. ID किंवा पासकोड कॉपी करण्यासाठी त्यावर टॅप करा.','कक्ष','ब्राउझरमध्ये उघडा','पासकोड','सुरू होण्यास','उरलेला वेळ','कॉपी करा','सहभागी होण्यासाठी इंटरनेट सुरू करा.','Zoom इन्स्टॉल करण्याचा संदेश दिसतोय?','संदेश बंद करून “Join from browser” निवडा. किंवा ID कॉपी करा, खाली Zoom Web App उघडा आणि Join Meeting मध्ये ID व पासकोड भरा. मोबाइल ब्राउझरसाठी होस्टची परवानगी आवश्यक आहे.']
+ en:['Choose a room','','Room','Join','Passcode','Starts in','Time left','Copy','Connect to the internet to join.'],
+ hi:['कक्ष चुनें','','कक्ष','जुड़ें','पासकोड','शुरू होने में','शेष समय','कॉपी करें','जुड़ने के लिए इंटरनेट चालू करें।'],
+ mr:['कक्ष निवडा','','कक्ष','सहभागी व्हा','पासकोड','सुरू होण्यास','उरलेला वेळ','कॉपी करा','सहभागी होण्यासाठी इंटरनेट सुरू करा.']
 };
-const exitTips={
- en:'After Leave, tap × in the top browser bar to return here. The × beside Waiting Room stays in Zoom.',
- hi:'Leave के बाद सबसे ऊपर ब्राउज़र की पट्टी में × दबाएँ। Waiting Room के पास वाला × आपको Zoom में ही रखता है।',
- mr:'Leave नंतर वरच्या ब्राउझर पट्टीतील × दाबा. Waiting Room शेजारचे × दाबल्यास Zoom मध्येच राहाल.'
-};
+
 let launchedRoom=0,wasHidden=false,browserOnly=false;
 function restoreRoom(n){
  if(![1,2,3].includes(n))return;
@@ -435,16 +435,16 @@ window.addEventListener('pageshow',()=>{
  if(match){restoreRoom(Number(match[1]));history.replaceState(null,'',location.pathname+location.search)}
 });
 function renderRooms(){
- $('exitText').textContent=exitTips[currentLang];
+
  const w=words[currentLang];
- $('helpTitle').textContent=w[9];$('helpSteps').textContent=w[10];
+
  $('guruName').textContent=currentLang==='en'?'HH Lokanath Swami Maharaj':'परम पूज्य लोकनाथ स्वामी महाराज';
- $('roomsTitle').textContent=w[0];$('roomsHelp').textContent=w[1];
+ $('roomsTitle').textContent=w[0];
  const icon='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12 5V2H2V12H5"/></svg>';
  $('rooms').innerHTML=rooms.map(([id,pass],i)=>{
   const title=w[2]+' '+(i+1);
   const copy=(label,value,k)=>`<button aria-label="${w[7]} · ${title} · ${label} ${value}" onclick="copyText('${value.split(' ').join('')}','copied_${k}')"><span><small>${label}</small>${value}</span>${icon}</button>`;
-  return `<article class="room"><div class="roomhead"><strong><span class="num" aria-hidden="true">0${i+1}</span>Zoom ${w[2]}<span style="position:absolute;clip-path:inset(100%)"> ${i+1}</span></strong><button id="btn-server${i+1}" class="join" aria-label="${w[3]} · ${title}" onclick="handleZoomConnect(${i})">${w[3]} ↗</button></div><div class="details">${copy('Zoom ID',id,'s'+(i+1))}${copy(w[4],pass,'pass')}</div></article>`;
+  return `<article class="room"><div class="roomhead"><strong><span class="num" aria-hidden="true">0${i+1}</span>Zoom ${w[2]}<span style="position:absolute;clip-path:inset(100%)"> ${i+1}</span></strong><button id="btn-server${i+1}" class="join" aria-label="${w[3]} · ${title}" onclick="handleZoomConnect(${i})">${w[3]}</button></div><div class="details">${copy('Zoom ID',id,'s'+(i+1))}${copy(w[4],pass,'pass')}</div></article>`;
  }).join('');
 }
 function updateClockAndStatus(){
@@ -590,9 +590,9 @@ startClock();
 'use strict';
 const el=id=>document.getElementById(id);
 const langs={
-en:['📿 Daily Global Japa Reminders','Before Japa','At Japa start','Remind before','Save reminders','🔔 Real alarm test (10s)','Saved: offline reminders enabled.','Reminders disabled.','Install Android APK v24 to enable native reminders.','Notifications are blocked in Android settings. Please allow them and save again.'],
-hi:['📿 रोज़ ग्लोबल जप रिमाइंडर','जप से पहले','जप शुरू होने पर','कितने मिनट पहले','रिमाइंडर सेव करें','🔔 रियल अलार्म टेस्ट (10s)','सेव हो गया: ऑफलाइन रिमाइंडर चालू।','रिमाइंडर बंद कर दिए।','Native रिमाइंडर के लिए Android APK v24 इंस्टॉल करें।','Android सेटिंग में नोटिफिकेशन बंद हैं। इन्हें चालू करके फिर सेव करें।'],
-mr:['📿 दररोज ग्लोबल जप स्मरण','जपाआधी','जप सुरू होताना','किती मिनिटे आधी','स्मरण जतन करा','🔔 खरा अलार्म टेस्ट (10s)','जतन झाले: ऑफलाइन स्मरण सुरू।','स्मरण बंद झाले.','Native स्मरणासाठी Android APK v24 स्थापित करा.','Android सेटिंगमध्ये नोटिफिकेशन बंद आहेत. ते सुरू करून पुन्हा जतन करा.']
+en:['Daily reminders','Before Japa','At the start','Remind me','Save reminders','Test in 10s','Reminders saved.','Reminders off.','Couldn’t save changes. Try again.','Allow notifications','Allow alarms','Sound settings','Turn on alarm sound','Save a reminder first.','Test complete.','Test failed. Check alarm settings.','Checking…'],
+hi:['दैनिक रिमाइंडर','जप से पहले','जप शुरू होने पर','कितनी देर पहले','सेव करें','10 सेकंड में जाँचें','रिमाइंडर सेव हो गए।','रिमाइंडर बंद हैं।','सेव नहीं हुआ। फिर कोशिश करें।','सूचनाएँ चालू करें','अलार्म की अनुमति दें','ध्वनि सेटिंग','अलार्म की आवाज़ चालू करें','पहले रिमाइंडर सेव करें।','जाँच पूरी हुई।','अलार्म सेटिंग जाँचें।','जाँच जारी है…'],
+mr:['दररोजचे स्मरण','जपापूर्वी','जप सुरू होताना','किती वेळ आधी','जतन करा','१० सेकंदांत तपासा','स्मरण जतन केले.','स्मरण बंद आहे.','जतन झाले नाही. पुन्हा प्रयत्न करा.','सूचना सुरू करा','अलार्मला परवानगी द्या','ध्वनी सेटिंग','अलार्मचा आवाज सुरू करा','आधी स्मरण जतन करा.','चाचणी पूर्ण झाली.','अलार्म सेटिंग तपासा.','तपासत आहे…']
 };
 let enabled=localStorage.getItem('japa_reminder_enabled_v21')==='1';
 let countdownTimer=null;
@@ -601,13 +601,7 @@ let notifPromptCount=0;
 function lang(){const v=localStorage.getItem('lang')||'hi';return langs[v]?v:'hi'}
 function bridge(){return window.AndroidBridge&&typeof AndroidBridge.getReminderEngineVersion==='function'&&Number(AndroidBridge.getReminderEngineVersion())>=23&&typeof AndroidBridge.configureGlobalJapaReminders==='function'?AndroidBridge:null}
 function check(){try{const b=bridge();return b&&typeof b.getTempleReminderStatus==='function'?JSON.parse(b.getTempleReminderStatus(true)):null}catch(_){return null}}
-function problem(h){
- if(!h)return 'Install Android APK v24 with native reminder engine';
- if(!h.notifications)return 'Allow app notifications in Android settings';
- if(!h.exact)return 'Allow Alarms & reminders permission for exact delivery';
- if(!h.channelEnabled||!h.channelSound)return 'Global Japa channel is silent; open Sound settings';
- return '';
-}
+
 function displayTime(min){const h=Math.floor(min/60),m=min%60;return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')}
 
 function requestMissingPermission(b,h){
@@ -621,26 +615,26 @@ b.requestNotificationPermission();
   } else if(typeof b.openAppSettings==='function'){
 b.openAppSettings();
   }
-  const msg=lang()==='hi'
-?'🔔 पहले Notification Permission Allow करें, फिर फिर से दबाएं।'
-:(lang()==='mr'?'🔔 आधी Notification Permission Allow करा, नंतर पुन्हा दाबा.':'🔔 Please allow Notification permission first, then tap again.');
+  const msg=langs[lang()][9];
+
+
   status(msg,'#b71c1c');
   return true;
  }
  if(!h.exact){
   if(typeof b.requestExactAlarmPermission==='function') b.requestExactAlarmPermission();
   else if(typeof b.openAppSettings==='function') b.openAppSettings();
-  const msg=lang()==='hi'
-?'⏰ कृपया "Alarms & reminders" परमिशन Allow करें, फिर टेस्ट दबाएं।'
-:(lang()==='mr'?'⏰ कृपया "Alarms & reminders" परवानगी Allow करा, नंतर टेस्ट दाबा.':'⏰ Please allow "Alarms & reminders" permission, then tap Test.');
+  const msg=langs[lang()][10];
+
+
   status(msg,'#b71c1c');
   return true;
  }
  if(!h.channelEnabled||!h.channelSound){
   if(typeof b.openTempleReminderSoundSettings==='function') b.openTempleReminderSoundSettings(true);
-  const msg=lang()==='hi'
-?'🔇 अलार्म चैनल बंद/म्यूट है — Sound Settings में इसे चालू करें।'
-:(lang()==='mr'?'🔇 अलार्म चॅनेल बंद आहे — Sound Settings मध्ये सुरू करा.':'🔇 Alarm channel is disabled/muted — enable it in Sound Settings.');
+  const msg=langs[lang()][12];
+
+
   status(msg,'#b71c1c');
   return true;
  }
@@ -654,13 +648,13 @@ function updatePermButton(h){
  const l=lang();
  if(!h.notifications){
   btn.style.display='block';
-  btn.textContent=l==='hi'?'🔔 Notification Permission चालू करें':(l==='mr'?'🔔 Notification Permission सुरू करा':'🔔 Allow Notification Permission');
+  btn.textContent=langs[l][9];
  } else if(!h.exact){
   btn.style.display='block';
-  btn.textContent=l==='hi'?'⏰ Alarms & Reminders Permission चालू करें':(l==='mr'?'⏰ Alarms & Reminders परवानगी सुरू करा':'⏰ Allow Alarms & Reminders Permission');
+  btn.textContent=langs[l][10];
  } else if(!h.channelEnabled||!h.channelSound){
   btn.style.display='block';
-  btn.textContent=l==='hi'?'🔊 Sound Settings में अलार्म चैनल चालू करें':(l==='mr'?'🔊 Sound Settings मध्ये अलार्म चॅनेल सुरू करा':'🔊 Enable Alarm Channel in Sound Settings');
+  btn.textContent=langs[l][12];
  } else {
   btn.style.display='none';
  }
@@ -672,23 +666,14 @@ function render(){
  el('japa-r-start-label').textContent=t[2];el('japa-r-ahead-label').textContent=t[3];
  el('japa-r-save').textContent=t[4];
  if(!countdownTimer) el('japa-r-test').textContent=t[5];
- el('japa-r-settings').textContent='⚙ Sound settings';
+ el('japa-r-settings').textContent=t[11];
  const ahead=Number(el('japa-r-ahead').value)||10;
  el('japa-r-times').textContent=(el('japa-r-early').checked?displayTime((LIVE_START_MIN+1440-ahead)%1440)+' / ':'')+displayTime(LIVE_START_MIN)+' IST';
  el('japa-r-ahead').disabled=!el('japa-r-early').checked;
  const h=check();
  updatePermButton(h);
- if(h){
-  const fmt=ms=>new Date(ms).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-  const next=[];
-  if(h.nextEarly>0)next.push('Early: '+fmt(h.nextEarly)+' IST');
-  if(h.nextStart>0)next.push('Start: '+fmt(h.nextStart)+' IST');
-  const issue=problem(h);
-  const volNote=(h.alarmVolume===0)
-?(lang()==='hi'?'\n⚠️ Phone ki Alarm Volume 0 hai — awaaz ke liye Alarm Volume badhayein!':'\nAlarm volume zero: vibration-only when permitted')
-:'';
-  el('japa-r-health').textContent=next.join(' | ')+(issue?'\n'+issue:'')+(h.dnd?'\nDND active':'')+(h.ringerMode===0?'\nSilent mode: alarm stream still used':'')+volNote;
- }
+ el('temple-japa-reminder-card').hidden=!bridge();
+
 }
 
 function status(message,color){
@@ -735,7 +720,7 @@ if(requestMissingPermission(b,hNow)) return false;
   const saved=b.configureGlobalJapaReminders(early,atStart,ahead);
   if(saved!==true){
 const hAfter=check();
-if(!requestMissingPermission(b,hAfter)) status(problem(hAfter)||'Native reminder save rejected','#b71c1c');
+if(!requestMissingPermission(b,hAfter)) status(t[8],'#b71c1c');
 return false;
   }
   enabled=early||atStart;
@@ -768,27 +753,24 @@ function startCountdown(beforeFireMs,alarmVolZero){
   const cur=check();
   if(cur && Number(cur.lastFiredMs||0)>beforeFireMs && Number(cur.lastFiredId)===9001 && cur.lastFiredWasTest===true){
 stopCountdown();
-const okMsg=l==='hi'
-?'TEST: Android ने अलार्म ट्रिगर किया। आवाज़ खुद सुनकर पुष्टि करें।'
-:(l==='mr'?'TEST: Android ने अलार्म ट्रिगर केला. आवाज ऐकून खात्री करा.':'TEST: Android receiver triggered. Confirm that you heard the sound; future delivery is not guaranteed.');
+const okMsg=langs[l][14];
+
+
 status(okMsg,'#1b5e20');
 render();
 return;
   }
   if(rem>0){
-testBtn.textContent='⏳ '+rem+'s...';
-const waitTxt=l==='hi'
-?'⏳ अलार्म बजने में '+rem+' सेकंड... (कृपया प्रतीक्षा करें'+(alarmVolZero?' — Alarm Volume 0 है, केवल वाइब्रेशन होगा':'')+')'
-:(l==='mr'?'⏳ अलार्म वाजण्यात '+rem+' सेकंद...':'⏳ Real alarm ringing in '+rem+'s...'+(alarmVolZero?' (Alarm volume is 0 — vibration only)':''));
-box.textContent=waitTxt;
+box.textContent=(alarmVolZero?({en:'Alarm muted',hi:'अलार्म की आवाज़ बंद है',mr:'अलार्मचा आवाज बंद आहे'}[l]+' · '):'')+rem+' s';
+
   } else if(elapsedSec<15){
-testBtn.textContent='⏳ Checking...';
-box.textContent=l==='hi'?'⏳ अलार्म ट्रिगर चेक किया जा रहा है...':'⏳ Verifying OS alarm trigger...';
+box.textContent=langs[l][16];
+
   } else {
 stopCountdown();
-const failMsg=l==='hi'
-?'⚠️ 15 सेकंड हो गए पर OS ने अलार्म फायर नहीं किया! कृपया AndroidManifest (TempleAlarmV24$AlarmReceiver) या फोन की Battery / Autostart सेटिंग चेक करें।'
-:'⚠️ 15s elapsed and OS did not trigger AlarmReceiver. Check AndroidManifest receivers or phone Battery/Autostart settings.';
+const failMsg=langs[l][15];
+
+
 status(failMsg,'#b71c1c');
 render();
   }
@@ -812,7 +794,7 @@ el('japa-r-test').addEventListener('click',()=>{
  // 1) Permission check: agar missing hai to seedha permission maange!
  if(requestMissingPermission(b,h)) return;
 
- if(!h||!h.enabled){status('Enable and save your daily Japa reminder before testing.','#b71c1c');return;}
+ if(!h||!h.enabled){status(t[13],'#b71c1c');return;}
 
  const beforeFireMs=h?Number(h.lastFiredMs||0):0;
  const alarmVolZero=h&&h.alarmVolume===0;
@@ -820,10 +802,10 @@ el('japa-r-test').addEventListener('click',()=>{
  try{scheduled=b.testTempleReminder(10)===true;}catch(_){}
  if(!scheduled){
   requestMissingPermission(b,check());
-  status(lang()==='hi'?'❌ अलार्म शेड्यूल नहीं हो पाया — ऊपर दी गई परमिशन Allow करें।':'❌ Could not schedule test alarm — check permissions.','#b71c1c');
+  status(t[15],'#b71c1c');
   return;
  }
- status(lang()==='hi'?'⏰ 10 सेकंड का रियल अलार्म शुरू हो गया है!':'⏰ 10-second real alarm countdown started!','#633b16');
+ status('');
  startCountdown(beforeFireMs,alarmVolZero);
 });
 
@@ -859,7 +841,7 @@ render();
 </script>
 <script>(function(){
 const panel=document.getElementById('rkJapaTimerPanel');if(!panel||!/RadhaKrishnaMedia\/1\b/.test(navigator.userAgent))return;panel.hidden=false;
-const t={en:['Next registered Japa alarm','No daily Japa alarm registered','Check alarm and notification permissions','Native status unavailable','Manage daily alarms','Before Japa','At Japa start'],hi:['अगला पंजीकृत जप अलार्म','कोई दैनिक जप अलार्म पंजीकृत नहीं','अलार्म और नोटिफिकेशन की अनुमति जाँचें','नेटिव स्थिति उपलब्ध नहीं','दैनिक अलार्म सेट करें','जप से पहले','जप शुरू होने पर'],mr:['पुढील नोंदवलेला जप अलार्म','दैनिक जप अलार्म नोंदवलेला नाही','अलार्म आणि नोटिफिकेशनची परवानगी तपासा','नेटिव्ह स्थिती उपलब्ध नाही','दैनिक अलार्म सेट करा','जपापूर्वी','जप सुरू होताना']};
+const t={en:['Next reminder','No reminders set','Check permissions','Reminders unavailable','Manage alarms','Before Japa','At the start'],hi:['अगला रिमाइंडर','कोई रिमाइंडर नहीं','अनुमति जाँचें','रिमाइंडर उपलब्ध नहीं','अलार्म सेटिंग','जप से पहले','जप शुरू होने पर'],mr:['पुढील स्मरण','स्मरण सेट केलेले नाही','परवानगी तपासा','स्मरण उपलब्ध नाही','अलार्म सेटिंग','जपापूर्वी','जप सुरू होताना']};
 let h=null,last=0;function update(force=false){if(document.hidden&&!force)return;const now=Date.now(),l=t[localStorage.getItem('lang')]||t.en;if(force||now-last>2500){last=now;try{h=JSON.parse(AndroidBridge.getTempleReminderStatus(true))}catch(_){h=null}}
 let next=0,kind='';if(h&&h.enabled){for(const [v,k] of [[h.nextEarly,l[5]],[h.nextStart,l[6]]])if(v>now&&(!next||v<next)){next=v;kind=k}}
 const ready=h&&h.exact&&h.notifications&&h.channelEnabled;

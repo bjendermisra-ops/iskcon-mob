@@ -42,7 +42,8 @@ test('IST boundaries and 108-bead rollover',()=>{
 });
 test('Browser fallback, optional encoded name and regular web navigation',()=>{
  const {nodes,context,run}=launch();
- assert.match(html,/href="https:\/\/app\.zoom\.us\/wc"/);
+ assert.doesNotMatch(html,/webFallback|webHelp|exitTip|🕉|Real alarm test|AndroidManifest/);
+ assert.ok(html.includes('#gj-live[data-live="offline"]'));
  assert.doesNotMatch(html,/zoom\.us\/j\/|play\.google\.com/);
  context.window.TempleRuntime=undefined;
  context.location={};
