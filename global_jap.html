@@ -53,10 +53,23 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 #rooms .room.returned{outline:3px solid var(--accent);outline-offset:3px}
 #japa-r-times{padding:14px;background:var(--nb-mint);color:#15131d;border-radius:14px;font:800 clamp(16px,4.4vw,20px)/1.4 system-ui;font-variant-numeric:tabular-nums}
 #temple-japa-reminder-card label{display:flex!important;align-items:center;justify-content:space-between;min-height:44px;gap:8px;font-size:15px;margin:4px 0!important}
-#temple-japa-reminder-card input[type=checkbox]{order:1;appearance:none;flex:none;width:46px;height:27px;border:2px solid #19151c;border-radius:20px;background:#dcd9e4;cursor:pointer;margin:0}
+#temple-japa-reminder-card label{cursor:pointer}
+#temple-japa-reminder-card input[type=checkbox]{
+ order:1;appearance:none;-webkit-appearance:none;box-sizing:border-box;position:relative;
+ flex:0 0 50px;width:50px;min-width:50px;height:30px;min-height:0;padding:0;margin:0;
+ border:2px solid #17151e;border-radius:99px;background:#dedde5;cursor:pointer;
+ box-shadow:0 0 0 1px var(--nb-line);overflow:hidden
+}
 #temple-japa-reminder-card input[type=checkbox]:checked{background:var(--nb-yellow)}
-#temple-japa-reminder-card input[type=checkbox]:before{content:"";display:block;width:17px;height:17px;margin:3px;border-radius:50%;background:#19151c}
-#temple-japa-reminder-card input:checked:before{transform:translateX(19px)}
+#temple-japa-reminder-card input[type=checkbox]::before{
+ content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;
+ border-radius:50%;background:#17151e
+}
+#temple-japa-reminder-card input[type=checkbox]:checked::before{transform:translateX(20px)}
+@media(prefers-reduced-motion:no-preference){
+ #temple-japa-reminder-card input[type=checkbox]::before{transition:transform 160ms ease-out}
+ #temple-japa-reminder-card input[type=checkbox]{transition:background-color 160ms}
+}
 #temple-japa-reminder-card #japa-r-ahead{background:var(--nb-card)!important;color:var(--nb-ink)!important;border:2px solid var(--nb-line);font:inherit}
 #temple-japa-reminder-card .prefs{margin-top:16px}
 #temple-japa-reminder-card button:disabled{opacity:.55}
@@ -170,8 +183,8 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 </div>
  <strong id="japa-r-title" style="font-size:17px">Daily reminders</strong>
  <p id="japa-r-times" style="font-weight:700;margin:8px 0">5:05 AM / 5:15 AM IST</p>
- <label style="display:block;margin:12px 0"><input id="japa-r-early" type="checkbox" checked> <span id="japa-r-early-label">10 minutes before Japa</span></label>
- <label style="display:block;margin:12px 0"><input id="japa-r-start" type="checkbox" checked> <span id="japa-r-start-label">At Japa start</span></label>
+ <label style="display:block;margin:12px 0"><input id="japa-r-early" type="checkbox" role="switch" checked> <span id="japa-r-early-label">10 minutes before Japa</span></label>
+ <label style="display:block;margin:12px 0"><input id="japa-r-start" type="checkbox" role="switch" checked> <span id="japa-r-start-label">At Japa start</span></label>
  <label style="display:block;margin:12px 0"><span id="japa-r-ahead-label">Remind before</span>
    <select id="japa-r-ahead" style="border-radius:8px;padding:8px;margin-left:6px;background:#fff;color:#633b16">
 <option value="5">5 min</option><option value="10" selected>10 min</option><option value="15">15 min</option>
