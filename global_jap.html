@@ -47,7 +47,21 @@ summary{padding:12px 0}.info-card{text-align:center}.input-group input{min-width
 #temple-japa-reminder-card #japa-r-save,#temple-japa-reminder-card #japa-r-perm-btn{grid-column:1/-1;width:100%;color:#17141d!important;background:var(--nb-yellow)!important;border-color:#17141d!important}
 #temple-japa-reminder-card #japa-r-perm-btn{background:var(--nb-mint)!important}
 #japa-r-status{color:var(--nb-ink)!important}
-#rooms .join{min-width:90px;min-height:44px}
+#rooms .room{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;width:100%;min-height:76px;text-align:left;cursor:pointer;font:inherit;padding:14px;margin:14px 0}
+#rooms .num{margin:0}#rooms .room:last-child .num{background:var(--nb-purple)!important}
+#rooms .join{min-width:72px;text-align:center;padding:9px 12px;font-size:14px}
+#rooms .room.returned{outline:3px solid var(--accent);outline-offset:3px}
+#japa-r-times{padding:14px;background:var(--nb-mint);color:#15131d;border-radius:14px;font:800 clamp(16px,4.4vw,20px)/1.4 system-ui;font-variant-numeric:tabular-nums}
+#temple-japa-reminder-card label{display:flex!important;align-items:center;justify-content:space-between;min-height:44px;gap:8px;font-size:15px;margin:4px 0!important}
+#temple-japa-reminder-card input[type=checkbox]{order:1;appearance:none;flex:none;width:46px;height:27px;border:2px solid #19151c;border-radius:20px;background:#dcd9e4;cursor:pointer;margin:0}
+#temple-japa-reminder-card input[type=checkbox]:checked{background:var(--nb-yellow)}
+#temple-japa-reminder-card input[type=checkbox]:before{content:"";display:block;width:17px;height:17px;margin:3px;border-radius:50%;background:#19151c}
+#temple-japa-reminder-card input:checked:before{transform:translateX(19px)}
+#temple-japa-reminder-card #japa-r-ahead{background:var(--nb-card)!important;color:var(--nb-ink)!important;border:2px solid var(--nb-line);font:inherit}
+#temple-japa-reminder-card .prefs{margin-top:16px}
+#temple-japa-reminder-card button:disabled{opacity:.55}
+#temple-japa-reminder-card [hidden]{display:none!important}
+@media(max-width:350px){#rooms .room{gap:7px;padding:10px;font-size:14px}#rooms .join{min-width:56px;padding:8px}}
 @media(max-width:340px){#temple-japa-reminder-card .prefs{grid-template-columns:1fr}}
 
 #japa-r-countdown,#japa-r-perm-btn{display:none;margin-top:12px;background:#71351c;color:white;padding:12px;border-radius:12px}
@@ -146,7 +160,7 @@ html:root body :is(.hero){border:2px solid var(--nb-line)!important;border-radiu
 </div>
 </section>
 <!-- Native v22 Global Japa reminder preferences -->
-<section hidden id="temple-japa-reminder-card" style="margin:16px auto;max-width:720px;padding:18px;border-radius:18px;background:#fff0d8;border:1px solid #dfa255;color:#633b16">
+<section id="temple-japa-reminder-card" style="margin:16px auto;max-width:720px;padding:18px;border-radius:18px;background:#fff0d8;border:1px solid #dfa255;color:#633b16">
 <div id="rkJapaTimerPanel" hidden style="box-sizing:border-box;margin:0 0 16px;padding:18px;border-radius:20px;background:#2b2021;color:#fff4e2;border:1px solid #8e6844;text-align:left">
 
  <div id="rkJapaStatus" style="margin-top:8px;font-size:14px"></div>
@@ -247,10 +261,7 @@ modal_title: "Reset Counter?",
 modal_text: "Do you really want to reset your Japa counter to zero? This cannot be undone!",
 modal_cancel: "Cancel",
 modal_confirm: "Yes, Reset",
-copied_s1: "Server 1 ID Copied!",
-copied_s2: "Server 2 ID Copied!",
-copied_s3: "Server 3 ID Copied!",
-copied_pass: "Password Copied!",
+
 name_cleared: "Name cleared.",
 round_done: "Hare Krishna! 1 Round Completed! 🎉",
 reset_done: "Counter Reset Done! Fresh start."
@@ -272,10 +283,7 @@ modal_title: "काउंटर रीसेट करें?",
 modal_text: "क्या आप सच में अपना जप काउंटर जीरो करना चाहते हैं? ये वापस नहीं आएगा!",
 modal_cancel: "नहीं, कैंसिल",
 modal_confirm: "हाँ, रीसेट करें",
-copied_s1: "सर्वर 1 ID कॉपी हो गया!",
-copied_s2: "सर्वर 2 ID कॉपी हो गया!",
-copied_s3: "सर्वर 3 ID कॉपी हो गया!",
-copied_pass: "पासवर्ड कॉपी हो गया!",
+
 name_cleared: "नाम हटा दिया गया।",
 round_done: "हरे कृष्णा! 1 राउंड पूरा हुआ! 🎉",
 reset_done: "काउंटर रीसेट हो गया! नई शुरुआत।"
@@ -297,10 +305,7 @@ modal_title: "काउंटर रीसेट करायचा?",
 modal_text: "तुम्हाला नक्की तुमचा जप काउंटर शून्यावर आणायचा आहे का? हे परत मिळवता येणार नाही!",
 modal_cancel: "नाही, रद्द करा",
 modal_confirm: "होय, रीसेट करा",
-copied_s1: "सर्व्हर 1 ID कॉपी झाला!",
-copied_s2: "सर्व्हर 2 ID कॉपी झाला!",
-copied_s3: "सर्व्हर 3 ID कॉपी झाला!",
-copied_pass: "पासवर्ड कॉपी झाला!",
+
 name_cleared: "नाव काढले.",
 round_done: "हरे कृष्ण! 1 राऊंड पूर्ण! 🎉",
 reset_done: "काउंटर रीसेट झाला! नवीन सुरुवात."
@@ -370,37 +375,10 @@ clearTimeout(toastTimeout);
 toastTimeout = setTimeout(() => DOM.toast.classList.remove('show'), 2500);
 }
 
-function copyText(text, msgKey) {
-const msg = translations[currentLang][msgKey] || '';
-try {
-const b = window.AndroidBridge || window.AndroidInterface;
-if (b && typeof b.copyText === 'function') {
-b.copyText(text);
-showToast(msg);
-return;
-}
-} catch (e) {}
-
-if (navigator.clipboard && window.isSecureContext) {
-navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
-} else {
-fallbackCopy(text, msg);
-}
-}
-
-function fallbackCopy(text, msg) {
-const temp = document.createElement('input');
-temp.value = text;
-document.body.appendChild(temp);
-temp.select();
-try { if(document.execCommand('copy'))showToast(msg); } catch (e) {}
-document.body.removeChild(temp);
-}
-
 const rooms=[
- ['843 6804 0601','1896','https://app.zoom.us/wc/84368040601/join?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09'],
- ['941 511 3791','1896','https://app.zoom.us/wc/9415113791/join?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09'],
- ['506 793 5173','1111','https://app.zoom.us/wc/5067935173/join?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1']
+ 'https://app.zoom.us/wc/84368040601/join?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09',
+ 'https://app.zoom.us/wc/9415113791/join?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09',
+ 'https://app.zoom.us/wc/5067935173/join?pwd=rUG62AIG2sjPrEMSset4QAv3FaLKHk.1'
 ];
 const words={
  en:['Choose a room','','Room','Join','Passcode','Starts in','Time left','Copy','Connect to the internet to join.'],
@@ -440,11 +418,10 @@ function renderRooms(){
 
  $('guruName').textContent=currentLang==='en'?'HH Lokanath Swami Maharaj':'परम पूज्य लोकनाथ स्वामी महाराज';
  $('roomsTitle').textContent=w[0];
- const icon='<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="7" width="11" height="11" rx="2"/><path d="M12 5V2H2V12H5"/></svg>';
- $('rooms').innerHTML=rooms.map(([id,pass],i)=>{
-  const title=w[2]+' '+(i+1);
-  const copy=(label,value,k)=>`<button aria-label="${w[7]} · ${title} · ${label} ${value}" onclick="copyText('${value.split(' ').join('')}','copied_${k}')"><span><small>${label}</small>${value}</span>${icon}</button>`;
-  return `<article class="room"><div class="roomhead"><strong><span class="num" aria-hidden="true">0${i+1}</span>Zoom ${w[2]}<span style="position:absolute;clip-path:inset(100%)"> ${i+1}</span></strong><button id="btn-server${i+1}" class="join" aria-label="${w[3]} · ${title}" onclick="handleZoomConnect(${i})">${w[3]}</button></div><div class="details">${copy('Zoom ID',id,'s'+(i+1))}${copy(w[4],pass,'pass')}</div></article>`;
+ $('rooms').innerHTML=rooms.map((url,i)=>{
+  const title='Zoom '+w[2];
+  return `<button type="button" id="btn-server${i+1}" class="room" aria-label="${title} ${i+1} · ${w[3]}" onclick="handleZoomConnect(${i})"><span class="num" aria-hidden="true">0${i+1}</span><strong>${title}</strong><span class="join">${w[3]}</span></button>`;
+
  }).join('');
 }
 function updateClockAndStatus(){
@@ -558,7 +535,7 @@ function handleZoomConnect(i){
  launchedRoom=i+1;
  saveCounterData();
  const sdk=!browserOnly&&!((window.AndroidBridge||window.AndroidInterface||window.Android)&&window.location?.origin==='https://iskcon-mob.vercel.app')&&window.japaSdkRooms?.includes(i+1);
- const url=sdk?'https://iskcon-mob.vercel.app/japa-room.html#'+(i+1)+'/'+currentLang+'/'+encodeURIComponent(name.slice(0,40)):rooms[i][2]+(name?'&uname='+encodeURIComponent(name+' - '+ZOOM_TAG):'');
+ const url=sdk?'https://iskcon-mob.vercel.app/japa-room.html#'+(i+1)+'/'+currentLang+'/'+encodeURIComponent(name.slice(0,40)):rooms[i]+(name?'&uname='+encodeURIComponent(name+' - '+ZOOM_TAG):'');
  // Keep the original page available in a normal browser. In the APK use the trusted bridge.
  if(!window.AndroidBridge&&!window.AndroidInterface&&!window.Android&&typeof window.open==='function'){
    window.open(url,'_blank','noopener,noreferrer');return;
@@ -590,16 +567,22 @@ startClock();
 'use strict';
 const el=id=>document.getElementById(id);
 const langs={
-en:['Daily reminders','Before Japa','At the start','Remind me','Save reminders','Test in 10s','Reminders saved.','Reminders off.','Couldn’t save changes. Try again.','Allow notifications','Allow alarms','Sound settings','Turn on alarm sound','Save a reminder first.','Test complete.','Test failed. Check alarm settings.','Checking…'],
-hi:['दैनिक रिमाइंडर','जप से पहले','जप शुरू होने पर','कितनी देर पहले','सेव करें','10 सेकंड में जाँचें','रिमाइंडर सेव हो गए।','रिमाइंडर बंद हैं।','सेव नहीं हुआ। फिर कोशिश करें।','सूचनाएँ चालू करें','अलार्म की अनुमति दें','ध्वनि सेटिंग','अलार्म की आवाज़ चालू करें','पहले रिमाइंडर सेव करें।','जाँच पूरी हुई।','अलार्म सेटिंग जाँचें।','जाँच जारी है…'],
-mr:['दररोजचे स्मरण','जपापूर्वी','जप सुरू होताना','किती वेळ आधी','जतन करा','१० सेकंदांत तपासा','स्मरण जतन केले.','स्मरण बंद आहे.','जतन झाले नाही. पुन्हा प्रयत्न करा.','सूचना सुरू करा','अलार्मला परवानगी द्या','ध्वनी सेटिंग','अलार्मचा आवाज सुरू करा','आधी स्मरण जतन करा.','चाचणी पूर्ण झाली.','अलार्म सेटिंग तपासा.','तपासत आहे…']
+en:['Daily Japa alarms','Before Japa','At the start','Remind me','Save alarms','Test alarm · 10s','Reminders saved.','Reminders off.','Couldn’t save changes. Try again.','Allow notifications','Allow alarms','Sound settings','Turn on alarm sound','Save a reminder first.','Test complete.','Test failed. Check alarm settings.','Checking…'],
+hi:['दैनिक जप अलार्म','जप से पहले','जप शुरू होने पर','कितनी देर पहले','सेव करें','10 सेकंड में जाँचें','रिमाइंडर सेव हो गए।','रिमाइंडर बंद हैं।','सेव नहीं हुआ। फिर कोशिश करें।','सूचनाएँ चालू करें','अलार्म की अनुमति दें','ध्वनि सेटिंग','अलार्म की आवाज़ चालू करें','पहले रिमाइंडर सेव करें।','जाँच पूरी हुई।','अलार्म सेटिंग जाँचें।','जाँच जारी है…'],
+mr:['दररोजचा जप अलार्म','जपापूर्वी','जप सुरू होताना','किती वेळ आधी','जतन करा','१० सेकंदांत तपासा','स्मरण जतन केले.','स्मरण बंद आहे.','जतन झाले नाही. पुन्हा प्रयत्न करा.','सूचना सुरू करा','अलार्मला परवानगी द्या','ध्वनी सेटिंग','अलार्मचा आवाज सुरू करा','आधी स्मरण जतन करा.','चाचणी पूर्ण झाली.','अलार्म सेटिंग तपासा.','तपासत आहे…']
 };
 let enabled=localStorage.getItem('japa_reminder_enabled_v21')==='1';
 let countdownTimer=null;
 let notifPromptCount=0;
 
 function lang(){const v=localStorage.getItem('lang')||'hi';return langs[v]?v:'hi'}
-function bridge(){return window.AndroidBridge&&typeof AndroidBridge.getReminderEngineVersion==='function'&&Number(AndroidBridge.getReminderEngineVersion())>=23&&typeof AndroidBridge.configureGlobalJapaReminders==='function'?AndroidBridge:null}
+function bridge(){
+ for(const b of [window.AndroidBridge,window.AndroidInterface,window.Android]){
+  try{if(b&&typeof b.configureGlobalJapaReminders==='function'&&
+   (typeof b.getReminderEngineVersion!=='function'||Number(b.getReminderEngineVersion())>=23))return b}catch{}
+ }
+ return null;
+}
 function check(){try{const b=bridge();return b&&typeof b.getTempleReminderStatus==='function'?JSON.parse(b.getTempleReminderStatus(true)):null}catch(_){return null}}
 
 function displayTime(min){const h=Math.floor(min/60),m=min%60;return (h%12||12)+':'+String(m).padStart(2,'0')+(h<12?' AM':' PM')}
@@ -668,11 +651,19 @@ function render(){
  if(!countdownTimer) el('japa-r-test').textContent=t[5];
  el('japa-r-settings').textContent=t[11];
  const ahead=Number(el('japa-r-ahead').value)||10;
- el('japa-r-times').textContent=(el('japa-r-early').checked?displayTime((LIVE_START_MIN+1440-ahead)%1440)+' / ':'')+displayTime(LIVE_START_MIN)+' IST';
- el('japa-r-ahead').disabled=!el('japa-r-early').checked;
- const h=check();
+ const early=el('japa-r-early').checked,start=el('japa-r-start').checked;
+ const times=[];
+ if(early)times.push(displayTime((LIVE_START_MIN+1440-ahead)%1440));
+ if(start)times.push(displayTime(LIVE_START_MIN));
+ const b=bridge(),h=check();
+ el('japa-r-times').textContent=times.length?times.join('  ·  ')+' IST':t[7];
+ el('japa-r-ahead').disabled=!early;
+ el('japa-r-ahead').parentElement.style.setProperty('display',early?'flex':'none','important');
+ el('japa-r-test').hidden=!b||typeof b.testTempleReminder!=='function';
+ el('japa-r-settings').hidden=!b||typeof b.openTempleReminderSoundSettings!=='function';
+ el('japa-r-save').disabled=!b&&!times.length;
+ if(!b)el('japa-r-save').textContent={en:'Add to calendar',hi:'कैलेंडर में जोड़ें',mr:'कॅलेंडरमध्ये जोडा'}[lang()];
  updatePermButton(h);
- el('temple-japa-reminder-card').hidden=!bridge();
 
 }
 
@@ -708,9 +699,36 @@ async function sync(){
  }catch(_){}
 }
 
+// Daily calendar alerts for browsers without the native alarm bridge.
+function calendarFile(now){
+ const ahead=Number(el('japa-r-ahead').value)||10;
+ const offsets=[];
+ if(el('japa-r-early').checked)offsets.push(ahead);
+ if(el('japa-r-start').checked)offsets.push(0);
+ if(!offsets.length)return '';
+ const stamp=ms=>new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z');
+ let start=Math.floor((now+330*60000)/86400000)*86400000+(LIVE_START_MIN-330)*60000;
+ if(start<=now)start+=86400000;
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//RK Chandra Mandir//Global Japa//EN','BEGIN:VEVENT',
+ 'UID:global-japa-daily@iskcon-mob.vercel.app','DTSTAMP:'+stamp(now),'DTSTART:'+stamp(start),
+ 'DURATION:PT'+((LIVE_END_MIN-LIVE_START_MIN+1440)%1440)+'M','RRULE:FREQ=DAILY','SUMMARY:Global Japa',
+ 'URL:https://iskcon-mob.vercel.app/global_jap.html'];
+ for(const n of offsets)lines.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Global Japa','TRIGGER:'+(n?'-':'')+'PT'+n+'M','END:VALARM');
+ return lines.concat('END:VEVENT','END:VCALENDAR','').join('\r\n');
+}
 function save(){
  const b=bridge(),t=langs[lang()];
- if(!b){status(t[8],'#b71c1c');return false;}
+ if(!b){
+  const data=calendarFile(Date.now());if(!data)return false;
+  try{
+   const link=document.createElement('a');
+   const url=URL.createObjectURL(new Blob([data],{type:'text/calendar;charset=utf-8'}));
+   link.href=url;link.download='Global-Japa.ics';document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   status({en:'Open the file in your calendar and confirm the alerts.',hi:'कैलेंडर में फ़ाइल खोलकर अलर्ट जाँचें।',mr:'कॅलेंडरमध्ये फाइल उघडून सूचना तपासा.'}[lang()]);
+  }catch{status(t[8])}
+  return false;
+ }
  try{
   const early=el('japa-r-early').checked,atStart=el('japa-r-start').checked,ahead=Number(el('japa-r-ahead').value)||10;
   if(early||atStart){
@@ -734,14 +752,14 @@ return false;
 function stopCountdown(){
  if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
  const box=el('japa-r-countdown');
- if(box)box.style.display='none';
+ el('japa-r-test').disabled=false; if(box)box.style.display='none';
  el('japa-r-test').textContent=langs[lang()][5];
 }
 
 function startCountdown(beforeFireMs,alarmVolZero){
  stopCountdown();
  const box=el('japa-r-countdown');
- const testBtn=el('japa-r-test');
+ el('japa-r-test').disabled=true;
  const startedAt=Date.now();
  const totalSec=10;
  box.style.display='block';
@@ -810,7 +828,7 @@ el('japa-r-test').addEventListener('click',()=>{
 });
 
 el('japa-r-settings').addEventListener('click',()=>{const b=bridge();if(b&&typeof b.openTempleReminderSoundSettings==='function')b.openTempleReminderSoundSettings(true)});
-for(const id of ['japa-r-early','japa-r-start','japa-r-ahead'])el(id).addEventListener('change',render);
+for(const id of ['japa-r-early','japa-r-start','japa-r-ahead'])el(id).addEventListener('change',()=>{status('');render()});
 
 // Settings se permission Allow karke wapas aane par turant refresh karein!
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});

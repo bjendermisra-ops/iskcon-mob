@@ -16,15 +16,17 @@ function launch(){
  run(main);
  return {nodes,links,copied,run,context};
 }
-test('Three independent Zoom joins and copy controls in each language',()=>{
+test('Three full-card Zoom joins without credential controls in each language',()=>{
  const {nodes,links,copied,run,context}=launch();
  for(const lang of ['hi','mr','en']){
   run("setLanguage('"+lang+"')");
   const actions=[...nodes.rooms.innerHTML.matchAll(/onclick="([^"]+)"/g)];
-  assert.equal(actions.length,9);
+  assert.equal(actions.length,3);
+  assert.equal((nodes.rooms.innerHTML.match(/<button type="button" id="btn-server[123]" class="room"/g)||[]).length,3);
+  assert.doesNotMatch(nodes.rooms.innerHTML,/copyText|passcode|1896|1111|Zoom ID|pwd=/i);
   for(const [,action] of actions)run(action);
  }
- assert.deepEqual(copied.slice(-6),['84368040601','1896','9415113791','1896','5067935173','1111']);
+ assert.deepEqual(copied,[]);
  assert.deepEqual(links.slice(-3),[
  'https://app.zoom.us/wc/84368040601/join?pwd=eFNuMnRsS0IvdEM5K09xcVd6aTRYdz09',
  'https://app.zoom.us/wc/9415113791/join?pwd=ZDVhdGIxMmduaW9QeGNDeUFHaG1uZz09',
@@ -90,4 +92,40 @@ test('Meeting SDK signing fails closed and binds role and room',()=>{
  enabled.push(1);
  const payload=JSON.parse(Buffer.from(call(1).body.signature.split('.')[1],'base64url'));
  assert.equal(payload.role,0);assert.equal(payload.mn,'84368040601');
+});
+
+function alarmUI(native){
+ const nodes={},calls=[];
+ const node=id=>nodes[id]??={checked:true,value:'10',style:{},parentElement:{style:{setProperty(){}}},addEventListener(k,f){this[k]=f}};
+ const b={getReminderEngineVersion:()=>24,configureGlobalJapaReminders(...a){calls.push(a);return true},
+ getTempleReminderStatus:()=>JSON.stringify({notifications:true,exact:true,channelEnabled:true,channelSound:true,enabled:true}),
+ testTempleReminder:n=>{calls.push(n);return true},openTempleReminderSoundSettings(){}};
+ const ctx=vm.createContext({document:{getElementById:node,addEventListener(){}},window:{AndroidBridge:native?b:null,addEventListener(){}},
+ localStorage:{getItem:k=>k==='lang'?'en':null,setItem(){}},LIVE_START_MIN:315,LIVE_END_MIN:450,setInterval:()=>1,clearInterval(){}});
+ vm.runInContext(scripts.find(s=>s.includes('function calendarFile')).replace('function save(){','window.calendarFile=calendarFile;function save(){'),ctx);
+ return {node,calls,file:ctx.window.calendarFile,b};
+}
+test('Native alarms allow either alert, testing and switching off',()=>{
+ const {node,calls,b}=alarmUI(true);
+ assert.equal(node('japa-r-test').hidden,false);
+ node('japa-r-early').checked=false;node('japa-r-early').change();
+ assert.equal(node('japa-r-times').textContent,'5:15 AM IST');
+ node('japa-r-save').click();node('japa-r-test').click();
+ node('japa-r-early').checked=true;node('japa-r-start').checked=false;
+ node('japa-r-ahead').value='15';node('japa-r-ahead').change();
+ assert.equal(node('japa-r-times').textContent,'5:00 AM IST');
+ node('japa-r-save').click();node('japa-r-early').checked=false;node('japa-r-save').click();
+ assert.deepEqual(calls,[[false,true,10],10,[true,false,15],[false,false,15]]);
+});
+test('Calendar fallback has daily IST start and only selected alerts',()=>{
+ const {node,file}=alarmUI(false);
+ assert.equal(node('japa-r-save').textContent,'Add to calendar');
+ const now=Date.parse('2027-01-01T11:00:00Z');
+ assert.match(file(now),/DTSTART:20270101T234500Z/);
+ assert.match(file(now),/RRULE:FREQ=DAILY/);
+ assert.match(file(now),/TRIGGER:-PT10M/);
+ assert.match(file(now),/TRIGGER:PT0M/);
+ node('japa-r-start').checked=false;
+ assert.doesNotMatch(file(now),/TRIGGER:PT0M/);
+ node('japa-r-early').checked=false;assert.equal(file(now),'');
 });
